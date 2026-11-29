@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a159769
-import Mathlib
 
 -- Problem: A159769: Number of n-leaf binary trees that do not contain (((()())())(()(()()))) as a subtree.
 -- Upstream: formal-conjectures statements/oeis-a159769.lean (declaration OMA.S_oeis_a159769.main)
@@ -40,14 +39,13 @@ theorem hDR : d⁄dX ℚ R = C (-4 : ℚ) + C (12 : ℚ) * X ^ 2 := by
   simp only [map_add, Derivation.leibniz, derivative_C, derivative_pow, derivative_X, smul_eq_mul,
     mul_zero, add_zero, Nat.reduceSub, pow_one, mul_one]
   simp only [map_one, map_neg, map_ofNat]
-  try push_cast
-  try ring
+  ring
 
 theorem E2 : C (2 : ℚ) * d⁄dX ℚ S + C (-8 : ℚ) * X ^ 1 * d⁄dX ℚ S + C (8 : ℚ) * X ^ 3 * d⁄dX ℚ S - (C (-4 : ℚ) * S + C (12 : ℚ) * X ^ 2 * S) = 0 := by
   have h := ode
   rw [hDR, hRC] at h
   simp only [map_one, map_neg, map_ofNat] at h ⊢
-  linear_combination h
+  grind
 
 theorem cx (c : ℚ) (j n : ℕ) (f : ℚ⟦X⟧) (h : j ≤ n) :
     coeff n (C c * X ^ j * f) = c * coeff (n - j) f := by
@@ -55,8 +53,7 @@ theorem cx (c : ℚ) (j n : ℕ) (f : ℚ⟦X⟧) (h : j ≤ n) :
 
 theorem cx0 (c : ℚ) (n : ℕ) (f : ℚ⟦X⟧) : coeff n (C c * f) = c * coeff n f := coeff_C_mul _ _ _
 
-theorem cc (c : ℚ) (j n : ℕ) (h : n ≠ j) : coeff n (C c * X ^ j) = 0 := by
-  rw [coeff_C_mul_X_pow, if_neg h]
+theorem cc (c : ℚ) (j n : ℕ) (h : n ≠ j) : coeff n (C c * X ^ j) = 0 := by aesop
 
 theorem cc0 (c : ℚ) (n : ℕ) (h : n ≠ 0) : coeff n (C c : ℚ⟦X⟧) = 0 := by
   rw [coeff_C, if_neg h]
@@ -64,10 +61,7 @@ theorem cc0 (c : ℚ) (n : ℕ) (h : n ≠ 0) : coeff n (C c : ℚ⟦X⟧) = 0 :
 theorem rel2 (m : ℕ) : (2 : ℚ) * (coeff (m + 4) S * ((m : ℚ) + 4)) + (-8 : ℚ) * (coeff (m + 3) S * ((m : ℚ) + 3)) + (8 : ℚ) * (coeff (m + 1) S * ((m : ℚ) + 1)) - ((-4 : ℚ) * coeff (m + 3) S + (12 : ℚ) * coeff (m + 1) S) = 0 := by
   have h := congrArg (coeff (m + 3)) E2
   simp (disch := omega) only [map_add, map_sub, map_zero, cx, cx0, coeff_derivative] at h
-  rw [show m + 3 - 1 = m + 2 from by omega, show m + 3 - 2 = m + 1 from by omega, show m + 3 - 3 = m from by omega] at h
-  try simp only [Nat.add_assoc, Nat.reduceAdd] at h
-  try push_cast at h
-  linear_combination h
+  grind
 
 noncomputable def F : ℚ⟦X⟧ := ((2 * X - 5 * X ^ 2 + 6 * X ^ 3 - 2 * X ^ 4 + (-2 * X + X ^ 2) * S) * (8 - 8 * X + 2 * X ^ 2 : PowerSeries ℚ)⁻¹)
 
@@ -82,23 +76,21 @@ theorem hF : F * (8 - 8 * X + 2 * X ^ 2 : ℚ⟦X⟧) = 2 * X - 5 * X ^ 2 + 6 * 
 theorem E1 : C (8 : ℚ) * F + C (-8 : ℚ) * X ^ 1 * F + C (2 : ℚ) * X ^ 2 * F - (C (-2 : ℚ) * X ^ 1 * S + C (1 : ℚ) * X ^ 2 * S) - (C (2 : ℚ) * X ^ 1 + C (-5 : ℚ) * X ^ 2 + C (6 : ℚ) * X ^ 3 + C (-2 : ℚ) * X ^ 4) = 0 := by
   have h := hF
   simp only [map_one, map_neg, map_ofNat]
-  linear_combination h
+  grind
 
 theorem rel1 (m : ℕ) : (8 : ℚ) * coeff (m + 5) F + (-8 : ℚ) * coeff (m + 4) F + (2 : ℚ) * coeff (m + 3) F - ((-2 : ℚ) * coeff (m + 4) S + (1 : ℚ) * coeff (m + 3) S) = 0 := by
   have h := congrArg (coeff (m + 5)) E1
   simp only [map_add, map_sub, map_zero] at h
   simp (disch := omega) only [cx, cc, cc0] at h
   simp only [cx0, sub_zero, add_zero, zero_add] at h
-  rw [show m + 5 - 1 = m + 4 from by omega, show m + 5 - 2 = m + 3 from by omega] at h
-  linear_combination h
+  grind
 
 theorem cz (c : ℚ) (j n : ℕ) (f : ℚ⟦X⟧) (h : n < j) : coeff n (C c * X ^ j * f) = 0 := by
   rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', if_neg (by omega), mul_zero]
 
-theorem ccj (c : ℚ) (j n : ℕ) (h : n = j) : coeff n (C c * X ^ j) = c := by
-  rw [coeff_C_mul_X_pow, if_pos h]
+theorem ccj (c : ℚ) (j n : ℕ) (h : n = j) : coeff n (C c * X ^ j) = c := by aesop
 
-theorem cc0' (c : ℚ) : coeff 0 (C c : ℚ⟦X⟧) = c := by rw [coeff_C, if_pos rfl]
+theorem cc0' (c : ℚ) : coeff 0 (C c : ℚ⟦X⟧) = c := by simp
 
 theorem S_const : constantCoeff S = 1 := by
   have h0 : constantCoeff (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ) - 1) = 0 := by simp
@@ -109,8 +101,7 @@ theorem S_const : constantCoeff S = 1 := by
     rw [← coe_substAlgHom hR1, map_sub, map_one]
   rw [h2] at h1
   have h3 : constantCoeff (S - 1) = 0 := h1
-  rw [map_sub, map_one, sub_eq_zero] at h3
-  exact h3
+  grind
 
 theorem hs0 : coeff 0 S = 1 := by rw [coeff_zero_eq_constantCoeff_apply, S_const]
 
@@ -168,7 +159,7 @@ theorem hf0 : coeff 0 F = (0 : ℚ) := by
   simp only [map_add, map_sub, map_zero] at h
   try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
   try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7] at h ⊢ <;> linarith
+  grind
 
 theorem hf0c : constantCoeff F = (0 : ℚ) := by rw [← coeff_zero_eq_constantCoeff_apply]; exact hf0
 
@@ -250,9 +241,7 @@ theorem certQ (k : ℕ) : ((-164 / 25 : ℚ) + (2 : ℚ) * ((k : ℚ) + 5) ^ 1) 
   have r1_51 := rel1 (k + 3)
   have r2_48 := rel2 (k + 2)
   have r2_49 := rel2 (k + 3)
-  try simp only [Nat.add_assoc, Nat.reduceAdd] at r1_48 r1_49 r1_50 r1_51 r2_48 r2_49 ⊢
-  push_cast at r1_48 r1_49 r1_50 r1_51 r2_48 r2_49 ⊢
-  linear_combination ((-1148 / 25 : ℚ) + (678 / 25 : ℚ) * ((k : ℚ) + 5) ^ 1 + (-4 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_48 + ((-156 / 25 : ℚ)) * r1_49 + ((-148 / 25 : ℚ) + (-378 / 25 : ℚ) * ((k : ℚ) + 5) ^ 1 + (4 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_50 + ((214 / 25 : ℚ) + (57 / 25 : ℚ) * ((k : ℚ) + 5) ^ 1 + (-1 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_51 + ((41 / 25 : ℚ) + (-1 / 2 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_48 + ((-107 / 25 : ℚ) + (1 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_49
+  grind
 
 theorem Mv_zero : ∀ n : ℕ, 5 ≤ n → Mv n = 0 := by
   intro n
@@ -264,12 +253,8 @@ theorem Mv_zero : ∀ n : ℕ, 5 ≤ n → Mv n = 0 := by
       · exact base5
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
       have hc := certQ k
-      have h0 : Mv (k + 5) = 0 := ih _ (by omega) (by omega)
-      have hq : ((428 / 25 : ℚ) + (-4 : ℚ) * ((k : ℚ) + 5) ^ 1) ≠ 0 := by
-        have e : ((428 / 25 : ℚ) + (-4 : ℚ) * ((k : ℚ) + 5) ^ 1) = -((72 / 25 : ℚ) + (4 : ℚ) * (k : ℚ) ^ 1) := by ring
-        rw [e, neg_ne_zero]
-        positivity
-      have hm : ((428 / 25 : ℚ) + (-4 : ℚ) * ((k : ℚ) + 5) ^ 1) * Mv (k + 6) = 0 := by linear_combination hc - ((-164 / 25 : ℚ) + (2 : ℚ) * ((k : ℚ) + 5) ^ 1) * h0
+      have hq : ((428 / 25 : ℚ) + (-4 : ℚ) * ((k : ℚ) + 5) ^ 1) ≠ 0 := by grind
+      have hm : ((428 / 25 : ℚ) + (-4 : ℚ) * ((k : ℚ) + 5) ^ 1) * Mv (k + 6) = 0 := by grind
       exact (mul_eq_zero.mp hm).resolve_left hq
 
 theorem main' : ∀ n : ℕ, 5 ≤ n → (2 * (n : ℚ) + 2) * a n + (-9 * (n : ℚ) + 3) * a (n - 1) + (4 * (n : ℚ) - 2) * a (n - 2)
