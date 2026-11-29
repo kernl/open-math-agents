@@ -39,14 +39,14 @@ lemma bit_sq {d : ℕ} (s : Finset (Fin d)) (i : Fin d) :
 
 lemma centered_sum_zero {d k : ℕ} (hd : 0 < d) {s : Finset (Fin d)}
     (hs : s.card = k) : ∑ i, centered k s i = 0 := by
-  have hdn : (d : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hd)
+  have hdn : (d : ℝ) ≠ 0 := by positivity
   simp only [centered, center0, Finset.sum_sub_distrib, sum_bit, hs,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hdn] <;> ring
 
 lemma centered_dot_self {d k : ℕ} (hd : 0 < d) {s : Finset (Fin d)}
     (hs : s.card = k) : dot (centered k s) (centered k s) = radius d k := by
-  have hdn : (d : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hd)
+  have hdn : (d : ℝ) ≠ 0 := by positivity
   let c : ℝ := (k : ℝ) / d
   calc
     dot (centered k s) (centered k s) = ∑ i, (bit s i - c)^2 := by
@@ -58,11 +58,11 @@ lemma centered_dot_self {d k : ℕ} (hd : 0 < d) {s : Finset (Fin d)}
       ring
     _ = (∑ i, bit s i) - (2*c) * (∑ i, bit s i) + (d : ℝ) * c^2 := by
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-      simp [nsmul_eq_mul]
+      simp
     _ = radius d k := by
       rw [sum_bit, hs]
       dsimp [c, radius]
-      field_simp [hdn] <;> ring
+      grind
 
 end OMA.Mo433993
 
@@ -72,8 +72,7 @@ open Finset OMA.S_mo_433993
 
 theorem layer_sum_avg {d k : ℕ} {S : Family d} (hS : S.Nonempty)
     (hsize : ∀ s ∈ S, s.card = k) : (∑ i, avg S i) = (k : ℝ) := by
-  have hcard : (S.card : ℝ) ≠ 0 := by
-    exact_mod_cast hS.card_ne_zero
+  have hcard : (S.card : ℝ) ≠ 0 := by aesop
   unfold avg
   rw [← sum_div, sum_comm]
   calc
@@ -86,16 +85,14 @@ theorem layer_sum_avg {d k : ℕ} {S : Family d} (hS : S.Nonempty)
 theorem centered_avg_sum_zero {d k : ℕ} {S : Family d} (hkd : k < d)
     (hS : S.Nonempty) (hsize : ∀ s ∈ S, s.card = k) :
     ∑ i, centeredAvg k S i = 0 := by
-  have hd : (d : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt ((Nat.zero_le k).trans_lt hkd))
+  have hd : (d : ℝ) ≠ 0 := by aesop
   simp [centeredAvg, center0, sum_sub_distrib, layer_sum_avg hS hsize, mul_div_cancel₀ _ hd]
 
 theorem coord_variance {d : ℕ} {S : Family d} (hS : S.Nonempty)
     (C : V d) (i : Fin d) :
     (∑ s ∈ S, (bit s i - C i)^2) =
       (∑ s ∈ S, (bit s i - avg S i)^2) + (S.card : ℝ) * (avg S i - C i)^2 := by
-  have hcard : (S.card : ℝ) ≠ 0 := by
-    exact_mod_cast hS.card_ne_zero
+  have hcard : (S.card : ℝ) ≠ 0 := by aesop
   have hsum : (∑ s ∈ S, (bit s i - avg S i)) = 0 := by
     rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
     simp [avg, mul_div_cancel₀, hcard]
@@ -124,8 +121,7 @@ theorem center_average_bound {d k : ℕ} {S : Family d} {C : V d} (hkd : k < d)
     sqDist (avg S) C ≤ dot (centeredAvg k S) (centeredAvg k S) ∧
       sqDist (avg S) C ≤ radius d k := by
   obtain ⟨R, hcover, hminimal⟩ := hC
-  have hcard : (0 : ℝ) < S.card := by
-    exact_mod_cast hS.card_pos
+  have hcard : (0 : ℝ) < S.card := by aesop
   have hdist (s : Finset (Fin d)) (hs : s ∈ S) :
       sqDist (bit s) (center0 d k) = radius d k := by
     simpa [sqDist, dot, centered, pow_two] using
@@ -151,7 +147,7 @@ theorem center_average_bound {d k : ℕ} {S : Family d} {C : V d} (hkd : k < d)
   · simpa [dot, centeredAvg, sqDist, pow_two] using
       (le_of_mul_le_mul_left (le_of_add_le_add_left hrelative) hcard :
         sqDist (avg S) C ≤ sqDist (avg S) (center0 d k))
-  · exact le_of_mul_le_mul_left ((le_add_of_nonneg_left hvar).trans hsum) hcard
+  · nlinarith
 
 end OMA.Mo433993
 
@@ -172,7 +168,7 @@ lemma layer_centered_map {d k : ℕ} (s : Finset (Fin d)) (e : Equiv.Perm (Fin d
 lemma layer_dot_sum_zero (d k : ℕ) (hk : k < d) (u : V d) :
     (∑ s ∈ layer d k, dot (centered k s) u) = 0 := by
   have hd : 0 < d := by omega
-  have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hd
+  have hd0 : (d : ℝ) ≠ 0 := by positivity
   have htotal : (∑ i : Fin d, ∑ s ∈ layer d k, centered k s i) = 0 := by
     rw [Finset.sum_comm]
     exact Finset.sum_eq_zero fun s hs => centered_sum_zero hd (mem_layer.mp hs)
@@ -211,7 +207,7 @@ lemma layerCov_perm (d k : ℕ) (e : Equiv.Perm (Fin d)) (i j : Fin d) :
 lemma layerCov_diag (d k : ℕ) (hk : k < d) (i : Fin d) :
     layerCov d k i i = (d.choose k : ℝ) * radius d k / d := by
   have hd : 0 < d := by omega
-  have hd0 : (d : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hd
+  have hd0 : (d : ℝ) ≠ 0 := by positivity
   apply (eq_div_iff hd0).2
   calc
     layerCov d k i i * d = ∑ j : Fin d, layerCov d k i i := by simp [mul_comm]
@@ -259,17 +255,13 @@ lemma layer_dot_sq_sum (d k : ℕ) (hd : 1 < d) (hk : k < d) (u : V d)
     (∑ s ∈ layer d k, (dot (centered k s) u)^2) =
       (d.choose k : ℝ) * (radius d k / ((d : ℝ) - 1)) * dot u u := by
   have hdReal : (1 : ℝ) < d := by exact_mod_cast hd
-  have hd0 : (d : ℝ) ≠ 0 := by linarith
   have hd1 : (d : ℝ) - 1 ≠ 0 := by linarith
   have hrow (i : Fin d) :
       (∑ j, layerCov d k i j * u j) =
         (d.choose k : ℝ) * (radius d k / ((d : ℝ) - 1)) * u i := by
     have hsplit :=
       Finset.sum_erase_add (s := Finset.univ) (fun j => layerCov d k i j * u j) (Finset.mem_univ i)
-    have husum : (∑ j ∈ (Finset.univ : Finset (Fin d)).erase i, u j) = -u i := by
-      have h := Finset.sum_erase_add (s := Finset.univ) u (Finset.mem_univ i)
-      rw [hsum] at h
-      linarith only [h]
+    have husum : (∑ j ∈ (Finset.univ : Finset (Fin d)).erase i, u j) = -u i := by aesop
     have hoff : (∑ j ∈ (Finset.univ : Finset (Fin d)).erase i, layerCov d k i j * u j) =
         ∑ j ∈ (Finset.univ : Finset (Fin d)).erase i,
           (-((d.choose k : ℝ) * radius d k / d) / ((d : ℝ) - 1)) * u j := by
@@ -322,19 +314,14 @@ lemma density_bound {d k : ℕ} {S : Family d} (hS : S.Nonempty)
     intro s hs
     exact mem_layer.mpr (hcard s hs)
   have hLcard : L.card = d.choose k := card_layer d k
-  have hm : 0 < m := by
-    change 0 < (S.card : ℝ)
-    exact_mod_cast Finset.card_pos.mpr hS
+  have hm : 0 < m := by aesop
   have hmn : m ≤ n := by
     have h := Finset.card_le_card hsub
     rw [hLcard] at h
     change (S.card : ℝ) ≤ (d.choose k : ℝ)
     exact_mod_cast h
   have hn : 0 < n := hm.trans_le hmn
-  have hfilter : L.filter (fun s => s ∈ S) = S := by
-    ext s
-    simp only [Finset.mem_filter]
-    exact ⟨And.right, fun hs => ⟨hsub hs, hs⟩⟩
+  have hfilter : L.filter (fun s => s ∈ S) = S := by grind
   have hsumIndicator (g : Finset (Fin d) → ℝ) :
       (∑ s ∈ L, (if s ∈ S then 1 else 0) * g s) = ∑ s ∈ S, g s := by
     simp only [ite_mul, one_mul, zero_mul, ← Finset.sum_filter, hfilter]
@@ -342,8 +329,7 @@ lemma density_bound {d k : ℕ} {S : Family d} (hS : S.Nonempty)
     change (∑ s ∈ S, (bit s i - center0 d k i)) =
       (S.card : ℝ) * ((∑ s ∈ S, bit s i) / (S.card : ℝ) - center0 d k i)
     rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
-    have hcard_ne : (S.card : ℝ) ≠ 0 := ne_of_gt hm
-    field_simp
+    grind
   have hsumS : ∑ s ∈ S, f s = m * dot u u := by
     change (∑ s ∈ S, ∑ i : Fin d, centered k s i * u i) =
       m * ∑ i : Fin d, u i * u i
@@ -354,19 +340,15 @@ lemma density_bound {d k : ℕ} {S : Family d} (hS : S.Nonempty)
     ring
   have hsumWf : ∑ s ∈ L, w s * f s = m * dot u u := by
     simp only [w, sub_mul, Finset.sum_sub_distrib, hsumIndicator, ← Finset.mul_sum]
-    rw [show (∑ s ∈ L, f s) = 0 from hmean, mul_zero, sub_zero, hsumS]
+    grind
   have hsqW (s : Finset (Fin d)) : w s ^ 2 =
       (if s ∈ S then 1 else 0) * (1 - 2 * (m / n)) + (m / n) ^ 2 := by
     by_cases hs : s ∈ S
-    · simp [w, hs]
-      ring
+    · grind
     · simp [w, hs]
   have hsumWsq : ∑ s ∈ L, w s ^ 2 = m - m * m / n := by
     simp only [hsqW, Finset.sum_add_distrib, hsumIndicator, Finset.sum_const, nsmul_eq_mul]
-    rw [hLcard]
-    change m * (1 - 2 * (m / n)) + n * (m / n) ^ 2 = m - m * m / n
-    field_simp [ne_of_gt hn]
-    ring
+    grind
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq L w f
   have hsecond' : ∑ s ∈ L, f s ^ 2 = n * q * dot u u := hsecond
   rw [hsumWf, hsumWsq, hsecond'] at hcs
@@ -384,8 +366,7 @@ lemma density_bound {d k : ℕ} {S : Family d} (hS : S.Nonempty)
         (div_nonneg (mul_nonneg (Nat.cast_nonneg k) (sub_nonneg.mpr hk')) (Nat.cast_nonneg d))
         (sub_nonneg.mpr hd')
     exact mul_nonneg (sub_nonneg.mpr ((le_div_iff₀ hm).mpr (by simpa using hmn))) hq
-  · have h := (mul_le_mul_iff_right₀ (mul_pos hm hu0)).mp hcs
-    exact (mul_le_mul_iff_right₀ hm).mp h
+  · aesop
 
 end OMA.Mo433993
 
