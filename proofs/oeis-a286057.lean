@@ -13,21 +13,14 @@ open Filter Topology
 lemma tm_even (m : ℕ) : tm (2 * m) = tm m := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rfl
-  · unfold tm
-    rw [Nat.digits_def' (by norm_num) (by omega)]
-    simp
+  · simp_all [tm]
 
 lemma tm_odd (m : ℕ) : tm (2 * m + 1) = 1 - tm m := by
   unfold tm
   rw [Nat.digits_def' (by norm_num) (by omega)]
-  have h1 : (2 * m + 1) % 2 = 1 := by omega
-  have h2 : (2 * m + 1) / 2 = m := by omega
-  rw [h1, h2, List.count_cons_self]
-  omega
+  grind
 
-lemma tm_le (n : ℕ) : tm n ≤ 1 := by
-  unfold tm
-  omega
+lemma tm_le (n : ℕ) : tm n ≤ 1 := by grind [tm]
 
 lemma no_three (i : ℕ) : ¬ (tm i = tm (i + 1) ∧ tm (i + 1) = tm (i + 2)) := by
   obtain ⟨m, rfl | rfl⟩ : ∃ m, i = 2 * m ∨ i = 2 * m + 1 := ⟨i / 2, by omega⟩
@@ -67,7 +60,7 @@ lemma ch_two_mul_add_one (m : ℕ) : (ch (2 * m + 1) : ℤ) = 2 * m + 1 - ch m :
   have := tm_le m
   push_cast
   rw [ch_two_mul]
-  split_ifs <;> omega
+  omega
 
 /-- E(n) = 3 ch(n) - 2n. -/
 def E (n : ℕ) : ℤ := 3 * (ch n : ℤ) - 2 * n
@@ -82,11 +75,7 @@ lemma E_bound (n : ℕ) : |E n| ≤ Nat.log 2 n + 1 := by
     · obtain ⟨m, hm | hm⟩ : ∃ m, n = 2 * m ∨ n = 2 * m + 1 := ⟨n / 2, by omega⟩
       · have hlog : Nat.log 2 n = Nat.log 2 m + 1 := by
           rw [Nat.log_of_one_lt_of_le (by norm_num) h, show n / 2 = m by omega]
-        have hE : E n = -E m := by
-          unfold E
-          rw [hm, ch_two_mul]
-          push_cast
-          ring
+        have hE : E n = -E m := by grind only [ch_two_mul, E.eq_def]
         rw [hE, abs_neg, hlog]
         have := ih m (by omega)
         push_cast
@@ -111,23 +100,20 @@ lemma tendsto_log_div (K C : ℝ) :
     Tendsto (fun n : ℕ => (K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ)) atTop (𝓝 0) := by
   have hlog : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
     have := Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-    simpa using this
+    grind
   have h1 : Tendsto (fun n : ℕ => Real.log (n : ℝ) / n) atTop (𝓝 0) :=
     hlog.comp tendsto_natCast_atTop_atTop
   have h2 : Tendsto (fun n : ℕ => (1 : ℝ) / n) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat 1
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hb : ∀ᶠ n : ℕ in atTop, (K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ) =
       (K / Real.log 2) * (Real.log (n : ℝ) / n) + (K * Real.log 8 / Real.log 2 + C) * (1 / n) +
       (K * Real.log (1 + 1 / (n : ℝ)) / Real.log 2) * (1 / n) := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have hnpos : (0 : ℝ) < n := by linarith
     have hsplit : Real.log (8 * n + 8) = Real.log 8 + Real.log n + Real.log (1 + 1 / n) := by
       rw [← Real.log_mul (by norm_num) (by linarith), ← Real.log_mul (by positivity)
         (by positivity)]
-      congr 1
-      field_simp
+      grind
     unfold Real.logb
     rw [hsplit]
     field_simp
@@ -153,7 +139,6 @@ lemma lim_of_bound {f : ℕ → ℕ} {p q K C : ℝ} (hq : 0 < q)
   have hb : ∀ᶠ n : ℕ in atTop, ‖(f n : ℝ) / n - p / q‖ ≤
       (1 / q) * ((K * Real.logb 2 (8 * n + 8) + C) / (n : ℝ)) := by
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
     rw [Real.norm_eq_abs, show (f n : ℝ) / n - p / q = (q * f n - p * n) / (q * n) by
       field_simp, abs_div, abs_of_pos (by positivity : (0 : ℝ) < q * n),
       div_le_iff₀ (by positivity)]
@@ -191,7 +176,7 @@ lemma ones_two_mul (m : ℕ) : ones (2 * m) = m := by
 lemma ones_bound (N : ℕ) : N ≤ 2 * ones N + 1 ∧ 2 * ones N ≤ N + 1 := by
   obtain ⟨m, rfl | rfl⟩ : ∃ m, N = 2 * m ∨ N = 2 * m + 1 := ⟨N / 2, by omega⟩
   · rw [ones_two_mul]; omega
-  · rw [ones_succ, ones_two_mul]; split_ifs <;> omega
+  · grind [ones_succ, ones_two_mul]
 
 /-- 010 starts at 2j exactly when x_j x_{j+1} = 00 and at 2j+1 exactly when x_j x_{j+1} = 11,
 so occ(2m) counts the j < m with x_j = x_{j+1}. -/
@@ -209,8 +194,7 @@ lemma occ_two_mul (m : ℕ) : occ (2 * m) + ch m = m := by
     have e3 : tm (2 * m + 1 + 1) = tm (m + 1) := e2
     have e4 : tm (2 * m + 1 + 2) = 1 - tm (m + 1) := by
       rw [show 2 * m + 1 + 2 = 2 * (m + 1) + 1 by ring, tm_odd]
-    have e5 : occ (2 * (m + 1)) = occ (2 * m + 1 + 1) := by
-      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring]
+    have e5 : occ (2 * (m + 1)) = occ (2 * m + 1 + 1) := by ring
     have := tm_le m
     have := tm_le (m + 1)
     rw [e5]
@@ -246,10 +230,6 @@ lemma occ_add_three (p : ℕ) (h : tm p = 0 ∧ tm (p + 1) = 1 ∧ tm (p + 2) = 
   have h3 := occ_succ (p + 2)
   have e1 : occ (p + 1 + 1) = occ (p + 2) := rfl
   have e2 : occ (p + 2 + 1) = occ (p + 3) := rfl
-  have t1 : tm (p + 1 + 1) = tm (p + 2) := rfl
-  have t2 : tm (p + 1 + 2) = tm (p + 3) := rfl
-  have t3 : tm (p + 2 + 1) = tm (p + 3) := rfl
-  have t4 : tm (p + 2 + 2) = tm (p + 4) := rfl
   split_ifs at h1 h2 h3 <;> omega
 
 lemma ones_add_three (p : ℕ) (h : tm p = 0 ∧ tm (p + 1) = 1 ∧ tm (p + 2) = 0) :
@@ -270,9 +250,7 @@ lemma pos_succ (k : ℕ) : pos (k + 1) =
 /-- Z(k): the number of letters 1 among the first k output letters. -/
 noncomputable def Z (k : ℕ) : ℕ := Nat.count (fun j => w j = 1) k
 
-lemma Z_succ (k : ℕ) : Z (k + 1) = Z k + if w k = 1 then 1 else 0 := by
-  unfold Z
-  rw [Nat.count_succ]
+lemma Z_succ (k : ℕ) : Z (k + 1) = Z k + if w k = 1 then 1 else 0 := by simp [Z, Nat.count_succ]
 
 /-- The scan invariant: the first k output letters contain as many letters 1 as t below pos k,
 and every 010 below pos k was replaced. -/
