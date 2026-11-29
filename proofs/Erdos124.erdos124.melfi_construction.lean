@@ -21,27 +21,13 @@ lemma OMA.brown (u : ℕ → ℕ) (hu : ∀ T, u T ≤ 1 + ∑ s ∈ Finset.rang
     intro n hn
     rw [Finset.sum_range_succ] at hn
     by_cases hle : n ≤ ∑ s ∈ Finset.range T, u s
-    · obtain ⟨S, hS, hsum⟩ := ih n hle
-      refine ⟨S, fun x hx => ?_, hsum⟩
-      have := hS hx
-      rw [Finset.mem_range] at this ⊢
-      omega
+    · grind
     · have h1 := hu T
       obtain ⟨S, hS, hsum⟩ := ih (n - u T) (by omega)
-      have hT : T ∉ S := fun h => by
-        have := hS h
-        rw [Finset.mem_range] at this
-        omega
+      have hT : T ∉ S := fun h => by grind
       refine ⟨insert T S, fun x hx => ?_, ?_⟩
-      · rw [Finset.mem_insert] at hx
-        rw [Finset.mem_range]
-        rcases hx with rfl | hx
-        · omega
-        · have := hS hx
-          rw [Finset.mem_range] at this
-          omega
-      · rw [Finset.sum_insert hT, hsum]
-        omega
+      · grind
+      · grind
 
 lemma OMA.pow_succ_le (K t : ℕ) :
     (t + 1) ^ (K + 1) ≤ t ^ (K + 1) + (K + 1) * (t + 1) ^ K := by
@@ -202,8 +188,7 @@ lemma OMA.value (M k μ s : ℕ) :
     congr 1
     have h : 2 ^ (μ - 1 - s) * 2 ^ s = 2 ^ (μ - 1) := by
       rw [← pow_add]
-      congr 1
-      omega
+      grind
     rw [← h]
     ring
   · rw [OMA.iota_of_ge M μ s hs, OMA.expo, if_neg hs, OMA.u, if_neg hs, ← pow_mul, mul_pow]
@@ -225,9 +210,7 @@ lemma OMA.fix_ne (M k μ σ s : ℕ) (hM : 1 ≤ M) (hk : k ≠ 0) :
   · rw [OMA.iota_of_ge M μ s hs] at h
     have hd1 : OMA.gp M μ ∣ OMA.gp M μ ^ (2 * k) * (σ + 1) :=
       Dvd.dvd.mul_right (dvd_pow_self _ (by omega)) _
-    have hd2 : OMA.gp M μ ∣ 1 + OMA.gp M μ ^ (2 * k) * (σ + 1) := by
-      rw [h]
-      exact dvd_mul_right _ _
+    have hd2 : OMA.gp M μ ∣ 1 + OMA.gp M μ ^ (2 * k) * (σ + 1) := by aesop
     have hd3 : OMA.gp M μ ∣ 1 := (Nat.dvd_add_left hd1).1 hd2
     have := Nat.le_of_dvd one_pos hd3
     omega
@@ -241,10 +224,10 @@ lemma OMA.fix_modEq (g k : ℕ) :
     rw [Finset.sum_range_succ]
     have h0 : OMA.fixIdx g ρ ≡ 1 [MOD g] := by
       show (1 + g * (ρ + 1)) % g = 1 % g
-      exact Nat.add_mul_mod_self_left 1 g (ρ + 1)
+      simp
     have h1 : (OMA.fixIdx g ρ ^ 2) ^ k ≡ 1 [MOD g] := by
       have := (h0.pow 2).pow k
-      simpa using this
+      grind
     exact ih.add h1
 
 /-- `n` is a sum of numbers `a i`, `i ∈ I`, where `a i` is a sum of distinct powers of
@@ -259,17 +242,10 @@ lemma OMA.Rep_union {M k : ℕ} {I₁ I₂ : Finset ℕ} {n₁ n₂ : ℕ} (hd :
   obtain ⟨a₁, ha₁, hs₁⟩ := h₁
   obtain ⟨a₂, ha₂, hs₂⟩ := h₂
   refine ⟨fun i => if i ∈ I₁ then a₁ i else a₂ i, ?_, ?_⟩
-  · intro i hi
-    by_cases h : i ∈ I₁
-    · simp only [if_pos h]
-      exact ha₁ i h
-    · simp only [if_neg h]
-      rcases Finset.mem_union.1 hi with h' | h'
-      · exact absurd h' h
-      · exact ha₂ i h'
+  · grind
   · rw [Finset.sum_union hd, ← hs₁, ← hs₂]
     congr 1
-    · exact Finset.sum_congr rfl (fun i hi => by simp only [if_pos hi])
+    · aesop
     · exact Finset.sum_congr rfl (fun i hi => by
         have hn : i ∉ I₁ := fun h => Finset.disjoint_left.1 hd h hi
         simp only [if_neg hn])
@@ -295,11 +271,8 @@ lemma OMA.Rep_family {M k : ℕ} (ι J : ℕ → ℕ) (hM : ∀ s, M ≤ ι s) (
       rw [Finset.mem_singleton] at hi
       subst hi
       refine ⟨{J s}, ?_, ?_⟩
-      · intro j hj
-        rw [Finset.mem_singleton] at hj
-        rw [hj]
-        exact hJ s
-      · rw [Finset.sum_singleton, Nat.sub_add_cancel (hM s)]
+      · grind
+      · grind
 
 /-- For each `k ≠ 0`, every sufficiently large integer is represented. -/
 lemma OMA.complete (M k : ℕ) (hM : 2 ≤ M) (hk : k ≠ 0) :
@@ -383,7 +356,6 @@ lemma OMA.psum (M : ℕ) (hM : 2 ≤ M) :
   | zero => simp
   | succ n ih =>
     rw [Finset.sum_range_succ]
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have hx1 : (0 : ℝ) < (n : ℝ) + M - 1 := by linarith
     have hx0 : (0 : ℝ) < (n : ℝ) + M := by linarith
     have key : 1 / ((n : ℝ) + M - 1) - 1 / ((n : ℝ) + M) =
@@ -397,10 +369,7 @@ lemma OMA.psum (M : ℕ) (hM : 2 ≤ M) :
       apply one_div_le_one_div_of_le (by positivity)
       push_cast
       nlinarith
-    have e3 : (1 : ℝ) / (((n + 1 : ℕ) : ℝ) + M - 1) = 1 / ((n : ℝ) + M) := by
-      congr 1
-      push_cast
-      ring
+    have e3 : (1 : ℝ) / (((n + 1 : ℕ) : ℝ) + M - 1) = 1 / ((n : ℝ) + M) := by grind
     rw [e3]
     linarith
 
@@ -411,14 +380,10 @@ theorem OMA.solution : type_of% @Erdos124.erdos124.melfi_construction := by
     refine ⟨m + 2, by omega, ?_⟩
     have h1 : 1 < (m : ℝ) * ε := by
       rw [div_lt_iff₀ hε] at hm
-      exact hm
-    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    have hpos : (0 : ℝ) < ((m + 2 : ℕ) : ℝ) - 1 := by
-      push_cast
-      linarith
+      omega
+    have hpos : (0 : ℝ) < ((m + 2 : ℕ) : ℝ) - 1 := by grind
     rw [div_le_iff₀ hpos]
-    push_cast
-    nlinarith
+    grind
   have hM' : (2 : ℝ) ≤ M := by exact_mod_cast hM2
   have hnonneg : ∀ i : ℕ, 0 ≤ ((((i + M) ^ 2 : ℕ) : ℝ) - 1)⁻¹ := by
     intro i
@@ -426,20 +391,15 @@ theorem OMA.solution : type_of% @Erdos124.erdos124.melfi_construction := by
     have h1 : (1 : ℝ) ≤ (((i + M) ^ 2 : ℕ) : ℝ) := by
       have : 1 ≤ (i + M) ^ 2 := Nat.one_le_pow _ _ (by omega)
       exact_mod_cast this
-    linarith
+    grind
   have hbound : ∀ n : ℕ, ∑ i ∈ Finset.range n, ((((i + M) ^ 2 : ℕ) : ℝ) - 1)⁻¹ ≤ ε := by
     intro n
     have h1 := OMA.psum M hM2 n
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have h2 : (0 : ℝ) ≤ 1 / ((n : ℝ) + M - 1) := div_nonneg zero_le_one (by linarith)
-    linarith
+    grind
   refine ⟨fun i => (i + M) ^ 2, ?_, ?_, ?_, ?_, ?_⟩
   · exact strictMono_nat_of_lt_succ (fun i => Nat.pow_lt_pow_left (by omega) (by norm_num))
-  · show 2 ≤ (0 + M) ^ 2
-    have : M ≤ (0 + M) ^ 2 := by
-      rw [Nat.zero_add]
-      exact Nat.le_self_pow (by norm_num) M
-    omega
+  · nlinarith
   · exact summable_of_sum_range_le hnonneg hbound
   · exact Real.tsum_le_of_sum_range_le hnonneg hbound
   · intro k hk
