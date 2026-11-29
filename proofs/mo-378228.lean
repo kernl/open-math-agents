@@ -5,33 +5,33 @@ open OMA.S_mo_378228
 
 namespace OMA.P_mo_378228
 
-private lemma embed_zero (n : ℕ) : embed (0 : Fin n → ℚ) = 0 := by
+lemma embed_zero (n : ℕ) : embed (0 : Fin n → ℚ) = 0 := by
   ext j
   simp [embed]
 
-private lemma embed_add {n : ℕ} (a b : Fin n → ℚ) :
+lemma embed_add {n : ℕ} (a b : Fin n → ℚ) :
     embed (a + b) = embed a + embed b := by
   ext j
   simp [embed]
 
-private lemma embed_sub {n : ℕ} (a b : Fin n → ℚ) :
+lemma embed_sub {n : ℕ} (a b : Fin n → ℚ) :
     embed (a - b) = embed a - embed b := by
   ext j
   simp [embed]
 
-private lemma embed_smul {n : ℕ} (c : ℚ) (a : Fin n → ℚ) :
+lemma embed_smul {n : ℕ} (c : ℚ) (a : Fin n → ℚ) :
     embed (c • a) = (c : ℝ) • embed a := by
   ext j
   simp [embed]
 
-private lemma inner_embed {n : ℕ} (a b : Fin n → ℚ) :
+lemma inner_embed {n : ℕ} (a b : Fin n → ℚ) :
     inner ℝ (embed a) (embed b) = ((∑ j : Fin n, a j * b j : ℚ) : ℝ) := by
   rw [PiLp.inner_apply]
   push_cast
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [embed, RCLike.inner_apply, mul_comm]
 
-private lemma norm_sq_embed {n : ℕ} (a : Fin n → ℚ) :
+lemma norm_sq_embed {n : ℕ} (a : Fin n → ℚ) :
     ‖embed a‖ ^ 2 = ((∑ j : Fin n, (a j) ^ 2 : ℚ) : ℝ) := by
   rw [← real_inner_self_eq_norm_sq, inner_embed]
   congr 1
@@ -75,14 +75,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
       rw [hrew, norm_sub_sq_real, inner_smul_right, norm_smul, Real.norm_of_nonneg (le_of_lt ht_pos),
         mul_pow]
     rw [hrhs] at hsq_le
-    have h2tc : 2 * t * c ≤ t ^ 2 * ‖x - p‖ ^ 2 := by linarith
     have h2c : 2 * c ≤ t * ‖x - p‖ ^ 2 := by
       nlinarith
     have htd : t * d ≤ c := (le_div_iff₀ hd_pos).mp ht_le_cd
-    have hlt : t * ‖x - p‖ ^ 2 < c := by
-      have : t * ‖x - p‖ ^ 2 + t = t * d := by ring
-      linarith
-    linarith
+    grind
   have hpyth : ∀ x ∈ K, ‖embed q - p‖ ^ 2 + ‖x - p‖ ^ 2 ≤ ‖embed q - x‖ ^ 2 := by
     intro x hx
     have hsub : embed q - x = (embed q - p) - (x - p) := by abel
@@ -96,7 +92,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
   have hC_sub : range v ⊆ C := by
     rintro _ ⟨i, rfl⟩
     refine ⟨fun j => if j = i then 1 else 0, ?_, ?_, ?_⟩
-    · intro j; dsimp; split_ifs <;> norm_num
+    · grind
     · simp
     · simp
   have hC_conv : Convex ℝ C := by
@@ -115,10 +111,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
     have hw_zero : ∀ i : Fin k, w i = 0 := by
       intro i
       have hi : i ∉ S := by rw [hne]; simp
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
-      exact le_antisymm hi (hw0 i)
+      grind
     have hsum0 : ∑ i : Fin k, w i = 0 := Finset.sum_eq_zero fun i _ => hw_zero i
-    linarith
+    grind
   obtain ⟨i0, hi0⟩ := hS_ne
   have h_orth_vert : ∀ i ∈ S, inner ℝ (embed q - p) (v i - p) = 0 := by
     have hsum_zero : ∑ i : Fin k, -(w i * inner ℝ (embed q - p) (v i - p)) = 0 := by
@@ -133,7 +128,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
         have h2 : ∑ i : Fin k, w i • (v i - p) = 0 := by
           simp_rw [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hwp, hw1, one_smul, sub_self]
         rw [h2, inner_zero_right]
-      linarith
+      grind
     have hnonneg : ∀ i ∈ Finset.univ, 0 ≤ -(w i * inner ℝ (embed q - p) (v i - p)) := by
       intro i _
       have hvi : v i ∈ K := subset_convexHull ℝ _ ⟨i, rfl⟩
@@ -144,8 +139,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
     intro i hiS
     have hi0' := hall i (Finset.mem_univ i)
     have hwi_pos : 0 < w i := (Finset.mem_filter.mp hiS).2
-    have hmul0 : w i * inner ℝ (embed q - p) (v i - p) = 0 := by linarith
-    exact (mul_eq_zero.mp hmul0).resolve_left (ne_of_gt hwi_pos)
+    nlinarith
   have h_orth_diff : ∀ i ∈ S, inner ℝ (embed q - p) (v i - v i0) = 0 := by
     intro i hi
     have hrew : v i - v i0 = (v i - p) - (v i0 - p) := by abel
@@ -155,16 +149,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
   let WR : Submodule ℝ (E n) :=
     Submodule.span ℝ ((fun i => v i - v i0) '' (S : Set (Fin k)))
   have hp_mem_WR : p - v i0 ∈ WR := by
-    have hw_zero_outside : ∀ i ∈ Finset.univ, i ∉ S → w i = 0 := by
-      intro i _ hiS
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hiS
-      exact le_antisymm hiS (hw0 i)
+    have hw_zero_outside : ∀ i ∈ Finset.univ, i ∉ S → w i = 0 := by grind
     have hsumS1 : ∑ i ∈ S, w i = 1 := by
       rw [Finset.sum_subset (Finset.subset_univ S) hw_zero_outside, hw1]
     have hsumSp : ∑ i ∈ S, w i • v i = p := by
-      have hsub_zero : ∀ i ∈ Finset.univ, i ∉ S → w i • v i = 0 := by
-        intro i hi hiS
-        rw [hw_zero_outside i hi hiS, zero_smul]
+      have hsub_zero : ∀ i ∈ Finset.univ, i ∉ S → w i • v i = 0 := by aesop
       rw [Finset.sum_subset (Finset.subset_univ S) hsub_zero, hwp]
     have hdecomp : p - v i0 = ∑ i ∈ S, w i • (v i - v i0) := by
       simp_rw [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hsumSp, hsumS1, one_smul]
@@ -174,8 +163,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
   have h_orth_WR : ∀ y ∈ WR, inner ℝ (embed q - p) y = 0 := by
     intro y hy
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hy
-    · rintro _ ⟨i, hi, rfl⟩
-      exact h_orth_diff i hi
+    · aesop
     · exact inner_zero_right _
     · intro x z _ _ hx hz
       rw [inner_add_right, hx, hz, add_zero]
@@ -218,7 +206,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
     intro u hu
     have h0 : ∑ j : Fin n, u.1 j * u.1 j = 0 := by
       have := LinearMap.congr_fun hu u
-      simpa [ψ] using this
+      omega
     have hnonneg : ∀ j ∈ Finset.univ, 0 ≤ u.1 j * u.1 j := fun j _ => mul_self_nonneg (u.1 j)
     have hall := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp h0
     ext j
@@ -238,8 +226,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
     have hrew : embed r - v i0 = embed u.1 := by
       rw [← embed_sub]
       congr 1
-      ext j
-      simp [r]
+      ring
     rw [hrew]
     exact hembed_WQ u.1 u.2
   have h_orth_r_WR : ∀ y ∈ WR, inner ℝ (embed q - embed r) y = 0 := by
@@ -261,7 +248,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
           refine Finset.sum_congr rfl fun j _ => ?_
           simp only [Pi.sub_apply, Pi.add_apply, r]
           ring
-        rw [hdiff, hz', sub_self]
+        grind
       rw [hdot]
       norm_num
     · exact inner_zero_right _
@@ -280,7 +267,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_378228.main := by
           = inner ℝ ((embed q - embed r) - (embed q - p)) (p - embed r) := by rw [← hrew]
         _ = inner ℝ (embed q - embed r) (p - embed r) - inner ℝ (embed q - p) (p - embed r) :=
             inner_sub_left _ _ _
-        _ = 0 := by rw [h_orth_r_WR _ hd_mem, h_orth_WR _ hd_mem, sub_self]
+        _ = 0 := by aesop
     exact sub_eq_zero.mp (inner_self_eq_zero.mp hd_inner)
   refine ⟨r, ?_, ?_, ?_⟩
   · rw [← hp_eq]
