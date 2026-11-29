@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a007091
-import Mathlib
 
 open Nat OMA.S_oeis_a007091
 
@@ -15,11 +14,8 @@ theorem key (n : ℕ) : ∀ c ≤ 1, (digits 10 (2 * n + c)).sum ≤ 2 * (digits
   have h0 := ih (n / 10) (by omega) 0 (by omega)
   have h1 := ih (n / 10) (by omega) 1 (by omega)
   by_cases hr : n % 10 ≤ 4
-  · rw [show (2 * n + c) / 10 = 2 * (n / 10) + 0 by omega, ← h0.2]
-    omega
-  · rw [show (2 * n + c) / 10 = 2 * (n / 10) + 1 by omega]
-    simp only [hr, false_and, iff_false]
-    omega
+  · grind
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a007091.main := by
   intro n
