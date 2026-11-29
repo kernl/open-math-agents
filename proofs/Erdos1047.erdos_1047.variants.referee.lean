@@ -1,8 +1,4 @@
 import FormalConjectures.ErdosProblems.«1047»
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 The referee's lemniscate example reported by A. W. Goodman in On the convexity
@@ -28,7 +24,7 @@ theorem radius_pos : 0 < radius := Real.rpow_pos_of_pos (by norm_num) _
 theorem radius_pow : radius ^ 5 = (1 : ℝ) / 6 := by
   unfold radius
   rw [← Real.rpow_mul_natCast (by norm_num : 0 ≤ (6 : ℝ))]
-  norm_num [Real.rpow_neg_one]
+  ring
 
 theorem radius_lt_one : radius < 1 := by
   by_contra! h
@@ -62,7 +58,7 @@ theorem avoids_radius {z : ℂ} (hz : z ∈ region) : ‖z‖ ≠ radius := by
   change ‖curvePolynomial.eval z‖ < 5 * radius / 6 at hz
   rw [norm_eval, he] at hz
   have hmul := mul_le_mul_of_nonneg_left h radius_pos.le
-  linarith
+  grind
 
 theorem region_subset_ball : region ⊆ closedBall (0 : ℂ) 2 := by
   intro z hz
@@ -71,10 +67,7 @@ theorem region_subset_ball : region ⊆ closedBall (0 : ℂ) 2 := by
   have hp := pow_le_pow_left₀ (by norm_num : 0 ≤ (2 : ℝ)) h.le 5
   have hb : ‖z‖ ^ 5 - 1 ≤ ‖z ^ 5 - 1‖ := by
     simpa only [Complex.norm_pow, norm_one] using norm_sub_norm_le (z ^ (5 : ℕ)) (1 : ℂ)
-  have h₁ : (1 : ℝ) ≤ ‖z ^ 5 - 1‖ := by norm_num at hp; linarith
-  have h₂ : (1 : ℝ) ≤ ‖z‖ := by linarith
-  have hlower : (1 : ℝ) ≤ ‖z‖ * ‖z ^ 5 - 1‖ := by
-    simpa only [one_mul] using mul_le_mul h₂ h₁ zero_le_one (norm_nonneg z)
+  have hlower : (1 : ℝ) ≤ ‖z‖ * ‖z ^ 5 - 1‖ := by nlinarith
   change ‖curvePolynomial.eval z‖ < 5 * radius / 6 at hz
   rw [norm_eval] at hz
   linarith [radius_lt_one]
@@ -110,7 +103,7 @@ theorem component_has_root {z : ℂ} (hz : z ∈ region) :
   have hpos : 0 < ‖curvePolynomial.eval w‖ := norm_pos_iff.mpr hn
   have hin : curvePolynomial.eval w ∈ closure (ball (0 : ℂ) ‖curvePolynomial.eval w‖) := by
     rw [closure_ball _ hpos.ne']
-    simp [mem_closedBall, dist_zero_right]
+    simp
   obtain ⟨_, ⟨v, hv, rfl⟩, hvball⟩ := _root_.mem_closure_iff.mp hin _
     (eval_open_map _ region_open.connectedComponentIn) ⟨w, hwT, rfl⟩
   rw [mem_ball, dist_zero_right] at hvball
@@ -133,9 +126,7 @@ theorem same_side {z w : ℂ} (hw : w ∈ connectedComponentIn region z) :
 
 def fifthRoots : Set ℂ := {z | z ^ 5 = 1}
 
-theorem fifthRoots_eq : fifthRoots = (nthRootsFinset 5 (1 : ℂ) : Set ℂ) := by
-  ext z
-  exact (mem_nthRootsFinset (by norm_num : 0 < (5 : ℕ)) (1 : ℂ)).symm
+theorem fifthRoots_eq : fifthRoots = (nthRootsFinset 5 (1 : ℂ) : Set ℂ) := by aesop
 
 theorem fifthRoots_finite : fifthRoots.Finite := by
   rw [fifthRoots_eq]
@@ -164,7 +155,7 @@ theorem outer_slitPlane {z : ℂ} (hz : z ∈ region) (hr : radius < ‖z‖) :
     rw [norm_eval] at hz
     by_contra! h
     have hl := mul_le_mul hr.le h (by norm_num : 0 ≤ (5 : ℝ) / 6) (norm_nonneg z)
-    linarith
+    grind
   have h := Complex.mem_slitPlane_of_norm_lt_one (hd.trans (by norm_num))
   rwa [show 1 + (z ^ 5 - 1) = z ^ 5 by ring] at h
 
@@ -260,7 +251,7 @@ theorem radial_mono : StrictMonoOn (fun t : ℝ => t - t ^ 6) (Icc 0 radius) := 
   rw [hderiv.deriv]
   have hp := pow_lt_pow_left₀ ht.2 ht.1.le (by norm_num : (5 : ℕ) ≠ 0)
   rw [radius_pow] at hp
-  linarith
+  grind
 
 theorem radial_mem_component {ζ : ℂ} (hζ : ζ ^ 5 = 1) {a : ℝ} (ha : 0 ≤ a)
     (har : a < radius) : (a : ℂ) * ζ ∈ connectedComponentIn region 0 := by
@@ -281,9 +272,7 @@ theorem radial_mem_component {ζ : ℂ} (hζ : ζ ^ 5 = 1) {a : ℝ} (ha : 0 ≤
       Complex.norm_real, Real.norm_eq_abs]
     rw [abs_of_nonneg ht.1, abs_of_nonpos (sub_nonpos.mpr htp)]
     have hrp : radius ^ 6 = radius / 6 := by rw [pow_succ, radius_pow]; ring
-    change t - t ^ 6 < radius - radius ^ 6 at hh
-    rw [hrp] at hh
-    nlinarith only [hh]
+    grind
   exact hpre.subset_connectedComponentIn hzero hsub ⟨a, ⟨ha, le_rfl⟩, rfl⟩
 
 theorem norm_eval_neg_real {b : ℝ} (hb : 0 ≤ b) :
@@ -319,11 +308,8 @@ theorem component_zero_nonconvex : ¬ Convex ℝ (connectedComponentIn region 0)
     have hn : (11 : ℝ) / 5 < Real.sqrt 5 := by
       have hs := Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))
       have hs0 := Real.sqrt_nonneg 5
-      by_contra! h
-      have hp := pow_le_pow_left₀ hs0 h 2
-      rw [hs] at hp
-      norm_num at hp
-    linarith
+      nlinarith
+    grind
   let a := radius * (199 / 200)
   let k := (199 / 200) * c
   have ha : 0 ≤ a := mul_nonneg radius_pos.le (by norm_num)
@@ -334,9 +320,6 @@ theorem component_zero_nonconvex : ¬ Convex ℝ (connectedComponentIn region 0)
   have hk0 : 0 ≤ k := by linarith
   have hk6 : ((199 : ℝ) / 250) ^ 6 ≤ k ^ 6 :=
     pow_le_pow_left₀ (by norm_num) hk.le 6
-  have htest : (5 : ℝ) / 6 < (199 / 250 : ℝ) + (199 / 250 : ℝ) ^ 6 / 6 := by norm_num
-  have hbound : (5 : ℝ) / 6 < k * ((1 / 6) * k ^ 5 + 1) :=
-    by nlinarith only [htest, hk, hk6]
   intro hconv
   have hmid := hconv hx hy (by norm_num : 0 ≤ (1 / 2 : ℝ))
     (by norm_num : 0 ≤ (1 / 2 : ℝ)) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
@@ -350,8 +333,7 @@ theorem component_zero_nonconvex : ¬ Convex ℝ (connectedComponentIn region 0)
   have hmem := connectedComponentIn_subset region 0 hmid
   change ‖curvePolynomial.eval ((-(radius * k) : ℝ) : ℂ)‖ < 5 * radius / 6 at hmem
   rw [norm_eval_neg_real (mul_nonneg radius_pos.le hk0), mul_pow, radius_pow] at hmem
-  have hh := mul_lt_mul_of_pos_left hbound radius_pos
-  nlinarith only [hh, hmem]
+  nlinarith
 
 end OMA.Erdos1047Referee
 
