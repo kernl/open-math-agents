@@ -8,7 +8,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134449.main := by
     | zero => simp
     | succ n ih =>
       rw [sum_range_succ, ih]
-      simp [neg_one_pow_eq_ite, parity_simps]
+      simp [parity_simps]
       ring
   have od (s t : ℕ) : ∑ i ∈ range (2 * t + 1), (-1 : ℤ) ^ (i * (2 * s + 1)) *
       ((i * (2 * s + 1) : ℕ) : ℤ) = t * (2 * s + 1) := by
@@ -16,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134449.main := by
     | zero => simp
     | succ t ih =>
       rw [mul_add_one, sum_range_succ, sum_range_succ, ih]
-      simp [neg_one_pow_eq_ite, parity_simps]
+      simp [parity_simps]
       ring
   have key (k : ℕ) : 16 * a (2 * k) = (2 * k : ℤ) ^ 4 + 4 * (2 * k : ℤ) ^ 3 - 2 * (2 * k : ℤ) ^ 2 -
       4 * (2 * k : ℤ) ∧ 16 * a (2 * k + 1) = (2 * k + 1 : ℤ) ^ 4 - 1 := by
@@ -33,8 +33,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134449.main := by
         by linear_combination 16 * h2 + 16 * h1 + ih.2 + 16 * r1 + 16 * r2⟩
   rintro n -
   constructor <;> rintro ⟨k, rfl⟩
-  · rw [← two_mul]
-    push_cast
-    exact (key k).1
-  · push_cast
-    exact (key k).2
+  · grind
+  · grind
