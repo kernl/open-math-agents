@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a071307
-import Mathlib
 
 -- Problem: OEIS A071307, conjecture of Marcus: the number of n X n matrices M over Z/9 with
 -- M M' = I is 3^(n(n-1)/2) times the number of such matrices over Z/3 (both halved).
@@ -55,9 +54,7 @@ def P (M : Matrix (Fin n) (Fin n) (ZMod 9)) : Matrix (Fin n) (Fin n) (ZMod 3) :=
 /-- Multiplication of a matrix by 3. -/
 def T (X : Matrix (Fin n) (Fin n) (ZMod 3)) : Matrix (Fin n) (Fin n) (ZMod 9) := X.map tau
 
-lemma P_mul (M M' : Matrix (Fin n) (Fin n) (ZMod 9)) : P (M * M') = P M * P M' := by
-  ext i j
-  simp [P, Matrix.mul_apply, map_sum]
+lemma P_mul (M M' : Matrix (Fin n) (Fin n) (ZMod 9)) : P (M * M') = P M * P M' := by simp [P]
 
 lemma P_add (M M' : Matrix (Fin n) (Fin n) (ZMod 9)) : P (M + M') = P M + P M' := by
   ext i j
@@ -71,9 +68,7 @@ lemma P_one : P (1 : Matrix (Fin n) (Fin n) (ZMod 9)) = 1 := by
   ext i j
   by_cases h : i = j <;> simp [P, Matrix.one_apply, h]
 
-lemma P_transpose (M : Matrix (Fin n) (Fin n) (ZMod 9)) : P Mᵀ = (P M)ᵀ := by
-  ext i j
-  simp [P]
+lemma P_transpose (M : Matrix (Fin n) (Fin n) (ZMod 9)) : P Mᵀ = (P M)ᵀ := by tauto
 
 lemma P_T (X : Matrix (Fin n) (Fin n) (ZMod 3)) : P (T X) = 0 := by
   ext i j
@@ -83,10 +78,7 @@ lemma T_add (X Y : Matrix (Fin n) (Fin n) (ZMod 3)) : T (X + Y) = T X + T Y := b
   ext i j
   simp [T, tau_add]
 
-lemma T_zero : T (0 : Matrix (Fin n) (Fin n) (ZMod 3)) = 0 := by
-  ext i j
-  simp [T]
-  decide
+lemma T_zero : T (0 : Matrix (Fin n) (Fin n) (ZMod 3)) = 0 := by tauto
 
 lemma T_inj (X Y : Matrix (Fin n) (Fin n) (ZMod 3)) (h : T X = T Y) : X = Y := by
   ext i j
@@ -94,9 +86,7 @@ lemma T_inj (X Y : Matrix (Fin n) (Fin n) (ZMod 3)) (h : T X = T Y) : X = Y := b
   have := congrFun (congrFun h i) j
   simpa [T] using this
 
-lemma T_transpose (X : Matrix (Fin n) (Fin n) (ZMod 3)) : T Xᵀ = (T X)ᵀ := by
-  ext i j
-  simp [T]
+lemma T_transpose (X : Matrix (Fin n) (Fin n) (ZMod 3)) : T Xᵀ = (T X)ᵀ := by tauto
 
 lemma tau_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 3) :
     tau (∑ k ∈ s, f k) = ∑ k ∈ s, tau (f k) := map_sum tauh f s
@@ -216,16 +206,13 @@ lemma card_O9 (n : ℕ) : (O9 n).card = (O3 n).card * (A n).card := by
     have hZ : P (M - L (P M)) = 0 := by rw [P_sub, P_L, sub_self]
     have hX := T_sig _ hZ
     set X := (M - L (P M)).map sig with hXdef
-    have hG : G (P M) (X * (P M)ᵀ) = M := by
-      rw [G, Matrix.mul_assoc, hN', Matrix.mul_one, hX]
-      abel
+    have hG : G (P M) (X * (P M)ᵀ) = M := by simp [G, Matrix.mul_assoc, hN', hX]
     have hrel : S (P M) + (X * (P M)ᵀ)ᵀ + X * (P M)ᵀ = 0 := by
       apply T_inj
       have := G_mul (P M) (X * (P M)ᵀ) hN
       rw [hG, hMM] at this
       rw [T_zero]
-      exact (add_left_cancel (a := (1 : Matrix (Fin n) (Fin n) (ZMod 9)))
-        (by rw [add_zero]; exact this)).symm
+      grind
     refine ⟨(P M, X * (P M)ᵀ - S (P M)), ?_, ?_⟩
     · rw [Finset.mem_product]
       refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hN⟩,
@@ -233,23 +220,18 @@ lemma card_O9 (n : ℕ) : (O9 n).card = (O3 n).card * (A n).card := by
       show (X * (P M)ᵀ - S (P M))ᵀ = -(X * (P M)ᵀ - S (P M))
       rw [Matrix.transpose_sub, S_symm _ hN]
       have h3 := three_zero_mat (S (P M))
-      have : (X * (P M)ᵀ)ᵀ = -(S (P M)) - X * (P M)ᵀ := by
-        rw [eq_sub_iff_add_eq, eq_neg_iff_add_eq_zero]
-        rw [← hrel]; abel
+      have : (X * (P M)ᵀ)ᵀ = -(S (P M)) - X * (P M)ᵀ := by grind
       rw [this]
       have : -(S (P M)) - X * (P M)ᵀ - S (P M) + (X * (P M)ᵀ - S (P M))
           = -(S (P M) + S (P M) + S (P M)) := by abel
       rw [← add_eq_zero_iff_eq_neg, this, h3, neg_zero]
-    · show G (P M) (S (P M) + (X * (P M)ᵀ - S (P M))) = M
-      rw [show S (P M) + (X * (P M)ᵀ - S (P M)) = X * (P M)ᵀ by abel, hG]
+    · aesop
 
 /-- The number of pairs i < j. -/
 lemma card_pairs (n : ℕ) :
     Fintype.card {p : Fin n × Fin n // p.1 < p.2} = n * (n - 1) / 2 := by
   rw [Fintype.card_subtype, Finset.card_filter, Fintype.sum_prod_type]
-  have h1 : ∀ i : Fin n, (∑ j : Fin n, if i < j then 1 else 0) = n - 1 - (i : ℕ) := by
-    intro i
-    rw [← Finset.card_filter, Finset.filter_lt_eq_Ioi, Fin.card_Ioi]
+  have h1 : ∀ i : Fin n, (∑ j : Fin n, if i < j then 1 else 0) = n - 1 - (i : ℕ) := by simp [Finset.filter_lt_eq_Ioi]
   rw [Finset.sum_congr rfl (fun i _ => h1 i), Fin.sum_univ_eq_sum_range (fun i => n - 1 - i) n,
     Finset.sum_range_reflect (fun i => i) n]
   have := Finset.sum_range_id_mul_two n
@@ -264,9 +246,8 @@ def antiEquiv (n : ℕ) : {Y : Matrix (Fin n) (Fin n) (ZMod 3) // Yᵀ = -Y} ≃
     ext i j
     simp only [Matrix.transpose_apply, Matrix.of_apply, Matrix.neg_apply]
     rcases lt_trichotomy i j with h | h | h
-    · rw [dif_neg (not_lt.mpr h.le), dif_pos h, dif_pos h]
-    · subst h
-      simp
+    · grind
+    · grind
     · rw [dif_pos h, dif_neg (not_lt.mpr h.le), dif_pos h, neg_neg]⟩
   left_inv := by
     rintro ⟨Y, hY⟩
@@ -276,21 +257,13 @@ def antiEquiv (n : ℕ) : {Y : Matrix (Fin n) (Fin n) (ZMod 3) // Yᵀ = -Y} ≃
       have := congrFun (congrFun hY i) j
       simpa using this
     simp only [Matrix.of_apply]
-    rcases lt_trichotomy i j with h | h | h
-    · rw [dif_pos h]
-    · subst h
-      rw [dif_neg (lt_irrefl _), dif_neg (lt_irrefl _)]
-      exact (eq_neg_zero _ hji).symm
-    · rw [dif_neg (not_lt.mpr h.le), dif_pos h]
-      have := congrFun (congrFun hY j) i
-      simp at this
-      rw [this]
+    grind
   right_inv := by
     intro f
     funext p
     obtain ⟨⟨i, j⟩, h⟩ := p
     simp only [Matrix.of_apply]
-    rw [dif_pos h]
+    grind
 
 lemma card_A (n : ℕ) : (A n).card = 3 ^ (n * (n - 1) / 2) := by
   have h1 : (A n).card = Fintype.card {Y : Matrix (Fin n) (Fin n) (ZMod 3) // Yᵀ = -Y} := by
