@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a187252
-import Mathlib
 
 open OMA.S_oeis_a187252 PowerSeries
 
@@ -32,9 +31,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a187252.main := by
   rw [Nat.factorial_succ (k + 3), Nat.factorial_succ (k + 2), Nat.factorial_succ (k + 1)] at E0
   rw [Nat.factorial_succ (k + 2), Nat.factorial_succ (k + 1)] at E1
   rw [Nat.factorial_succ (k + 1)] at E2
-  rw [pow_succ, pow_succ, pow_succ] at E0
-  rw [pow_succ, pow_succ] at E1
-  rw [pow_succ] at E2
-  push_cast at E0 E1 E2 E3 ⊢
-  linear_combination E0 + (-3 - ((k : ℚ) + 5)) * E1 + (4 * ((k : ℚ) + 5) - 4) * E2 +
-    (12 - 4 * ((k : ℚ) + 5)) * E3
+  grind
