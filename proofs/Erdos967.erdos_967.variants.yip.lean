@@ -15,8 +15,7 @@ lemma summand_eq (t : ℝ) {n : ℕ} (hn : 1 ≤ n) :
   have hpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   unfold summand
   rw [Complex.cpow_def_of_ne_zero hn0]
-  have hlog : Complex.log (n : ℂ) = (Real.log n : ℂ) := by
-    rw [← Complex.ofReal_natCast, Complex.ofReal_log hpos.le]
+  have hlog : Complex.log (n : ℂ) = (Real.log n : ℂ) := by simp
   rw [hlog]
   have : (Real.log n : ℂ) * (1 + t * I) = (Real.log n : ℂ) + (t * Real.log n : ℝ) * I := by
     push_cast; ring
@@ -29,7 +28,6 @@ lemma summand_eq (t : ℝ) {n : ℕ} (hn : 1 ≤ n) :
   field_simp
 
 lemma norm_summand (t : ℝ) {n : ℕ} (hn : 1 ≤ n) : ‖summand t n‖ = 1 / (n : ℝ) := by
-  have hpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   rw [summand_eq t hn, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
     Real.norm_of_nonneg (by positivity)]
 
@@ -51,15 +49,10 @@ lemma block (τ φ : ℝ) (hτ : 0 < τ) (N : ℕ) :
     ∃ F : Finset ℕ, (∀ n ∈ F, N ≤ n ∧ 1 ≤ n ∧ 3 / 4 ≤ Real.cos (τ * Real.log n + φ)) ∧
       (Real.exp (1 / τ) - 1) / (2 * Real.exp (1 / τ)) ≤ ∑ n ∈ F, (1 / (n : ℝ)) := by
   set lam := Real.exp (1 / τ) with hlam
-  have hlam1 : 1 < lam := by
-    have h0 : (0:ℝ) < 1 / τ := by positivity
-    have := Real.add_one_lt_exp h0.ne'; rw [hlam]; linarith
+  have hlam1 : 1 < lam := by aesop
   set M0 : ℝ := max (N : ℝ) (2 / (lam - 1)) + 1 with hM0
-  have hM0pos : 0 < M0 := by
-    have : (0 : ℝ) ≤ N := Nat.cast_nonneg _
-    have := le_max_left (N : ℝ) (2 / (lam - 1)); linarith
+  have hM0pos : 0 < M0 := by grind
   obtain ⟨m, hm⟩ := exists_nat_ge ((τ * Real.log M0 + 1 / 2 + φ) / (2 * Real.pi))
-  have hpi := Real.pi_pos
   have hm' : τ * Real.log M0 + 1 / 2 + φ ≤ m * (2 * Real.pi) := by
     rw [div_le_iff₀ (by positivity)] at hm; linarith
   set X := Real.exp ((m * (2 * Real.pi) - 1 / 2 - φ) / τ) with hX
@@ -68,12 +61,12 @@ lemma block (τ φ : ℝ) (hτ : 0 < τ) (N : ℕ) :
     rw [hX, ← Real.exp_log hM0pos]
     apply Real.exp_le_exp.mpr
     rw [le_div_iff₀ hτ]; linarith
-  have hXN : (N : ℝ) + 1 ≤ X := by have := le_max_left (N : ℝ) (2 / (lam - 1)); linarith
+  have hXN : (N : ℝ) + 1 ≤ X := by grind
   have hX2 : 2 ≤ (lam - 1) * X := by
     have h1 := le_max_right (N : ℝ) (2 / (lam - 1))
     have h2 : 2 / (lam - 1) ≤ X := by linarith
     rw [div_le_iff₀ (by linarith)] at h2; linarith
-  have hlogX : Real.log X = (m * (2 * Real.pi) - 1 / 2 - φ) / τ := by rw [hX, Real.log_exp]
+  have hlogX : Real.log X = (m * (2 * Real.pi) - 1 / 2 - φ) / τ := by simp_all
   refine ⟨Finset.Icc ⌈X⌉₊ ⌊lam * X⌋₊, ?_, ?_⟩
   · intro n hn
     rw [Finset.mem_Icc] at hn
@@ -83,15 +76,13 @@ lemma block (τ φ : ℝ) (hτ : 0 < τ) (N : ℕ) :
     refine ⟨?_, ?_, ?_⟩
     · have : (N : ℝ) < n := by linarith
       exact_mod_cast this.le
-    · have : (0 : ℝ) < n := hnpos
-      exact_mod_cast this
+    · aesop
     · have hl1 : Real.log X ≤ Real.log n := Real.log_le_log hXpos h1
       have hl2 : Real.log n ≤ Real.log X + 1 / τ := by
         have := Real.log_le_log hnpos h2
         rwa [Real.log_mul (by positivity) hXpos.ne', hlam, Real.log_exp, add_comm] at this
       rw [hlogX] at hl1 hl2
-      have e1 : τ * ((m * (2 * Real.pi) - 1 / 2 - φ) / τ) = m * (2 * Real.pi) - 1 / 2 - φ := by
-        field_simp
+      have e1 : τ * ((m * (2 * Real.pi) - 1 / 2 - φ) / τ) = m * (2 * Real.pi) - 1 / 2 - φ := by grind
       have e2 : τ * (1 / τ) = 1 := by field_simp
       have k1 := mul_le_mul_of_nonneg_left hl1 hτ.le
       have k2 := mul_le_mul_of_nonneg_left hl2 hτ.le
@@ -99,8 +90,6 @@ lemma block (τ φ : ℝ) (hτ : 0 < τ) (N : ℕ) :
       rw [mul_add, e1, e2] at k2
       rw [← Real.cos_sub_nat_mul_two_pi _ m]
       set y := τ * Real.log n + φ - m * (2 * Real.pi)
-      have hy1 : -(1 / 2) ≤ y := by simp only [y]; linarith
-      have hy2 : y ≤ 1 / 2 := by simp only [y]; linarith
       have := Real.one_sub_sq_div_two_le_cos (x := y)
       nlinarith
   · have hterm : ∀ n ∈ Finset.Icc ⌈X⌉₊ ⌊lam * X⌋₊, 1 / (lam * X) ≤ 1 / (n : ℝ) := by
@@ -118,7 +107,6 @@ lemma block (τ φ : ℝ) (hτ : 0 < τ) (N : ℕ) :
         have : (⌈X⌉₊ : ℝ) ≤ (⌊lam * X⌋₊ : ℝ) + 1 := by nlinarith
         exact_mod_cast this
       rw [Nat.cast_sub hle]; push_cast; nlinarith
-    have hlamX : 0 < lam * X := by positivity
     calc (lam - 1) / (2 * lam) = ((lam - 1) * X / 2) * (1 / (lam * X)) := by
           field_simp
       _ ≤ ((⌊lam * X⌋₊ + 1 - ⌈X⌉₊ : ℕ) : ℝ) * (1 / (lam * X)) := by
@@ -155,14 +143,8 @@ lemma step (t : ℝ) {n : ℕ} {r : ℂ} (h : good t n r) :
   have hsq : ‖r - w‖ ^ 2 = ‖r‖ ^ 2 + ‖w‖ ^ 2 - 2 * (r * (starRingEnd ℂ) w).re := by
     rw [Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, Complex.normSq_sub]
   have hw0 := norm_nonneg w
-  have hr0 := norm_nonneg r
-  have hd0 := norm_nonneg (r - w)
   constructor
-  · have hsq2 : ‖r - w‖ ^ 2 ≤ (‖r‖ - ‖w‖ / 4) ^ 2 := by nlinarith
-    have hy0 : 0 ≤ ‖r‖ - ‖w‖ / 4 := by linarith
-    by_contra hc
-    push Not at hc
-    nlinarith
+  · nlinarith
   · have := norm_sub_norm_le r w
     linarith
 
@@ -197,7 +179,7 @@ lemma ff_sum (t : ℝ) (N : ℕ) : ∑ i ∈ Finset.range N, ff t i ≤ 4 := by
   have h := ff_sum_aux t N
   have h0 : ‖res t 0‖ = 1 := by simp [res]
   have := res_pos t N
-  linarith
+  grind
 
 lemma res_eq (t : ℝ) (N : ℕ) : res t N = -1 - ∑ i ∈ Finset.range N, gg t i := by
   induction N with
@@ -210,7 +192,6 @@ lemma norm_gg_le (t : ℝ) (n : ℕ) : ‖gg t n‖ ≤ ff t n := by
 lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
     (hlim : Filter.Tendsto (res t) Filter.atTop (nhds r)) (hr : r ≠ 0) : False := by
   set L := ‖r‖ with hLdef
-  have hL : 0 < L := norm_pos_iff.mpr hr
   obtain ⟨N1, hN1⟩ := Metric.tendsto_atTop.mp hlim (L / 10) (by positivity)
   obtain ⟨N2, hN2⟩ := exists_nat_ge (5 / (2 * L))
   set τ := |t| with hτdef
@@ -219,7 +200,7 @@ lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
   have hcos : ∀ n : ℕ, Real.cos (τ * Real.log n + φ) = Real.cos (t * Real.log n + r.arg) := by
     intro n
     by_cases h : 0 < t
-    · simp only [hτdef, hφdef, h, if_true, abs_of_pos h]
+    · grind
     · have : t < 0 := lt_of_le_of_ne (not_lt.mp h) ht
       simp only [hτdef, hφdef, h, if_false, abs_of_neg this]
       rw [← Real.cos_neg]; ring_nf
@@ -228,15 +209,14 @@ lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
     have h0 : (0:ℝ) < 1 / τ := by positivity
     have := Real.add_one_lt_exp h0.ne'
     have : 1 < Real.exp (1 / τ) := by linarith
-    apply div_pos (by linarith) (by positivity)
+    positivity
   obtain ⟨s, hs⟩ := summable_iff_vanishing_norm.mp hff δ hδ
   obtain ⟨F, hF1, hF2⟩ := block τ φ hτ (N1 + N2 + 2 + s.sup id + 1)
   have hdisj : Disjoint F s := by
     rw [Finset.disjoint_left]
     intro n hnF hns
     have h1 : n ≤ s.sup id := Finset.le_sup (f := id) hns
-    have h2 := (hF1 n hnF).1
-    omega
+    grind
   have hgoodF : ∀ n ∈ F, ff t n = 1 / (n : ℝ) := by
     intro n hn
     obtain ⟨hnN, hn1, hc⟩ := hF1 n hn
@@ -253,7 +233,7 @@ lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
       rw [hq, div_le_iff₀ hnpos]
       have : 5 / (2 * L) ≤ n := le_trans hN2 hnN2
       rw [div_le_iff₀ (by positivity)] at this
-      linarith
+      grind
     have hres1 : ‖res t n‖ ≤ L + L / 10 := by
       have := norm_sub_norm_le (res t n) r; linarith
     have hres2 : L - L / 10 ≤ ‖res t n‖ := by
@@ -264,7 +244,7 @@ lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
     have hcross : |((res t n - r) * (starRingEnd ℂ) (summand t n)).re| ≤ ‖res t n - r‖ * q := by
       calc |((res t n - r) * (starRingEnd ℂ) (summand t n)).re|
           ≤ ‖(res t n - r) * (starRingEnd ℂ) (summand t n)‖ := Complex.abs_re_le_norm _
-        _ = ‖res t n - r‖ * q := by rw [norm_mul, Complex.norm_conj, hw]
+        _ = ‖res t n - r‖ * q := by simp_all
     have hsplit : (res t n * (starRingEnd ℂ) (summand t n)).re =
         (r * (starRingEnd ℂ) (summand t n)).re +
           ((res t n - r) * (starRingEnd ℂ) (summand t n)).re := by
@@ -273,10 +253,8 @@ lemma key (t : ℝ) (ht : t ≠ 0) (hff : Summable (ff t)) (r : ℂ)
       refine ⟨hn2, ?_, ?_⟩
       · rw [hw]; linarith
       · rw [hw, hsplit, hre]
-        have k1 : q * ‖res t n‖ ≤ q * (L + L / 10) := mul_le_mul_of_nonneg_left hres1 hqpos.le
         have k2 : L * q * (3 / 4) ≤ L * q * Real.cos (τ * Real.log n + φ) :=
           mul_le_mul_of_nonneg_left hc (by positivity)
-        have k3 : ‖res t n - r‖ * q ≤ L / 10 * q := mul_le_mul_of_nonneg_right hd.le hqpos.le
         have k4 := (abs_le.mp hcross).1
         nlinarith
     simp only [ff, hg, if_true, hw]
@@ -320,7 +298,7 @@ theorem main (t : ℝ) (ht : t ≠ 0) :
       rw [Filter.EventuallyEq, Filter.eventually_atTop]
       refine ⟨B + 1, fun n hn => ?_⟩
       obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-      exact (hconst k).symm
+      grind
     have := tendsto_nhds_unique hlim2 hlim
     have := res_pos t (B + 1)
     simp_all
