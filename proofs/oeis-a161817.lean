@@ -22,17 +22,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a161817.main := by
   have C : ∀ j, n + 1 ≤ j → j ≤ m → (j % 2 = 0 → A010060 (j + k) + A010060 n = 1) ∧
       (j % 2 = 1 → A010060 j + A010060 n = 1) := by
     refine Nat.le_induction ?_ fun j hj ih h => ?_
-    · have := P n
-      have := P (n + k)
-      rw [add_right_comm]
-      omega
-    · have := ih (by omega)
-      have := hg j hj (by omega)
-      have := L j
-      have := L (j + k)
-      have := P j
-      have := P (j + k)
-      rw [add_right_comm]
-      omega
-  have := C m hnm le_rfl
-  omega
+    · grind
+    · constructor <;> grind
+  grind
