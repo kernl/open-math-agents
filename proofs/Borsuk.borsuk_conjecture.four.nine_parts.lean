@@ -11,7 +11,7 @@ section EnclosingBall
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [ProperSpace E]
 
-private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
+theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
     ∃ c a : E, ∃ r : ℝ, a ∈ K ∧ dist a c = r ∧
       (∀ x ∈ K, dist x c ≤ r) ∧ 0 < r ∧ 2 * r^2 < (diam K)^2 := by
   classical
@@ -75,8 +75,7 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
     change dist x c = r at hx'
     change dist y c = r at hy'
     rw [dist_eq_norm] at hx' hy'
-    rw [hx', hy'] at hs
-    linarith only [hs, H]
+    grind
   let U (y : A) : Set E := {x | 0 < ⟪x-c, y.val-c⟫_ℝ}
   have hu (y : A) : IsOpen (U y) := isOpen_lt continuous_const
     ((continuous_id.sub continuous_const).inner continuous_const)
@@ -88,7 +87,7 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
     refine Set.mem_iUnion.mpr ⟨⟨x, hx⟩, ?_⟩
     change 0 < ⟪x-c,x-c⟫_ℝ
     rw [real_inner_self_eq_norm_sq, hxc]
-    positivity
+    nlinarith
   obtain ⟨T, hT⟩ := hA.elim_finite_subcover U hu hsub
   let v : E := ∑ y ∈ T, (y.val - c)
   have hpos (x : E) (hx : x ∈ A) : 0 < ⟪x-c,v⟫_ℝ := by
@@ -101,16 +100,13 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
   have hg : Continuous g := (continuous_id.sub continuous_const).inner continuous_const
   obtain ⟨z, hz, hzn⟩ := hA.exists_isMinOn ⟨a, haA⟩ hg.continuousOn
   let μ := g z / 2
-  have hμ : 0 < μ := by dsimp [μ, g]; linarith [hpos z hz]
+  have hμ : 0 < μ := by grind
   let L := K ∩ {x | g x ≤ μ}
   have hL : IsCompact L := hc.inter_right (isClosed_le hg continuous_const)
   have hless (x : E) (hx : x ∈ L) : dist x c < r := by
     refine (habove c x hx.1).lt_of_ne fun he => ?_
     have hz' := hzn (show x ∈ A from ⟨hx.1, he⟩)
-    have hm : g x ≤ μ := hx.2
-    change g z ≤ g x at hz'
-    dsimp [μ] at hm hμ
-    linarith only [hm, hμ, hz']
+    grind
   have hsmall : ∃ r' : ℝ, r' < r ∧ ∀ x ∈ L, dist x c ≤ r' := by
     by_cases hne : L.Nonempty
     · obtain ⟨w, hw, hwmax⟩ := hL.exists_isMaxOn hne
@@ -121,18 +117,13 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
   let ε := min ((r - r') / (‖v‖ + 1)) (μ / (‖v‖^2 + 1)) / 2
   have hε : 0 < ε := by
     dsimp [ε]
-    apply div_pos _ (by norm_num)
-    exact lt_min (by positivity) (by positivity)
+    positivity
   have hε₁ : ε * (‖v‖ + 1) < r - r' := by
     rw [← lt_div_iff₀ (by positivity)]
-    have hh := min_le_left ((r - r') / (‖v‖ + 1)) (μ / (‖v‖^2 + 1))
-    dsimp [ε] at *
-    linarith
+    grind
   have hε₂ : ε * (‖v‖^2 + 1) < μ := by
     rw [← lt_div_iff₀ (by positivity)]
-    have hh := min_le_right ((r - r') / (‖v‖ + 1)) (μ / (‖v‖^2 + 1))
-    dsimp [ε] at *
-    linarith
+    grind
   let d : E := c + ε • v
   have hstrict (x : E) (hx : x ∈ K) : dist x d < r := by
     by_cases hlo : g x ≤ μ
@@ -147,7 +138,6 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
       have hsq : dist x d ^ 2 = dist x c ^ 2 - 2 * ε * g x + ε^2 * ‖v‖^2 := by
         simp only [dist_eq_norm, d, sub_add_eq_sub_sub, norm_sub_sq_real (x - c),
           inner_smul_right, norm_smul, Real.norm_eq_abs, abs_of_pos hε]
-        dsimp [g]
         ring
       rw [← dist_eq_norm] at hx2
       have hh : dist x d ^ 2 < r^2 := by
@@ -159,7 +149,7 @@ private theorem enclosing (K : Set E) (hc : IsCompact K) (hK : K.Nontrivial) :
 
 end EnclosingBall
 
-private theorem compact_diam_lt {E : Type*} [MetricSpace E] {S K : Set E}
+theorem compact_diam_lt {E : Type*} [MetricSpace E] {S K : Set E}
     (hc : IsCompact S) (hK : IsBounded K) (hnt : K.Nontrivial)
     (hsmall : ∀ x ∈ S, ∀ y ∈ S, dist x y < diam K) :
     ediam S < ediam K := by
@@ -178,7 +168,7 @@ private theorem compact_diam_lt {E : Type*} [MetricSpace E] {S K : Set E}
   rw [← he]
   exact (ENNReal.ofReal_lt_ofReal_iff (diam_pos hnt hK)).mpr (hsmall _ hp.1 _ hp.2)
 
-private theorem nine_cover (K : Set (ℝ^4)) (hc : IsCompact K) (hK : K.Nontrivial) :
+theorem nine_cover (K : Set (ℝ^4)) (hc : IsCompact K) (hK : K.Nontrivial) :
     Borsuk.HasBorsukCover 9 K := by
   classical
   obtain ⟨c, a, r, ha, har, hball, hr, hsmall⟩ := enclosing K hc hK
@@ -187,20 +177,13 @@ private theorem nine_cover (K : Set (ℝ^4)) (hc : IsCompact K) (hK : K.Nontrivi
   let u : E := r⁻¹ • (a - c)
   let n := Fin.last 3
   have hunit : ‖u‖ = 1 := by
-    have har' : ‖a-c‖ = r := by simpa only [dist_eq_norm] using har
+    have har' : ‖a-c‖ = r := by tauto
     simp [u, norm_smul, Real.norm_eq_abs, abs_of_pos hr, har', hr.ne']
   let v : Fin 4 → E := fun _ => u
-  have horth : Orthonormal ℝ (({n} : Set (Fin 4)).domRestrict v) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    have he : i = j := Subtype.ext (i.property.trans j.property.symm)
-    simp [he, v, Set.domRestrict, hunit]
+  have horth : Orthonormal ℝ (({n} : Set (Fin 4)).domRestrict v) := by aesop
   obtain ⟨b, hb⟩ := horth.exists_orthonormalBasis_extension_of_card_eq
     (show Module.finrank ℝ E = Fintype.card (Fin 4) by simp [E])
-  have hcontact : a - c = r • b n := by
-    rw [hb n (Set.mem_singleton _)]
-    change a - c = r • (r⁻¹ • (a-c))
-    simp [smul_smul, hr.ne']
+  have hcontact : a - c = r • b n := by aesop
   let f (i : Fin 4) (x : E) : ℝ := b.repr (x-c) i
   let t := f n
   have hcont (i : Fin 4) : Continuous (f i) :=
@@ -212,7 +195,7 @@ private theorem nine_cover (K : Set (ℝ^4)) (hc : IsCompact K) (hK : K.Nontrivi
   have hinnera (x : E) : ⟪x-c,a-c⟫_ℝ = r * t x := by
     rw [hcontact, inner_smul_right, real_inner_comm (b n) (x-c), ← b.repr_apply_apply]
   have hda (x : E) : dist x a ^ 2 = ‖x-c‖^2 - 2 * r * t x + r^2 := by
-    have ha' : ‖a-c‖ = r := by simpa only [dist_eq_norm] using har
+    have ha' : ‖a-c‖ = r := by tauto
     rw [dist_eq_norm, ← sub_sub_sub_cancel_right x a c, norm_sub_sq_real, hinnera, ha']
     ring
   have hpair (x y : E) (hx : x ∈ K) (hy : y ∈ K)
@@ -232,7 +215,7 @@ private theorem nine_cover (K : Set (ℝ^4)) (hc : IsCompact K) (hK : K.Nontrivi
       nlinarith only [hinner]
     apply lt_of_pow_lt_pow_left₀ 2 (diam_nonneg (s := K))
     by_cases h : 0 ≤ t x * t y
-    · nlinarith only [hxy, hsmall, hnorm x hx, hnorm y hy, h]
+    · grind
     · by_cases hxneg : t x < 0
       · have hbound := pow_le_pow_left₀ dist_nonneg (dist_le_diam_of_mem hc.isBounded hx ha) 2
         rw [hda] at hbound
