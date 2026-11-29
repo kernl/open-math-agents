@@ -22,7 +22,7 @@ lemma Sm_succ (n : ℕ) : Sm (n+1) = Sm n +
   unfold Sm
   rw [filter_succ]
   split_ifs
-  · rw [sum_insert (not_mem_filter n)]; push_cast; ring
+  · grind
   · simp
 
 lemma Lm_succ (n : ℕ) : Lm (n+1) = Lm n +
@@ -30,7 +30,7 @@ lemma Lm_succ (n : ℕ) : Lm (n+1) = Lm n +
   unfold Lm
   rw [filter_succ]
   split_ifs
-  · rw [sum_insert (not_mem_filter n)]; push_cast; ring
+  · simp
   · simp
 
 lemma Qm_succ (n : ℕ) : Qm (n+1) = Qm n *
@@ -38,7 +38,7 @@ lemma Qm_succ (n : ℕ) : Qm (n+1) = Qm n *
   unfold Qm
   rw [filter_succ]
   split_ifs
-  · rw [prod_insert (not_mem_filter n)]; push_cast; ring
+  · grind
   · simp
 
 lemma Qm_nonneg (n : ℕ) : 0 ≤ Qm n := by
@@ -47,7 +47,7 @@ lemma Qm_nonneg (n : ℕ) : 0 ≤ Qm n := by
   intro p hp
   have hp2 : (2:ℝ) ≤ p := by exact_mod_cast (mem_filter.mp hp).2.two_le
   have : 1 / (p:ℝ) ≤ 1 := by rw [div_le_iff₀ (by linarith)]; linarith
-  linarith
+  grind
 
 lemma Qm_anti (n : ℕ) : ∀ m, n ≤ m → Qm m ≤ Qm n := by
   intro m hm
@@ -70,7 +70,7 @@ lemma Qm_eq_exp (n : ℕ) : Qm n = Real.exp (- Lm n) := by
   have hp2 : (2:ℝ) ≤ p := by exact_mod_cast (mem_filter.mp hp).2.two_le
   have : 0 < 1 - 1 / (p:ℝ) := by
     have : 1 / (p:ℝ) < 1 := by rw [div_lt_iff₀ (by linarith)]; linarith
-    linarith
+    grind
   rw [neg_neg, Real.exp_log this]
 
 lemma log_fact_le (t : ℕ) (ht : 1 ≤ t) :
@@ -78,7 +78,6 @@ lemma log_fact_le (t : ℕ) (ht : 1 ≤ t) :
   induction t, ht using Nat.le_induction with
   | base => simp
   | succ t ht ih =>
-    have htp : (0:ℝ) < t := by exact_mod_cast ht
     rw [Nat.factorial_succ, Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
     have h1 := Real.one_sub_inv_le_log_of_pos (x := ((t:ℝ)+1)/t) (by positivity)
     rw [Real.log_div (by positivity) (by positivity), inv_div] at h1
@@ -128,7 +127,7 @@ lemma log_aux (t : ℝ) (ht : 64 ≤ t) : Real.log t + 1 ≤ t / 12 := by
   have h1 := Real.log_le_sub_one_of_pos (x := t / 64) (by positivity)
   rw [Real.log_div (by positivity) (by norm_num), h64] at h1
   have := Real.log_two_lt_d9
-  linarith
+  grind
 
 lemma mertens1 (t : ℕ) (ht : 64 ≤ t) : Sm t ≤ Real.log t + cM := by
   have htr : (64:ℝ) ≤ t := by exact_mod_cast ht
@@ -153,10 +152,9 @@ lemma mertens1 (t : ℕ) (ht : 64 ≤ t) : Sm t ≤ Real.log t + cM := by
   have h3 := theta_le t
   have h4 := log_fact_le t (by omega)
   have h5 := log_aux t htr
-  have htp : (0:ℝ) < t := by linarith
   have key : (t:ℝ) * Sm t ≤ t * (Real.log t + cM) := by
     unfold cM; nlinarith
-  exact le_of_mul_le_mul_left key htp
+  nlinarith
 
 lemma key_ineq (a b u : ℝ) (ha : 0 < a) (hab : a < b) (hu : -a ≤ u) :
     u / b - Real.log b ≤ u / a - Real.log a := by
@@ -184,12 +182,9 @@ lemma H_step (m : ℕ) (hm : 64 ≤ m) : Hm (m+1) ≤ Hm m := by
     have := Real.log_le_sub_one_of_pos (x := ((m:ℝ)+1) / m) (by positivity)
     rw [e, Real.log_mul (by positivity) (by positivity), Real.log_inv]
     rw [Real.log_div (by positivity) (by positivity)] at this
-    have e2 : ((m:ℝ)+1) / m - 1 = 1 / m := by field_simp; ring
-    linarith
+    grind
   have hinv : 1 / ((m:ℝ)+1) ≤ 1 / m := one_div_le_one_div_of_le (by linarith) (by linarith)
-  have hinv0 : 0 ≤ 1 / ((m:ℝ)+1) := by positivity
-  have ea : (Real.log m + cM - Sm m) / Real.log m = 1 + (cM - Sm m) / Real.log m := by
-    field_simp; ring
+  have ea : (Real.log m + cM - Sm m) / Real.log m = 1 + (cM - Sm m) / Real.log m := by grind
   unfold Hm
   rw [Lm_succ, Sm_succ]
   push_cast
@@ -199,10 +194,7 @@ lemma H_step (m : ℕ) (hm : 64 ≤ m) : Hm (m+1) ≤ Hm m := by
         / Real.log ((m:ℝ)+1) = 1 + (cM - Sm m) / Real.log ((m:ℝ)+1) - 1 / ((m:ℝ)+1) := by
       field_simp; ring
     rw [eb]; linarith
-  · have eb : (Real.log ((m:ℝ)+1) + cM - (Sm m + 0))
-        / Real.log ((m:ℝ)+1) = 1 + (cM - Sm m) / Real.log ((m:ℝ)+1) := by
-      field_simp; ring
-    rw [eb]; linarith
+  · grind
 
 lemma H_le (n : ℕ) (hn : 64 ≤ n) : Hm n ≤ Hm 64 := by
   induction n, hn using Nat.le_induction with
@@ -212,10 +204,6 @@ lemma H_le (n : ℕ) (hn : 64 ≤ n) : Hm n ≤ Hm 64 := by
 lemma log_ge (p q m : ℕ) (hq : 0 < q) (h : 2 ^ m ≤ p ^ q) :
     (m:ℝ) / q * Real.log 2 ≤ Real.log p := by
   have hq' : (0:ℝ) < q := by exact_mod_cast hq
-  have hp : 0 < p := by
-    rcases Nat.eq_zero_or_pos p with h0 | h0
-    · subst h0; rw [zero_pow hq.ne'] at h; have := Nat.one_le_two_pow (n := m); omega
-    · exact h0
   have : (m:ℝ) * Real.log 2 ≤ q * Real.log p := by
     rw [← Real.log_pow, ← Real.log_pow]
     apply Real.log_le_log (by positivity)
@@ -229,7 +217,7 @@ lemma filt64 : (Finset.range 65).filter Nat.Prime =
 lemma Q64 : Qm 64 = 770527199232000/5855632691117327 := by
   unfold Qm
   rw [filt64]
-  norm_num [prod_insert]
+  norm_num
 
 lemma S64 : (419/100 : ℝ) * Real.log 2 ≤ Sm 64 := by
   unfold Sm
@@ -254,7 +242,7 @@ lemma S64 : (419/100 : ℝ) * Real.log 2 ≤ Sm 64 := by
   have h61 := log_ge 61 4 23 (by norm_num) (by norm_num)
   norm_num at h3 h5 h7 h11 h13 h17 h19 h23 h29 h31 h37 h41 h43 h47 h53 h59 h61
   have := Real.log_two_gt_d9
-  linarith
+  grind
 
 lemma H64 : Hm 64 ≤ Real.log 3 := by
   have hL : Lm 64 = -Real.log (Qm 64) := by
@@ -273,9 +261,7 @@ lemma H64 : Hm 64 ≤ Real.log 3 := by
       Real.exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
     have h2 : Real.exp 0.055 ^ 8 ≤ (1 / (1 - 0.055)) ^ 8 :=
       pow_le_pow_left₀ (Real.exp_pos _).le h1 8
-    rw [e, hℓ]
-    norm_num at h2 ⊢
-    linarith
+    grind
   have hlog : (0.44:ℝ) ≤ Real.log 3 + Real.log (Real.log 64)
       + Real.log (770527199232000/5855632691117327) := by
     have := Real.log_le_log (Real.exp_pos _) hE
@@ -284,8 +270,7 @@ lemma H64 : Hm 64 ≤ Real.log 3 := by
     exact this
   unfold Hm
   rw [hL, Q64]
-  simp only [Nat.cast_ofNat]
-  linarith
+  grind
 
 lemma big (n : ℕ) (hn : 64 ≤ n) : 1 / (3 * Real.log n) ≤ Qm n := by
   have hH := le_trans (H_le n hn) H64
@@ -298,7 +283,7 @@ lemma big (n : ℕ) (hn : 64 ≤ n) : 1 / (3 * Real.log n) ≤ Qm n := by
   rw [Qm_eq_exp]
   have e : 1 / (3 * Real.log n) = Real.exp (-(Real.log 3 + Real.log (Real.log n))) := by
     rw [Real.exp_neg, Real.exp_add, Real.exp_log (by norm_num), Real.exp_log hlogpos]
-    rw [one_div]
+    ring
   rw [e]
   exact Real.exp_le_exp.mpr (by linarith)
 
@@ -320,17 +305,17 @@ lemma small (a b : ℕ) (qb r : ℝ) (hQ : Qm b = qb) (hr : r ≤ Real.log a) (h
 lemma Q4 : Qm 4 = 1/3 := by
   unfold Qm
   rw [show (Finset.range (4+1)).filter Nat.Prime = {2,3} by decide]
-  norm_num [prod_insert]
+  grind
 
 lemma Q10 : Qm 10 = 8/35 := by
   unfold Qm
   rw [show (Finset.range (10+1)).filter Nat.Prime = {2,3,5,7} by decide]
-  norm_num [prod_insert]
+  norm_num
 
 lemma Q42 : Qm 42 = 19110297600/131710070791 := by
   unfold Qm
   rw [show (Finset.range (42+1)).filter Nat.Prime = {2,3,5,7,11,13,17,19,23,29,31,37,41} by decide]
-  norm_num [prod_insert]
+  norm_num
 
 lemma main (n : ℕ) (hn : 3 ≤ n) : 1 / (3 * Real.log n) ≤ Qm n := by
   have hl2 := Real.log_two_gt_d9
