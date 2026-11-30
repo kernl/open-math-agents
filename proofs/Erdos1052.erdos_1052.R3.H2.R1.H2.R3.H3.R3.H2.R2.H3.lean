@@ -3,7 +3,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R3_H3_R3_H2_R2
 -- Credit: @quenzburn
 -- Proof adapted from the merged proof of Erdos1052.erdos_1052.R2.H2.R3.H1.R3.H2.R3.H2.R3.H3 (credit there: see that file); same statement.
 -- Proof adapted from the merged proof of Erdos1052.erdos_1052.R2.H2.R3.H2.R2.H2.R1.H1.R3.H3 (credit there: @cristian-frunze, PR #67737); same statement.
-import Mathlib
 
 -- Step Erdos1052.erdos_1052.R3.H2.R1.H2.R3.H3.R3.H2.R2.H3 (reduction head cd49294515): if a >= 1 and p, r are
 -- distinct primes with p * r | 2^a + 1, then 3 <= min p r and (min p r)^2 < 2^a + 1.
@@ -17,7 +16,6 @@ theorem odd_prime_of_dvd (a q : ℕ) (ha : 1 ≤ a) (hq : q.Prime) (hdvd : q ∣
   have h1 : (2 ^ a + 1) % 2 = 1 := Nat.odd_iff.mp hodd
   have hq2 : q ≠ 2 := by
     rintro rfl
-    have h0 : (2 ^ a + 1) % 2 = 0 := Nat.mod_eq_zero_of_dvd hdvd
     omega
   have := hq.two_le
   omega
