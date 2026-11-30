@@ -17,7 +17,7 @@ theorem dist_sq_append (k : ℕ) (u u' : Fin 9 → ℝ) (v v' : Fin k → ℝ) :
         (WithLp.toLp 2 (Fin.append u' v')) ^ 2 =
       ∑ a, (u a - u' a) ^ 2 + ∑ l, (v l - v' l) ^ 2 := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_add]
-  simp only [PiLp.toLp_apply, Fin.append_left, Fin.append_right, Real.dist_eq, sq_abs]
+  simp only [Fin.append_left, Fin.append_right, Real.dist_eq, sq_abs]
 
 theorem sum_delta_sq (k : ℕ) (i j : Fin k) (hij : i ≠ j) (t : ℝ) :
     ∑ l : Fin k, (((if l = i then (1 : ℝ) else 0) + t) - ((if l = j then (1 : ℝ) else 0) + t)) ^ 2
@@ -27,14 +27,8 @@ theorem sum_delta_sq (k : ℕ) (i j : Fin k) (hij : i ≠ j) (t : ℝ) :
         (if l = i then (1 : ℝ) else 0) + (if l = j then (1 : ℝ) else 0) := by
     intro l
     by_cases h1 : l = i
-    · have h2 : ¬ l = j := fun h => hij (h1.symm.trans h)
-      rw [if_pos h1, if_neg h2]
-      ring
-    · by_cases h2 : l = j
-      · rw [if_neg h1, if_pos h2]
-        ring
-      · rw [if_neg h1, if_neg h2]
-        ring
+    · grind
+    · grind
   rw [Finset.sum_congr rfl (fun l _ => h l), Finset.sum_add_distrib]
   simp
   norm_num
@@ -46,17 +40,14 @@ theorem sum_delta_t (k : ℕ) (i : Fin k) (t : ℝ) :
       (if l = i then (1 + 2 * t : ℝ) else 0) + t ^ 2 := by
     intro l
     by_cases h1 : l = i
-    · rw [if_pos h1, if_pos h1]
-      ring
-    · rw [if_neg h1, if_neg h1]
-      ring
+    · grind
+    · grind
   rw [Finset.sum_congr rfl (fun l _ => h l), Finset.sum_add_distrib]
   simp
 
 theorem t_eq (k : ℕ) (hk : 0 < k) :
     (k : ℝ) * ((Real.sqrt (1 + (k : ℝ) / 4) - 1) / (k : ℝ)) ^ 2 +
       2 * ((Real.sqrt (1 + (k : ℝ) / 4) - 1) / (k : ℝ)) = 1 / 4 := by
-  have hk0 : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
   have hs : Real.sqrt (1 + (k : ℝ) / 4) ^ 2 = 1 + (k : ℝ) / 4 :=
     Real.sq_sqrt (by positivity)
   generalize Real.sqrt (1 + (k : ℝ) / 4) = s at hs
