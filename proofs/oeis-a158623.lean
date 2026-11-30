@@ -18,7 +18,7 @@ lemma L (m : ℕ) (hm : 2 ≤ m) : 2 * term m = (if m % 3 = 1 then 1 else 3) * (
     congr 2
     rw [div_eq_div_iff (by positivity) (by positivity)]
     qify at h hT
-    linear_combination -2 * h + (2 * B - 3 * A) * hT
+    grind
   have e := Nat.mul_mod m (m + 1) 3
   split_ifs with h
   · obtain ⟨j, rfl⟩ : ∃ j, T = 3 * j + 1 := ⟨T / 3, by rw [h] at e; omega⟩
@@ -34,4 +34,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a158623.main := by
   have := L (n + 3) (by omega)
   have := L (n + 6) (by omega)
   have := L (n + 9) (by omega)
-  split_ifs at * <;> (try omega) <;> linarith
+  grind
