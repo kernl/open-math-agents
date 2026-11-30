@@ -1,5 +1,4 @@
 import OMAReductions.R_Green75_green_75_variants_pinchasi_R1
-import Mathlib
 
 -- Step Green75.green_75.variants.pinchasi.R1.H1: hypothesis H1 of reduction Green75.green_75.variants.pinchasi.R1
 -- Credit: @ivillar
@@ -25,11 +24,7 @@ theorem shear : ∀ X : Finset (ℝ × ℝ), ∃ e : (ℝ × ℝ) ↪ (ℝ × �
     ((X ×ˢ X).image (fun pq : (ℝ × ℝ) × (ℝ × ℝ) => (pq.2.1 - pq.1.1) / (pq.1.2 - pq.2.2)))
   have hinj : Function.Injective (fun x : ℝ × ℝ => (x.1 + c * x.2, x.2)) := by
     intro a b h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨h1, h2⟩ := h
-    refine Prod.ext ?_ h2
-    rw [h2] at h1
-    linarith
+    grind
   have hcross : ∀ p q x : ℝ × ℝ,
       cross (p.1 + c * p.2, p.2) (q.1 + c * q.2, q.2) (x.1 + c * x.2, x.2) = cross p q x := by
     intro p q x
