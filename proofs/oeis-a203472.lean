@@ -14,6 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a203472.main := by
       convert Nat.factorial_dvd_ascFactorial (m + 7) (m + 1) using 1
       rw [Nat.ascFactorial_eq_prod_range]
       exact prod_congr rfl fun k _ => by omega
-  intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  simpa using key m
+  grind
