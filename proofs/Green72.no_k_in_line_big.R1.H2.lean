@@ -1,22 +1,17 @@
 import OMAReductions.R_Green72_no_k_in_line_big_R1
-import Mathlib
 
 open Finset Green72 OMA.R_Green72_no_k_in_line_big_R1
 
 theorem OMA.solution : OMA.R_Green72_no_k_in_line_big_R1.H2 := by
   intro k N s hk hs hp
-  have hb (i) (h : i ∈ s) : i.1 < N ∧ i.2 < N := by
-    simpa using hs h
+  have hb (i) (h : i ∈ s) : i.1 < N ∧ i.2 < N := by grind
   refine ⟨hb, ?_⟩
   intro t hts htc hcol
   obtain ⟨p,hp',q,hq,hne⟩ := Finset.one_lt_card.mp (show 1 < t.card by omega)
   let a : ℤ := (q.2 : ℤ) - p.2
   let b : ℤ := (p.1 : ℤ) - q.1
   let c : ℤ := a * p.1 + b * p.2
-  have hab : a ≠ 0 ∨ b ≠ 0 := by
-    by_contra! h
-    apply hne
-    apply Prod.ext <;> dsimp [a,b] at h <;> omega
+  have hab : a ≠ 0 ∨ b ≠ 0 := by grind
   have hbp := hb p (hts hp')
   have hbq := hb q (hts hq)
   have count := hp a b c hab (by dsimp [a]; omega) (by dsimp [a]; omega)
@@ -36,7 +31,6 @@ theorem OMA.solution : OMA.R_Green72_no_k_in_line_big_R1.H2 := by
     dsimp [c,a,b]
     apply Int.cast_injective (α := ℝ)
     push_cast
-    rw [ix,iy,px,py,qx,qy]
-    ring
+    grind
   have := card_le_card sub
   omega
