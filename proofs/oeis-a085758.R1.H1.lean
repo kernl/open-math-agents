@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a085758_R1
-import Mathlib
 
 /-!
 # Step H1 of oeis-a085758.R1
@@ -32,17 +31,10 @@ theorem OMA.solution : OMA.R_oeis_a085758_R1.H1 := by
   obtain ⟨t, rfl⟩ := h6
   have ht2 : 2 ∣ t := by omega
   have ht3 : 3 ∣ t := by omega
-  have ht0 : 0 < t := by omega
   by_cases h7 : 7 ∣ t
   · -- `x = 7s` with `7 ∤ s`
     obtain ⟨u, rfl⟩ := h7
-    have hu7 : ¬ 7 ∣ 6 * u := by
-      intro h
-      apply h49
-      obtain ⟨v, hv⟩ := h
-      exact ⟨v, by omega⟩
-    have hu2 : 2 ∣ u := by omega
-    have hu3 : 3 ∣ u := by omega
+    have hu7 : ¬ 7 ∣ 6 * u := by omega
     refine ⟨6 * (6 * u), by omega, ?_, by omega⟩
     rw [← hφ, OMATotient36.totient_six_mul (t := 6 * u) (by omega) (by omega),
       show 6 * (7 * u) = 7 * (6 * u) by ring, OMATotient36.totient_seven_mul hu7]
