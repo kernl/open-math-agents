@@ -1,5 +1,4 @@
 import OMAReductions.R_opg_frankls_union_closed_sets_conjecture_R1
-import Mathlib
 
 /-! Sarvate–Renaud: a union-closed family with a member `{x}` or `{x, y}` has a frequent element.
 For `{x}`, `X ↦ X ∪ {x}` injects the members without `x` into the members with `x`. For `{x, y}`,
@@ -14,7 +13,7 @@ theorem OMA.solution : OMA.R_opg_frankls_union_closed_sets_conjecture_R1.H1 := b
     have := Finset.card_filter_add_card_filter_not (s := F) (x ∈ ·)
     have : (F.filter (x ∉ ·)).card ≤ (F.filter (x ∈ ·)).card := by
       refine Finset.card_le_card_of_injOn (· ∪ {x}) (fun X hX => ?_) fun X hX Y hY h => ?_
-      · simpa using huc X (Finset.mem_filter.1 hX).1 {x} hS
+      · grind
       · simpa [Finset.erase_insert, (Finset.mem_filter.1 hX).2, (Finset.mem_filter.1 hY).2] using
           congrArg (Finset.erase · x) h
     omega
@@ -25,8 +24,7 @@ theorem OMA.solution : OMA.R_opg_frankls_union_closed_sets_conjecture_R1.H1 := b
     rw [Finset.filter_comm] at e
     have : ((F.filter (x ∉ ·)).filter (y ∉ ·)).card ≤ ((F.filter (y ∈ ·)).filter (x ∈ ·)).card := by
       refine Finset.card_le_card_of_injOn (· ∪ {x, y}) (fun X hX => ?_) fun X hX Y hY h => ?_
-      · simp at hX
-        simpa using huc X hX.1.1 _ hS
+      · grind
       · simp at hX hY
         rw [← Finset.union_sdiff_cancel_right (s := X) (t := {x, y}) (by simp [hX]),
           ← Finset.union_sdiff_cancel_right (s := Y) (t := {x, y}) (by simp [hY])]
