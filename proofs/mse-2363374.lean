@@ -1,5 +1,4 @@
 import OMAStatements.S_mse_2363374
-import Mathlib
 
 open OMA.S_mse_2363374 Polynomial in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_2363374.main) := fun h => by
@@ -9,7 +8,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_2363374.main) := fun h => by
     rw [MvPolynomial.eval₂_eq', mem_support_iff, finsetSum_coeff] at hk
     obtain ⟨d, hd, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
     simp [Fin.prod_univ_two, ← pow_mul, ← pow_add] at hne
-    exact Finset.mem_image.2 ⟨d, hd, hne.1.symm⟩
+    grind
   have L := Finset.card_le_card (s := {2, 4, 6, 8, 9, 11, 13, 15, 18, 20, 22, 27, 29, 36}) (K.trans' (by
     rw [E]; simp [Finset.insert_subset_iff, coeff_X_pow]))
   have := (L.trans Finset.card_image_le).trans_eq (h 7 (by norm_num))
