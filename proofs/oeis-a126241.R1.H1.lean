@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a126241_R1
-import Mathlib
 
 /-! Step oeis-a126241.R1.H1, the classical halves. Terras's inequality `3^u n ≤ 2^d T^d(n)` holds
 by induction on `d`, since `2 T(m) = m` for even `m` and `2 T(m) = 3m + 1 ≥ 3m` for odd `m`. A
@@ -15,7 +14,7 @@ lemma oddSteps_succ (n d : ℕ) :
   unfold oddSteps
   rw [Finset.range_add_one, Finset.filter_insert]
   split_ifs with h
-  · rw [Finset.card_insert_of_notMem (by simp)]
+  · simp
   · simp
 
 /-- Terras's inequality `3^u n ≤ 2^d T^d(n)`. -/
@@ -53,10 +52,7 @@ theorem main (n : ℕ) (_hn : 2 ≤ n) (d : ℕ) :
     exact Nat.lt_of_mul_lt_mul_right this
   · rintro ⟨hlt, hle⟩
     refine ⟨?_, fun e _ hed => ?_⟩
-    · by_contra h0
-      have : d = 0 := by omega
-      subst this
-      simp [oddSteps] at hlt
+    · grind
     · have h1 := terras n e
       have h2 : 2 ^ e * n ≤ 3 ^ oddSteps n e * n := Nat.mul_le_mul_right n (hle e hed)
       exact Nat.le_of_mul_le_mul_left (h2.trans h1) (by positivity)
