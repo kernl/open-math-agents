@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1135_erdos_1135_R2_H1_R2
-import Mathlib
 
 /-! Per class `n = 2^j q + r`: the first `j` iterates of `T` are linear in `q` with fixed parities,
 so `s` is explicit and the inequality is linear in `n`. -/
@@ -20,7 +19,7 @@ lemma OMA.E1135T.c3_7 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v /
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 7 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 7 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 7 := by simp_all
   have e1 : T^[1] n = 384 * q + 11 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 7) (w := 128 * q + 3) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 17 := by
@@ -46,7 +45,7 @@ lemma OMA.E1135T.c3_7 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v /
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -56,7 +55,7 @@ lemma OMA.E1135T.c3_15 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 15 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 15 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 15 := by simp_all
   have e1 : T^[1] n = 384 * q + 23 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 15) (w := 128 * q + 7) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 35 := by
@@ -82,7 +81,7 @@ lemma OMA.E1135T.c3_15 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -92,7 +91,7 @@ lemma OMA.E1135T.c3_39 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 39 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 39 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 39 := by simp_all
   have e1 : T^[1] n = 384 * q + 59 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 39) (w := 128 * q + 19) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 89 := by
@@ -121,7 +120,7 @@ lemma OMA.E1135T.c3_39 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -131,7 +130,7 @@ lemma OMA.E1135T.c3_59 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 59 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 59 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 59 := by simp_all
   have e1 : T^[1] n = 384 * q + 89 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 59) (w := 128 * q + 29) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 134 := by
@@ -157,7 +156,7 @@ lemma OMA.E1135T.c3_59 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -167,7 +166,7 @@ lemma OMA.E1135T.c3_79 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 79 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 79 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 79 := by simp_all
   have e1 : T^[1] n = 384 * q + 119 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 79) (w := 128 * q + 39) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 179 := by
@@ -196,7 +195,7 @@ lemma OMA.E1135T.c3_79 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -206,7 +205,7 @@ lemma OMA.E1135T.c3_95 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 95 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 95 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 95 := by simp_all
   have e1 : T^[1] n = 384 * q + 143 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 95) (w := 128 * q + 47) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 215 := by
@@ -235,7 +234,7 @@ lemma OMA.E1135T.c3_95 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v 
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -245,7 +244,7 @@ lemma OMA.E1135T.c3_123 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 123 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 123 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 123 := by simp_all
   have e1 : T^[1] n = 384 * q + 185 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 123) (w := 128 * q + 61) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 278 := by
@@ -260,8 +259,6 @@ lemma OMA.E1135T.c3_123 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     rw [Function.iterate_succ_apply', e5, OMA.E1135T.tE T hT (v := 648 * q + 314) (w := 324 * q + 157) (by ring)]
   have e7 : T^[7] n = 486 * q + 236 := by
     rw [Function.iterate_succ_apply', e6, OMA.E1135T.tO T hT (v := 324 * q + 157) (w := 162 * q + 78) (by ring)]; ring
-  have e8 : T^[8] n = 243 * q + 118 := by
-    rw [Function.iterate_succ_apply', e7, OMA.E1135T.tE T hT (v := 486 * q + 236) (w := 243 * q + 118) (by ring)]
   have m0 : T^[0] n % 2 = 1 := by rw [e0]; omega
   have m1 : T^[1] n % 2 = 1 := by rw [e1]; omega
   have m2 : T^[2] n % 2 = 0 := by rw [e2]; omega
@@ -274,7 +271,7 @@ lemma OMA.E1135T.c3_123 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -284,7 +281,7 @@ lemma OMA.E1135T.c3_135 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 135 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 135 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 135 := by simp_all
   have e1 : T^[1] n = 384 * q + 203 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 135) (w := 128 * q + 67) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 305 := by
@@ -310,7 +307,7 @@ lemma OMA.E1135T.c3_135 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -320,7 +317,7 @@ lemma OMA.E1135T.c3_143 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 143 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 143 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 143 := by simp_all
   have e1 : T^[1] n = 384 * q + 215 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 143) (w := 128 * q + 71) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 323 := by
@@ -346,7 +343,7 @@ lemma OMA.E1135T.c3_143 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -356,7 +353,7 @@ lemma OMA.E1135T.c3_175 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 175 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 175 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 175 := by simp_all
   have e1 : T^[1] n = 384 * q + 263 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 175) (w := 128 * q + 87) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 395 := by
@@ -371,8 +368,6 @@ lemma OMA.E1135T.c3_175 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     rw [Function.iterate_succ_apply', e5, OMA.E1135T.tO T hT (v := 648 * q + 445) (w := 324 * q + 222) (by ring)]; ring
   have e7 : T^[7] n = 486 * q + 334 := by
     rw [Function.iterate_succ_apply', e6, OMA.E1135T.tE T hT (v := 972 * q + 668) (w := 486 * q + 334) (by ring)]
-  have e8 : T^[8] n = 243 * q + 167 := by
-    rw [Function.iterate_succ_apply', e7, OMA.E1135T.tE T hT (v := 486 * q + 334) (w := 243 * q + 167) (by ring)]
   have m0 : T^[0] n % 2 = 1 := by rw [e0]; omega
   have m1 : T^[1] n % 2 = 1 := by rw [e1]; omega
   have m2 : T^[2] n % 2 = 1 := by rw [e2]; omega
@@ -385,7 +380,7 @@ lemma OMA.E1135T.c3_175 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -395,7 +390,7 @@ lemma OMA.E1135T.c3_187 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 187 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 187 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 187 := by simp_all
   have e1 : T^[1] n = 384 * q + 281 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 187) (w := 128 * q + 93) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 422 := by
@@ -421,7 +416,7 @@ lemma OMA.E1135T.c3_187 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 4 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -431,7 +426,7 @@ lemma OMA.E1135T.c3_199 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 199 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 199 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 199 := by simp_all
   have e1 : T^[1] n = 384 * q + 299 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 199) (w := 128 * q + 99) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 449 := by
@@ -446,8 +441,6 @@ lemma OMA.E1135T.c3_199 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     rw [Function.iterate_succ_apply', e5, OMA.E1135T.tE T hT (v := 648 * q + 506) (w := 324 * q + 253) (by ring)]
   have e7 : T^[7] n = 486 * q + 380 := by
     rw [Function.iterate_succ_apply', e6, OMA.E1135T.tO T hT (v := 324 * q + 253) (w := 162 * q + 126) (by ring)]; ring
-  have e8 : T^[8] n = 243 * q + 190 := by
-    rw [Function.iterate_succ_apply', e7, OMA.E1135T.tE T hT (v := 486 * q + 380) (w := 243 * q + 190) (by ring)]
   have m0 : T^[0] n % 2 = 1 := by rw [e0]; omega
   have m1 : T^[1] n % 2 = 1 := by rw [e1]; omega
   have m2 : T^[2] n % 2 = 1 := by rw [e2]; omega
@@ -460,7 +453,7 @@ lemma OMA.E1135T.c3_199 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -470,7 +463,7 @@ lemma OMA.E1135T.c3_219 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     let s := ((range k).filter fun i => T^[i] n % 2 = 1).card
     (n - 2 + 2 * s) * (3 ^ s) ^ 6 < (n - 2) * (2 ^ k) ^ 6 := by
   obtain ⟨q, hq⟩ : ∃ q, n = 256 * q + 219 := ⟨n / 256, by omega⟩
-  have e0 : T^[0] n = 256 * q + 219 := by simp only [Function.iterate_zero, id_eq]; omega
+  have e0 : T^[0] n = 256 * q + 219 := by simp_all
   have e1 : T^[1] n = 384 * q + 329 := by
     rw [Function.iterate_succ_apply', e0, OMA.E1135T.tO T hT (v := 256 * q + 219) (w := 128 * q + 109) (by ring)]; ring
   have e2 : T^[2] n = 576 * q + 494 := by
@@ -485,8 +478,6 @@ lemma OMA.E1135T.c3_219 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
     rw [Function.iterate_succ_apply', e5, OMA.E1135T.tO T hT (v := 648 * q + 557) (w := 324 * q + 278) (by ring)]; ring
   have e7 : T^[7] n = 486 * q + 418 := by
     rw [Function.iterate_succ_apply', e6, OMA.E1135T.tE T hT (v := 972 * q + 836) (w := 486 * q + 418) (by ring)]
-  have e8 : T^[8] n = 243 * q + 209 := by
-    rw [Function.iterate_succ_apply', e7, OMA.E1135T.tE T hT (v := 486 * q + 418) (w := 243 * q + 209) (by ring)]
   have m0 : T^[0] n % 2 = 1 := by rw [e0]; omega
   have m1 : T^[1] n % 2 = 1 := by rw [e1]; omega
   have m2 : T^[2] n % 2 = 0 := by rw [e2]; omega
@@ -499,7 +490,7 @@ lemma OMA.E1135T.c3_219 (T : ℕ → ℕ) (hT : ∀ v, T v = if v % 2 = 0 then v
   intro s
   have hs : s = 5 := by
     simp only [s, Finset.card_filter, Finset.sum_range_succ, Finset.sum_range_zero, m0, m1, m2, m3, m4, m5, m6, m7]
-    norm_num
+    simp
   rw [hs]
   norm_num
   omega
@@ -508,16 +499,16 @@ theorem OMA.solution : OMA.R_Erdos1135_erdos_1135_R2_H1_R2.H3 := by
   intro n hn _ hr
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
   rcases hr with h | h | h | h | h | h | h | h | h | h | h | h | h
-  · exact OMA.E1135T.c3_7 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_15 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_39 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_59 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_79 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_95 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_123 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_135 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_143 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_175 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_187 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_199 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
-  · exact OMA.E1135T.c3_219 (fun n : ℕ => if n % 2 = 0 then n / 2 else (3 * n + 1) / 2) (fun v => rfl) n hn h
+  · simp_all [OMA.E1135T.c3_7]
+  · simp_all [OMA.E1135T.c3_15]
+  · simp_all [OMA.E1135T.c3_39]
+  · simp_all [OMA.E1135T.c3_59]
+  · simp_all [OMA.E1135T.c3_79]
+  · simp_all [OMA.E1135T.c3_95]
+  · simp_all [OMA.E1135T.c3_123]
+  · simp_all [OMA.E1135T.c3_135]
+  · simp_all [OMA.E1135T.c3_143]
+  · simp_all [OMA.E1135T.c3_175]
+  · simp_all [OMA.E1135T.c3_187]
+  · simp_all [OMA.E1135T.c3_199]
+  · simp_all [OMA.E1135T.c3_219]
