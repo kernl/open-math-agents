@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos442_erdos_442_variants_tao_R1_H2_R1
-import Mathlib
 
 /-! Use the current and preceding prime intervals to bound the reciprocal mass below.
 Prime counts come from Chebyshev bounds and Abel summation, and the products
@@ -115,7 +114,6 @@ theorem prime_reciprocal_interval_bounds :
   have hb0 : 0 < b := ha0.trans_le hab
   let c := Real.log 2 / 2
   let C := Real.log 4 + 1
-  have hc0 : 0 < c := by dsimp [c]; exact div_pos (Real.log_pos (by norm_num)) (by norm_num)
   have hC0 : 0 < C := by dsimp [C]; linarith [Real.log_pos (show (1 : ℝ) < 4 by norm_num)]
   let T (t : ℝ) := (Nat.primeCounting ⌊t⌋₊ : ℝ)
   let g (t : ℝ) := t⁻¹ / Real.log t
@@ -124,17 +122,11 @@ theorem prime_reciprocal_interval_bounds :
   have hg : ContinuousOn g (Set.Icc a b) := by
     apply ContinuousOn.div
     · exact continuousOn_id.inv₀ (fun t ht => (zero_lt_one.trans (h1 t ht)).ne')
-    · apply Real.continuousOn_log.mono
-      intro t ht
-      exact Set.mem_compl_singleton_iff.mpr (zero_lt_one.trans (h1 t ht)).ne'
+    · grind [Real.continuousOn_log.mono, Set.mem_compl_singleton_iff.mpr]
     · exact fun t ht => (Real.log_pos (h1 t ht)).ne'
   have hgi : IntervalIntegrable g volume a b := by
     apply hg.intervalIntegrable_of_Icc hab
-  have hfac (d t : ℝ) (ht : 1 < t) : d * g t = (d * t / Real.log t) / t ^ 2 := by
-    have ht0 : 0 < t := zero_lt_one.trans ht
-    have hlog := Real.log_pos ht
-    dsimp [g]
-    field_simp
+  have hfac (d t : ℝ) (ht : 1 < t) : d * g t = (d * t / Real.log t) / t ^ 2 := by grind
   have hIntL : c * (∫ t in a..b, g t) ≤ ∫ t in a..b, T t / t ^ 2 := by
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_mono_on hab (hgi.const_mul c) hi
@@ -161,15 +153,13 @@ theorem prime_reciprocal_interval_bounds :
         rw [div_mul_eq_mul_div]
         exact (hY b (ha.trans hab)).2
       _ ≤ _ := div_le_div_of_nonneg_left hC0.le (Real.log_pos ha1) (Real.log_le_log ha0 hab)
-  have hTA0 : 0 ≤ T a / a := by dsimp [T]; positivity
-  have hTB0 : 0 ≤ T b / b := by dsimp [T]; positivity
+  have hTA0 : 0 ≤ T a / a := by positivity
+  have hTB0 : 0 ≤ T b / b := by positivity
   change _ ≤ _ ∧ _ ≤ _
   rw [heq]
   constructor
-  · change c * (Real.log (Real.log b) - Real.log (Real.log a)) - C / Real.log a ≤ _
-    linarith only [hIntL, hTA, hTB0]
-  · change _ ≤ C * (Real.log (Real.log b) - Real.log (Real.log a)) + C / Real.log a
-    linarith only [hIntU, hTB, hTA0]
+  · grind
+  · grind
 
 noncomputable def primeMass (x : ℝ) : ℝ := ∑ p ∈ Nat.primesLE ⌊x⌋₊, (1 : ℝ) / p
 
@@ -240,38 +230,13 @@ lemma weighted_subsets_recurrence {α : Type} [DecidableEq α] (S : Finset α)
   let J := (S.powersetCard (k + 1)).sigma (fun T => T)
   let i (p : Σ _ : Finset α, α) : Σ _ : Finset α, α := ⟨insert p.2 p.1, p.2⟩
   let j (p : Σ _ : Finset α, α) : Σ _ : Finset α, α := ⟨p.1.erase p.2, p.2⟩
-  have hi (p : Σ _ : Finset α, α) (hp : p ∈ I) : i p ∈ J := by
-    obtain ⟨hP, hp⟩ := Finset.mem_sigma.mp hp
-    obtain ⟨hsub, hc⟩ := Finset.mem_powersetCard.mp hP
-    obtain ⟨hpS, hpP⟩ := Finset.mem_sdiff.mp hp
-    refine Finset.mem_sigma.mpr ⟨Finset.mem_powersetCard.mpr ⟨?_, ?_⟩, Finset.mem_insert_self _ _⟩
-    · exact Finset.insert_subset_iff.mpr ⟨hpS, hsub⟩
-    · rw [Finset.card_insert_of_notMem hpP, hc]
-  have hj (p : Σ _ : Finset α, α) (hp : p ∈ J) : j p ∈ I := by
-    obtain ⟨hP, hp⟩ := Finset.mem_sigma.mp hp
-    obtain ⟨hsub, hc⟩ := Finset.mem_powersetCard.mp hP
-    refine Finset.mem_sigma.mpr ⟨Finset.mem_powersetCard.mpr ⟨(Finset.erase_subset _ _).trans hsub, ?_⟩,
-      Finset.mem_sdiff.mpr ⟨hsub hp, Finset.notMem_erase _ _⟩⟩
-    rw [Finset.card_erase_of_mem hp, hc, Nat.add_sub_cancel]
-  have hi' (p : Σ _ : Finset α, α) (hp : p ∈ I) : j (i p) = p := by
-    have hnot := (Finset.mem_sdiff.mp (Finset.mem_sigma.mp hp).2).2
-    cases p with
-    | mk T a =>
-      change (⟨(insert a T).erase a, a⟩ : Σ _ : Finset α, α) = ⟨T, a⟩
-      rw [Finset.erase_insert hnot]
-  have hj' (p : Σ _ : Finset α, α) (hp : p ∈ J) : i (j p) = p := by
-    have hmem := (Finset.mem_sigma.mp hp).2
-    cases p with
-    | mk T a =>
-      change (⟨insert a (T.erase a), a⟩ : Σ _ : Finset α, α) = ⟨T, a⟩
-      rw [Finset.insert_erase hmem]
+  have hi (p : Σ _ : Finset α, α) (hp : p ∈ I) : i p ∈ J := by grind
+  have hj (p : Σ _ : Finset α, α) (hp : p ∈ J) : j p ∈ I := by grind
+  have hi' (p : Σ _ : Finset α, α) (hp : p ∈ I) : j (i p) = p := by aesop
+  have hj' (p : Σ _ : Finset α, α) (hp : p ∈ J) : i (j p) = p := by aesop
   symm
   calc
-    _ = ∑ p ∈ I, (∏ a ∈ p.1, w a) * w p.2 := by
-      simp only [I, Finset.sum_sigma]
-      apply Finset.sum_congr rfl
-      intro T hT
-      rw [Finset.mul_sum]
+    _ = ∑ p ∈ I, (∏ a ∈ p.1, w a) * w p.2 := by simp [I, Finset.sum_sigma, Finset.mul_sum]
     _ = ∑ p ∈ J, ∏ a ∈ p.1, w a := by
       refine Finset.sum_nbij' i j hi hj hi' hj' ?_
       intro p hp
@@ -314,7 +279,7 @@ theorem weighted_subsets_factorial_lower {α : Type} [DecidableEq α] (w : α �
           have hSum : (∑ a ∈ T, w a) ≤ (j : ℝ) * M := by
             calc
               _ ≤ ∑ a ∈ T, M := Finset.sum_le_sum (fun a ha => (hW a (hsub ha)).2)
-              _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, hc]
+              _ = _ := by simp_all
           have hjk : (j : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Nat.le_of_succ_le hj)
           have hM' := mul_le_mul_of_nonneg_right hjk hM
           have hsplit := Finset.sum_sdiff hsub (f := w)
@@ -391,7 +356,7 @@ lemma exp_neg_four_mul_le_degree_ratio {a r B : ℝ} {k j : ℕ}
   have hbase : a * Real.exp (-2 * d) ≤ r := by
     calc
       _ ≤ a * (1 - d) := mul_le_mul_of_nonneg_left he ha0.le
-      _ = a - B * k := by dsimp [d]; field_simp
+      _ = a - B * k := by grind
       _ ≤ _ := hr
   calc
     _ ≤ Real.exp ((j : ℝ) * (-2 * d)) * a ^ j :=
@@ -432,38 +397,22 @@ lemma tao_mass_from_prime_products (t : ℕ → ℝ) (A : Set ℕ)
     obtain ⟨hP', hgt⟩ := Finset.mem_filter.mp hp
     obtain ⟨hle, hpr⟩ := Nat.mem_primesLE.mp hP'
     exact ⟨hpr, hgt, (Nat.le_floor_iff' hpr.ne_zero).mp hle⟩
-  have hnot (w : Finset ℕ × ℕ) (hw : w ∈ F) : w.2 ∉ w.1 := by
-    intro h
-    exact (not_lt_of_ge ((hP _ ((Finset.mem_powersetCard.mp (Finset.mem_product.mp hw).1).1 h)).2.trans hu))
-      (hQ _ (Finset.mem_product.mp hw).2).2.1
+  have hnot (w : Finset ℕ × ℕ) (hw : w ∈ F) : w.2 ∉ w.1 := by grind
   have hpr (w : Finset ℕ × ℕ) (hw : w ∈ F) (p : ℕ) (hp : p ∈ insert w.2 w.1) :
       p.Prime := by
     rcases Finset.mem_insert.mp hp with he | h
-    · rw [he]
-      exact (hQ _ (Finset.mem_product.mp hw).2).1
-    · exact (hP _ ((Finset.mem_powersetCard.mp (Finset.mem_product.mp hw).1).1 h)).1
-  have hProd (w : Finset ℕ × ℕ) (hw : w ∈ F) : (∏ p ∈ insert w.2 w.1, p) = f w := by
-    rw [Finset.prod_insert (hnot w hw)]
-    exact mul_comm _ _
-  have hfactor (w : Finset ℕ × ℕ) (hw : w ∈ F) : (f w).primeFactors = insert w.2 w.1 := by
-    rw [← hProd w hw]
-    exact Nat.primeFactors_prod (hpr w hw)
+    · grind
+    · grind
+  have hProd (w : Finset ℕ × ℕ) (hw : w ∈ F) : (∏ p ∈ insert w.2 w.1, p) = f w := by grind
+  have hfactor (w : Finset ℕ × ℕ) (hw : w ∈ F) : (f w).primeFactors = insert w.2 w.1 := by grind [Nat.primeFactors_prod]
   have hsf (w : Finset ℕ × ℕ) (hw : w ∈ F) : Squarefree (f w) := by
     rw [← hProd w hw]
     exact squarefree_product_of_primes _ (hpr w hw)
   have hi : Set.InjOn f (↑F : Set (Finset ℕ × ℕ)) := by
     intro w hw z hz h
-    have he : insert w.2 w.1 = insert z.2 z.1 := by
-      rw [← hfactor w hw, ← hfactor z hz, h]
-    have hp : w.2 = z.2 := by
-      rcases Finset.mem_insert.mp (he ▸ Finset.mem_insert_self w.2 w.1) with heq | heq
-      · exact heq
-      · have hle := (hP _ ((Finset.mem_powersetCard.mp (Finset.mem_product.mp hz).1).1 heq)).2
-        exact (not_lt_of_ge (hle.trans hu) (hQ _ (Finset.mem_product.mp hw).2).2.1).elim
-    have hT : w.1 = z.1 := by
-      have hErase := congrArg (fun T : Finset ℕ => T.erase w.2) he
-      rw [Finset.erase_insert (hnot w hw), hp, Finset.erase_insert (hnot z hz)] at hErase
-      exact hErase
+    have he : insert w.2 w.1 = insert z.2 z.1 := by grind
+    have hp : w.2 = z.2 := by grind
+    have hT : w.1 = z.1 := by grind
     exact Prod.ext hT hp
   have hsubset : F.image f ⊆ S := by
     intro n hn
@@ -488,36 +437,15 @@ lemma tao_mass_from_prime_products (t : ℕ → ℝ) (A : Set ℕ)
       rw [Nat.cast_mul]
       exact mul_le_mul hm_hi hp_hi (by positivity)
         ((by positivity : 0 ≤ ((∏ p ∈ w.1, p : ℕ) : ℝ)).trans hm_hi)
-    have hlarge : ((f w).primeFactors.filter (fun p : ℕ => t k < (p : ℝ))) = {w.2} := by
-      rw [hfactor w hw]
-      ext p
-      simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · rintro ⟨he | h, hgt⟩
-        · exact he
-        · exact (not_lt_of_ge ((hP p (hsub h)).2.trans hu) hgt).elim
-      · intro he
-        rw [he]
-        exact ⟨Or.inl rfl, hp_lo⟩
-    have hsmall : ((f w).primeFactors.filter (fun p : ℕ => (p : ℝ) ≤ t k)) = w.1 := by
-      rw [hfactor w hw]
-      ext p
-      simp only [Finset.mem_filter, Finset.mem_insert]
-      constructor
-      · rintro ⟨he | h, hle⟩
-        · exact (not_lt_of_ge (he ▸ hle) hp_lo).elim
-        · exact h
-      · intro h
-        exact ⟨Or.inr h, (hP p (hsub h)).2.trans hu⟩
+    have hlarge : ((f w).primeFactors.filter (fun p : ℕ => t k < (p : ℝ))) = {w.2} := by grind
+    have hsmall : ((f w).primeFactors.filter (fun p : ℕ => (p : ℝ) ≤ t k)) = w.1 := by grind
     refine Set.mem_toFinset.mpr ⟨(hA _).mpr ⟨hsf w hw, k, hk, hLow, hHi.trans hcut, ?_, ?_⟩, ?_⟩
     · rw [hsmall, hcard]
     · simp [hlarge]
     · exact ⟨Nat.one_le_iff_ne_zero.mpr hn0, (Nat.le_floor_iff' hn0).mpr (hHi.trans hx)⟩
   have hweight (w : Finset ℕ × ℕ) :
       (∏ p ∈ w.1, (1 : ℝ) / p) * ((1 : ℝ) / w.2) = (1 : ℝ) / f w := by
-    have he : (∏ p ∈ w.1, (1 : ℝ) / p) = 1 / ((∏ p ∈ w.1, p : ℕ) : ℝ) := by
-      simp only [one_div, Finset.prod_inv_distrib]
-      rw [Nat.cast_prod]
+    have he : (∏ p ∈ w.1, (1 : ℝ) / p) = 1 / ((∏ p ∈ w.1, p : ℕ) : ℝ) := by simp
     rw [he, one_div_mul_one_div]
     simp only [f, Nat.cast_mul]
   change _ ≤ ∑ n ∈ S, (1 : ℝ) / n
@@ -530,9 +458,7 @@ lemma tao_mass_from_prime_products (t : ℕ → ℝ) (A : Set ℕ)
       apply Finset.sum_congr rfl
       intro p hp
       exact hweight (T, p)
-    _ = ∑ n ∈ F.image f, (1 : ℝ) / n := by
-      symm
-      exact Finset.sum_image (f := fun n : ℕ => (1 : ℝ) / n) (g := f) hi
+    _ = ∑ n ∈ F.image f, (1 : ℝ) / n := by simp_all
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsubset (fun _ _ _ => by positivity)
 
 
@@ -588,8 +514,7 @@ lemma log_le_exp_prime_reciprocal_sum (N : ℕ) :
       _ ≤ _ := Real.exp_le_exp.mpr hratio
   calc
     _ ≤ (harmonic N : ℝ) := log_add_one_le_harmonic N
-    _ = ∑ n ∈ s, (1 : ℝ) / n := by
-      simp only [s, harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div]
+    _ = ∑ n ∈ s, (1 : ℝ) / n := by simp [s, harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div]
     _ ≤ ∏ p ∈ (N + 1).primesBelow, (1 - f p)⁻¹ := hpart
     _ ≤ ∏ p ∈ (N + 1).primesBelow, Real.exp (2 * ((1 : ℝ) / p)) := by
       apply Finset.prod_le_prod
@@ -609,9 +534,8 @@ lemma small_prime_subsets_lower {a B z : ℝ} {j k : ℕ}
     Real.exp (-4 * B) * (a ^ j / (j.factorial : ℝ)) ≤
       ∑ T ∈ (Nat.primesLE ⌊z⌋₊).powersetCard j, ∏ p ∈ T, (1 : ℝ) / p := by
   have hk0 : 0 ≤ (k : ℝ) := by positivity
-  have hBK := mul_le_mul_of_nonneg_right hbig hk0
-  have hr0 : 0 ≤ primeMass z - (j : ℝ) / 2 := by nlinarith only [ha, hz, hBK, sq_nonneg (k : ℝ)]
-  have hf : 0 < (j.factorial : ℝ) := by exact_mod_cast j.factorial_pos
+  have hr0 : 0 ≤ primeMass z - (j : ℝ) / 2 := by nlinarith
+  have hf : 0 < (j.factorial : ℝ) := by positivity
   rw [← mul_div_assoc]
   apply (div_le_iff₀ hf).mpr
   rw [mul_comm (∑ T ∈ (Nat.primesLE ⌊z⌋₊).powersetCard j, ∏ p ∈ T, (1 : ℝ) / p)]
@@ -627,7 +551,7 @@ lemma small_prime_subsets_lower {a B z : ℝ} {j k : ℕ}
     rw [← one_div (2 : ℝ)]
     apply (div_le_div_iff₀ hp0 (by norm_num : (0 : ℝ) < 2)).mpr
     linarith
-  · simpa only [primeMass, div_eq_mul_inv] using hr0
+  · tauto
 
 lemma previous_factorial_term {a C : ℝ} {k : ℕ} (hk : 0 < k) (ha : 0 ≤ a) (hC : 0 < C)
     (h : a ≤ C * (k : ℝ) ^ 2) :
@@ -637,11 +561,8 @@ lemma previous_factorial_term {a C : ℝ} {k : ℕ} (hk : 0 < k) (ha : 0 ≤ a) 
     have hf := Nat.factorial_succ (k - 1)
     rw [hkstep] at hf
     exact_mod_cast hf
-  have hpow : a ^ k = a ^ (k - 1) * a := by
-    nth_rw 1 [← hkstep]
-    rw [pow_succ]
+  have hpow : a ^ k = a ^ (k - 1) * a := by grind
   have hk0 : 0 < (k : ℝ) := by exact_mod_cast hk
-  have hf : 0 < ((k - 1).factorial : ℝ) := by exact_mod_cast (k - 1).factorial_pos
   have heq : a ^ k / (k.factorial : ℝ) =
       (a / (k : ℝ)) * (a ^ (k - 1) / ((k - 1).factorial : ℝ)) := by
     rw [hpow, hfact]
@@ -684,13 +605,13 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
   let η := Real.exp (-4 * B)
   let b := η * c / U
   let D := 2 * C
-  have hc : 0 < c := by dsimp [c]; exact div_pos (Real.log_pos (by norm_num)) (by norm_num)
+  have hc : 0 < c := by positivity
   have hC : 0 < C := by dsimp [C]; linarith [Real.log_pos (show (1 : ℝ) < 4 by norm_num)]
-  have hB : 0 < B := by dsimp [B]; positivity
+  have hB : 0 < B := by grind
   have hU : 0 < U := by dsimp [U]; linarith [prime_mass_nonneg Y]
   have hη : 0 < η := Real.exp_pos _
   have hb : 0 < b := div_pos (mul_pos hη hc) hU
-  have hD : 0 ≤ D := by dsimp [D]; positivity
+  have hD : 0 ≤ D := by grind
   have hY0 : 0 < Y := (Real.exp_pos _).trans_le hY
   have hY1 : 1 < Y :=
     (show (1 : ℝ) < Real.exp 1 by
@@ -705,7 +626,7 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     intro i j h
     rw [tCut i, tCut j]
     exact doubleExp_mono (pow_lt_pow_left₀ (by exact_mod_cast h) (by positivity) (by decide))
-  have tLog (n : ℕ) : Real.log (Real.log (t n)) = (n : ℝ) ^ 2 := by rw [tCut, log_log_doubleExp]
+  have tLog (n : ℕ) : Real.log (Real.log (t n)) = (n : ℝ) ^ 2 := by simp_all
   let s (n : ℕ) := doubleExp ((n : ℝ) ^ 2 - n)
   have sPos (n : ℕ) : 0 < s n := doubleExp_pos _
   have sLe (n : ℕ) : s n ≤ t n := by
@@ -722,16 +643,14 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     exact (not_le_of_gt hx) (hxk.trans (tMono.monotone (Nat.succ_le_of_lt h)))
   have hkbig : Y + 4 * B + C / c + 10 < (k : ℝ) := hK.trans_le (Nat.cast_le.mpr hkK)
   have hk0 : 0 < k := Nat.lt_of_lt_of_le Nat.zero_lt_one hk
-  have hkr0 : 0 < (k : ℝ) := by exact_mod_cast hk0
   have hkB : 4 * B ≤ (k : ℝ) := by linarith [div_nonneg hC.le hc.le]
   have hk10 : (10 : ℝ) ≤ (k : ℝ) := by linarith [div_nonneg hC.le hc.le]
   have hkone : (1 : ℝ) ≤ (k : ℝ) := by linarith
-  have hk2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by nlinarith [sq_nonneg ((k : ℝ) - 1)]
+  have hk2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by simp_all
   let j := k - 1
   have hjk : j ≤ k := Nat.sub_le _ _
   have hjstep : j + 1 = k := Nat.sub_add_cancel hk
-  have hjr : (j : ℝ) = (k : ℝ) - 1 := by
-    simpa only [Nat.cast_one] using (Nat.cast_sub (R := ℝ) hk)
+  have hjr : (j : ℝ) = (k : ℝ) - 1 := by aesop
   have hj1 : 1 ≤ j := by
     have h : 2 ≤ k := by exact_mod_cast (show (2 : ℝ) ≤ (k : ℝ) by linarith)
     dsimp [j]
@@ -741,9 +660,9 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     linarith [div_nonneg hC.le hc.le]
   have hYs (i : ℕ) (hi : j ≤ i) : Y ≤ s i := by
     have hir : (j : ℝ) ≤ (i : ℝ) := by exact_mod_cast hi
-    have hi2 : (2 : ℝ) ≤ (i : ℝ) := by rw [hjr] at hir; linarith
+    have hi2 : (2 : ℝ) ≤ (i : ℝ) := by grind
     have hprod := mul_nonneg (show (0 : ℝ) ≤ (i : ℝ) by positivity) (sub_nonneg.mpr hi2)
-    have hinum : (i : ℝ) ≤ (i : ℝ) ^ 2 - i := by nlinarith only [hprod]
+    have hinum : (i : ℝ) ≤ (i : ℝ) ^ 2 - i := by grind
     exact (hYj.trans (hir.trans hinum)).trans (le_doubleExp _)
   have hYtk : Y ≤ t k := (hYs k hjk).trans (sLe k)
   have hYtj : Y ≤ t j := (hYs j le_rfl).trans (sLe j)
@@ -762,7 +681,7 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     change (k : ℝ) ^ 2 ≤ 2 * a at he
     linarith
   have ha0 : 0 ≤ a := prime_mass_nonneg _
-  have hy0 : 0 ≤ y := by dsimp [y]; positivity
+  have hy0 : 0 ≤ y := by positivity
   have haU : a ≤ U * (k : ℝ) ^ 2 := by
     have he := (hcomp Y (t k) le_rfl hYtk).2
     rw [tLog k] at he
@@ -782,12 +701,10 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     have hir : (i : ℝ) ≤ (k : ℝ) := by exact_mod_cast hik
     have hil : (k : ℝ) - 1 ≤ (i : ℝ) := hjr ▸ Nat.cast_le.mpr hi
     have hpw := pow_le_pow_left₀ (show 0 ≤ (k : ℝ) - 1 by linarith) hil 2
-    have hd : (k : ℝ) ^ 2 - ((i : ℝ) ^ 2 - i) ≤ 3 * k := by nlinarith only [hpw, hir]
+    have hd : (k : ℝ) ^ 2 - ((i : ℝ) ^ 2 - i) ≤ 3 * k := by grind
     have hdc := mul_le_mul_of_nonneg_left hd hC.le
     have hCk := mul_le_mul_of_nonneg_left hkone hC.le
-    have hbnd : a - B * k ≤ primeMass (s i) - (i : ℝ) / 2 := by
-      dsimp [B]
-      nlinarith only [hs, hdc, hCk, hir, hkr0]
+    have hbnd : a - B * k ≤ primeMass (s i) - (i : ℝ) / 2 := by grind
     exact small_prime_subsets_lower hB.le hk0 hik haL hkB hbnd
   let v := doubleExp ((k : ℝ) ^ 2 - 1)
   have hvj : t j ≤ v := by
@@ -863,10 +780,7 @@ theorem OMA.solution : OMA.R_Erdos442_erdos_442_variants_tao_R1_H2_R1.H2 := by
     have hgap := (hcomp u x (hYtk.trans htu) hux).2
     have hlu : Real.log (Real.log u) = ell - 1 := log_log_doubleExp _
     rw [hlu] at hgap
-    have hgap' : q - D ≤ primeMass u - a := by
-      change primeMass x - primeMass u ≤ C * (ell - (ell - 1)) + C at hgap
-      dsimp [q, D]
-      linarith only [hgap]
+    have hgap' : q - D ≤ primeMass u - a := by grind
     calc
       _ ≤ (∑ T ∈ (Nat.primesLE ⌊s k⌋₊).powersetCard k, ∏ p ∈ T, (1 : ℝ) / p) *
           (primeMass u - a) := by
