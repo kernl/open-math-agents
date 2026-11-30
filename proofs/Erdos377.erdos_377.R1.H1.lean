@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos377_erdos_377_R1
-import Mathlib
 
 -- READY step Erdos377.erdos_377.R1.H1 | PR 76620 | by LD (claude-code, claude-opus-5-5)
 
@@ -26,13 +25,12 @@ theorem OMA.solution : OMA.R_Erdos377_erdos_377_R1.H1 := by
     constructor
     · rintro ⟨⟨h1, h2⟩, h3, h4⟩
       exact ⟨⟨h3.two_le, h2⟩, h3, h4⟩
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-      exact ⟨⟨by omega, h2⟩, h3, h4⟩
+    · grind
   rw [hsum]
   set S := (Finset.Icc 2 n).filter (fun p => p.Prime ∧ ¬ p ∣ n.centralBinom) with hS
   have hpr : ∀ p ∈ S, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2.1
   have hPpos : 0 < ∏ p ∈ S, p := Finset.prod_pos (fun p hp => (hpr p hp).pos)
-  have hPR : (0 : ℝ) < ((∏ p ∈ S, p : ℕ) : ℝ) := by exact_mod_cast hPpos
+  have hPR : (0 : ℝ) < ((∏ p ∈ S, p : ℕ) : ℝ) := by positivity
   have hcast : ((∑ p ∈ S, (∏ q ∈ S, q) / p : ℕ) : ℝ) =
       ((∏ q ∈ S, q : ℕ) : ℝ) * ∑ p ∈ S, (1 : ℝ) / p := by
     rw [Nat.cast_sum, Finset.mul_sum]
@@ -43,9 +41,4 @@ theorem OMA.solution : OMA.R_Erdos377_erdos_377_R1.H1 := by
     ring
   have hle : ((∑ p ∈ S, (∏ q ∈ S, q) / p : ℕ) : ℝ) ≤ (K : ℝ) * ((∏ q ∈ S, q : ℕ) : ℝ) := by
     exact_mod_cast h
-  rw [hcast] at hle
-  have hK' : ∑ p ∈ S, (1 : ℝ) / p ≤ K := by
-    by_contra hc
-    push_neg at hc
-    nlinarith
-  linarith
+  nlinarith
