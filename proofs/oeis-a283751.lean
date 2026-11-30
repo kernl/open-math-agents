@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a283751
-import Mathlib
 
 /-
 A283751: for composite n the least base b > 1 such that n, written in base b and read in
@@ -24,9 +23,7 @@ lemma main' : ∀ n : ℕ, 1 < n → ¬ n.Prime →
     have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
     refine ⟨n.minFac, b, hp.two_le, ?_, hb⟩
     have h := Nat.minFac_sq_le_self (by omega) hnp
-    rw [pow_two] at h
-    nth_rewrite 3 [hb] at h
-    exact Nat.le_of_mul_le_mul_left h hp.pos
+    nlinarith
   have hb1 : 1 < b := by omega
   have hbn : b < c * b := by nlinarith
   refine lt_of_le_of_lt (Nat.sInf_le ⟨hb1, ?_⟩) hbn
