@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1_H2_R1
-import Mathlib
 
 -- Step Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R2.H1.R1.H2.R1.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R2.H1.R1.H2.R1
 -- Credit: @weed1231
@@ -17,10 +16,6 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1_H2_R1
     exact Nat.factorization_choose' hp hlog
   have hjv : j < p ^ j := Nat.lt_pow_self hp.one_lt
   have hmod : v % p ^ j ≤ v := Nat.mod_le v (p ^ j)
-  have hmem : j ∈ (Finset.Ico 1 (2 * v + 1)).filter fun i => p ^ i ≤ v % p ^ i + v % p ^ i := by
-    rw [Finset.mem_filter, Finset.mem_Ico]
-    refine ⟨⟨hj, by omega⟩, by omega⟩
-  have hpos : 0 < v.centralBinom.factorization p := by
-    rw [hfac]
-    exact Finset.card_pos.mpr ⟨j, hmem⟩
+  have hmem : j ∈ (Finset.Ico 1 (2 * v + 1)).filter fun i => p ^ i ≤ v % p ^ i + v % p ^ i := by grind
+  have hpos : 0 < v.centralBinom.factorization p := by grind
   exact Nat.dvd_of_factorization_pos hpos.ne'
