@@ -15,36 +15,34 @@ Hence 2 * a(n) = (13^n - 5^n) + 2*(9^n - 5^n) + 2*(7^n - 5^n)
 
 namespace OMA.P_oeis_a178298
 
-private lemma toReal_inj {n : ℕ} {x y : Fin n → Fin 5}
+lemma toReal_inj {n : ℕ} {x y : Fin n → Fin 5}
     (h : OMA.S_oeis_a178298.toReal x = OMA.S_oeis_a178298.toReal y) : x = y := by
   ext i
   have hi : (((x i : ℕ) : ℝ)) = ((y i : ℕ) : ℝ) := congrFun h i
   exact_mod_cast hi
 
-private def intIcc (b : ℤ) : Finset ℤ :=
+def intIcc (b : ℤ) : Finset ℤ :=
   (Finset.range (2 * b.toNat + 1)).image (fun j : ℕ => (j : ℤ) - b)
 
-private lemma mem_intIcc {b x : ℤ} (hb : 0 ≤ b) : x ∈ intIcc b ↔ -b ≤ x ∧ x ≤ b := by
+lemma mem_intIcc {b x : ℤ} (hb : 0 ≤ b) : x ∈ intIcc b ↔ -b ≤ x ∧ x ≤ b := by
   rw [intIcc, Finset.mem_image]
   constructor
-  · rintro ⟨j, hj, rfl⟩
-    rw [Finset.mem_range] at hj
-    omega
+  · grind
   · rintro ⟨h1, h2⟩
     refine ⟨(x + b).toNat, Finset.mem_range.mpr ?_, ?_⟩ <;> omega
 
-private def coordFinset (k : ℕ) (b : ℤ) : Finset (Fin 5 × ℤ) :=
+def coordFinset (k : ℕ) (b : ℤ) : Finset (Fin 5 × ℤ) :=
   (Finset.univ ×ˢ intIcc b).filter
     (fun p => 0 ≤ (p.1 : ℤ) + (k : ℤ) * p.2 ∧ (p.1 : ℤ) + (k : ℤ) * p.2 ≤ 4)
 
-private lemma coordFinset_2_2 : (coordFinset 2 2).card = 13 := by decide
-private lemma coordFinset_3_1 : (coordFinset 3 1).card = 9 := by decide
-private lemma coordFinset_4_1 : (coordFinset 4 1).card = 7 := by decide
+lemma coordFinset_2_2 : (coordFinset 2 2).card = 13 := by decide
+lemma coordFinset_3_1 : (coordFinset 3 1).card = 9 := by decide
+lemma coordFinset_4_1 : (coordFinset 4 1).card = 7 := by decide
 
-private def pairFinset (n k : ℕ) (b : ℤ) : Finset (Fin n → ↥(coordFinset k b)) :=
+def pairFinset (n k : ℕ) (b : ℤ) : Finset (Fin n → ↥(coordFinset k b)) :=
   Finset.univ.filter (fun f => ∃ i, (f i).1.2 ≠ 0)
 
-private lemma pairFinset_card (n k : ℕ) (b : ℤ) (hb : 0 ≤ b) :
+lemma pairFinset_card (n k : ℕ) (b : ℤ) (hb : 0 ≤ b) :
     5 ^ n ≤ (coordFinset k b).card ^ n ∧
       (pairFinset n k b).card = (coordFinset k b).card ^ n - 5 ^ n := by
   let zeroSet : Finset (Fin n → ↥(coordFinset k b)) :=
@@ -75,62 +73,55 @@ private lemma pairFinset_card (n k : ℕ) (b : ℤ) (hb : 0 ≤ b) :
   have hunion : pairFinset n k b ∪ zeroSet = Finset.univ := by
     ext f
     simp only [pairFinset, zeroSet, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro _; trivial
-    · intro _; by_cases h : ∃ i, (f i).1.2 ≠ 0
-      · exact Or.inl h
-      · push Not at h; exact Or.inr h
+    grind
   have hdisj : Disjoint (pairFinset n k b) zeroSet := by
     rw [Finset.disjoint_left]
     intro f hf1 hf2
     simp only [pairFinset, zeroSet, Finset.mem_filter, Finset.mem_univ, true_and] at hf1 hf2
-    rcases hf1 with ⟨i, hi⟩
-    exact hi (hf2 i)
+    grind
   have hadd : (pairFinset n k b).card + zeroSet.card = (coordFinset k b).card ^ n := by
     rw [← Finset.card_union_of_disjoint hdisj, hunion, huniv]
   rw [hzero_card] at hadd
   exact ⟨by omega, by omega⟩
 
-private def mkX0 {n k : ℕ} {b : ℤ} (f : Fin n → ↥(coordFinset k b)) : Fin n → Fin 5 :=
+def mkX0 {n k : ℕ} {b : ℤ} (f : Fin n → ↥(coordFinset k b)) : Fin n → Fin 5 :=
   fun i => (f i).1.1
 
-private def mkX1 {n k : ℕ} (hk : 1 ≤ k) {b : ℤ} (f : Fin n → ↥(coordFinset k b)) :
+def mkX1 {n k : ℕ} (hk : 1 ≤ k) {b : ℤ} (f : Fin n → ↥(coordFinset k b)) :
     Fin n → Fin 5 :=
   fun i => ⟨(((f i).1.1 : ℤ) + (f i).1.2).toNat, by
     have hp := (Finset.mem_filter.mp (f i).2).2
     have hx := (f i).1.1.isLt
-    have hk1 : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
     have hbounds : 0 ≤ ((f i).1.1 : ℤ) + (f i).1.2 ∧ ((f i).1.1 : ℤ) + (f i).1.2 ≤ 4 := by
       by_cases hd : 0 ≤ (f i).1.2 <;> constructor <;> nlinarith
     omega⟩
 
-private def mkX2 {n k : ℕ} {b : ℤ} (f : Fin n → ↥(coordFinset k b)) : Fin n → Fin 5 :=
+def mkX2 {n k : ℕ} {b : ℤ} (f : Fin n → ↥(coordFinset k b)) : Fin n → Fin 5 :=
   fun i => ⟨(((f i).1.1 : ℤ) + (k : ℤ) * (f i).1.2).toNat, by
     have hp := (Finset.mem_filter.mp (f i).2).2
     omega⟩
 
-private lemma mkX1_val {n k : ℕ} (hk : 1 ≤ k) {b : ℤ}
+lemma mkX1_val {n k : ℕ} (hk : 1 ≤ k) {b : ℤ}
     (f : Fin n → ↥(coordFinset k b)) (i : Fin n) :
     ((mkX1 hk f i : ℕ) : ℤ) = ((mkX0 f i : ℕ) : ℤ) + (f i).1.2 := by
   have hp := (Finset.mem_filter.mp (f i).2).2
   have hx := (f i).1.1.isLt
-  have hk1 : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-  have h0 : 0 ≤ ((f i).1.1 : ℤ) + (f i).1.2 := by by_cases hd : 0 ≤ (f i).1.2 <;> nlinarith
+  have h0 : 0 ≤ ((f i).1.1 : ℤ) + (f i).1.2 := by nlinarith
   simp only [mkX1, mkX0, Fin.val_mk]
   exact Int.toNat_of_nonneg h0
 
-private lemma mkX2_val {n k : ℕ} {b : ℤ}
+lemma mkX2_val {n k : ℕ} {b : ℤ}
     (f : Fin n → ↥(coordFinset k b)) (i : Fin n) :
     ((mkX2 f i : ℕ) : ℤ) = ((mkX0 f i : ℕ) : ℤ) + (k : ℤ) * (f i).1.2 := by
   have hp := (Finset.mem_filter.mp (f i).2).2
   simp only [mkX2, mkX0, Fin.val_mk]
   exact Int.toNat_of_nonneg hp.1
 
-private def mkTriple {n : ℕ} (k : ℕ) (hk : 1 ≤ k) (b : ℤ)
+def mkTriple {n : ℕ} (k : ℕ) (hk : 1 ≤ k) (b : ℤ)
     (f : Fin n → ↥(coordFinset k b)) : Finset (Fin n → Fin 5) :=
   {mkX0 f, mkX1 hk f, mkX2 f}
 
-private lemma mkTriple_mem {n k : ℕ} (hk : 2 ≤ k) {b : ℤ}
+lemma mkTriple_mem {n k : ℕ} (hk : 2 ≤ k) {b : ℤ}
     {f : Fin n → ↥(coordFinset k b)} (hf : f ∈ pairFinset n k b) :
     (mkTriple k (by omega) b f).card = 3 ∧
       Collinear ℝ (OMA.S_oeis_a178298.toReal '' (mkTriple k (by omega) b f : Set (Fin n → Fin 5))) := by
@@ -140,7 +131,7 @@ private lemma mkTriple_mem {n k : ℕ} (hk : 2 ≤ k) {b : ℤ}
     intro heq
     have hv := congrArg (fun g => ((g i₀ : ℕ) : ℤ)) heq
     rw [mkX1_val] at hv
-    exact hi₀ (by omega)
+    omega
   have h02 : mkX0 f ≠ mkX2 f := by
     intro heq
     have hv := congrArg (fun g => ((g i₀ : ℕ) : ℤ)) heq
@@ -157,10 +148,7 @@ private lemma mkTriple_mem {n k : ℕ} (hk : 2 ≤ k) {b : ℤ}
     rcases mul_eq_zero.mp this with hk0 | hd0
     · omega
     · exact hi₀ hd0
-  have hcard : (mkTriple k (by omega) b f).card = 3 := by
-    dsimp [mkTriple]
-    rw [Finset.card_insert_of_notMem, Finset.card_pair h12]
-    simp [h01, h02]
+  have hcard : (mkTriple k (by omega) b f).card = 3 := by simp_all [mkTriple, Finset.card_insert_of_notMem]
   refine ⟨hcard, ?_⟩
   rw [collinear_iff_exists_forall_eq_smul_vadd]
   refine ⟨OMA.S_oeis_a178298.toReal (mkX0 f),
@@ -184,7 +172,7 @@ private lemma mkTriple_mem {n k : ℕ} (hk : 2 ≤ k) {b : ℤ}
     ring
   · refine ⟨1, by simp⟩
 
-private lemma betweenness {n : ℕ} {x0 x1 x2 y0 y1 y2 : Fin n → Fin 5}
+lemma betweenness {n : ℕ} {x0 x1 x2 y0 y1 y2 : Fin n → Fin 5}
     {qx qy : ℚ} (hqx0 : 0 < qx) (hqx1 : qx < 1) (hqy0 : 0 < qy) (hqy1 : qy < 1)
     (hx_ne : x0 ≠ x2)
     (hx_eq : OMA.S_oeis_a178298.toReal x1 =
@@ -193,10 +181,7 @@ private lemma betweenness {n : ℕ} {x0 x1 x2 y0 y1 y2 : Fin n → Fin 5}
       OMA.S_oeis_a178298.toReal y0 + (qy : ℝ) • (OMA.S_oeis_a178298.toReal y2 - OMA.S_oeis_a178298.toReal y0))
     (hset : ({x0, x1, x2} : Finset (Fin n → Fin 5)) = {y0, y1, y2}) :
     y1 = x1 ∧ ((y0 = x0 ∧ y2 = x2) ∨ (y0 = x2 ∧ y2 = x0)) := by
-  have hi₀ : ∃ i₀ : Fin n, x0 i₀ ≠ x2 i₀ := by
-    by_contra h
-    push Not at h
-    exact hx_ne (funext h)
+  have hi₀ : ∃ i₀ : Fin n, x0 i₀ ≠ x2 i₀ := by grind
   rcases hi₀ with ⟨i₀, hi₀⟩
   have hx_i₀ : ((x1 i₀ : ℕ) : ℝ) - ((x0 i₀ : ℕ) : ℝ) =
       (qx : ℝ) * (((x2 i₀ : ℕ) : ℝ) - ((x0 i₀ : ℕ) : ℝ)) := by
@@ -224,29 +209,14 @@ private lemma betweenness {n : ℕ} {x0 x1 x2 y0 y1 y2 : Fin n → Fin 5}
       have h1 : ((x2 i₀ : ℕ) : ℝ) < ((x1 i₀ : ℕ) : ℝ) := by nlinarith
       have h2 : ((x1 i₀ : ℕ) : ℝ) < ((x0 i₀ : ℕ) : ℝ) := by nlinarith
       exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  have hxs_ne : x0 i₀ ≠ x1 i₀ ∧ x1 i₀ ≠ x2 i₀ ∧ x0 i₀ ≠ x2 i₀ := by
-    rcases hx_ord with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> refine ⟨?_, ?_, hi₀⟩ <;>
-      exact Fin.ne_of_val_ne (by omega)
   have himg :
       ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) = {y0 i₀, y1 i₀, y2 i₀} := by
     have h := congrArg (fun s : Finset (Fin n → Fin 5) => s.image (fun f => f i₀)) hset
     simpa [Finset.image_insert, Finset.image_singleton] using h
   have hy02_ne : y0 i₀ ≠ y2 i₀ := by
     intro heq
-    have hy10 : y1 i₀ = y0 i₀ := by
-      have hR : ((y0 i₀ : ℕ) : ℝ) = ((y2 i₀ : ℕ) : ℝ) := by
-        exact_mod_cast congrArg Fin.val heq
-      rw [hR, sub_self, mul_zero, sub_eq_zero] at hy_i₀
-      have hy12 : y1 i₀ = y2 i₀ := Fin.ext (by exact_mod_cast hy_i₀)
-      exact hy12.trans heq.symm
-    have hcard_le : ({y0 i₀, y1 i₀, y2 i₀} : Finset (Fin 5)).card ≤ 1 := by
-      rw [hy10, heq]
-      simp
-    have hcard3 : ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)).card = 3 := by
-      rw [Finset.card_insert_of_notMem, Finset.card_pair hxs_ne.2.1]
-      simp [hxs_ne.1, hxs_ne.2.2]
-    rw [himg] at hcard3
-    omega
+    have hcard_le : ({y0 i₀, y1 i₀, y2 i₀} : Finset (Fin 5)).card ≤ 1 := by grind
+    grind
   have hy_ord : ((y0 i₀ : ℕ) < (y1 i₀ : ℕ) ∧ (y1 i₀ : ℕ) < (y2 i₀ : ℕ)) ∨
       ((y2 i₀ : ℕ) < (y1 i₀ : ℕ) ∧ (y1 i₀ : ℕ) < (y0 i₀ : ℕ)) := by
     have hne : ((y0 i₀ : ℕ) : ℝ) ≠ ((y2 i₀ : ℕ) : ℝ) := by exact_mod_cast Fin.val_ne_of_ne hy02_ne
@@ -259,57 +229,24 @@ private lemma betweenness {n : ℕ} {x0 x1 x2 y0 y1 y2 : Fin n → Fin 5}
       have h1 : ((y2 i₀ : ℕ) : ℝ) < ((y1 i₀ : ℕ) : ℝ) := by nlinarith
       have h2 : ((y1 i₀ : ℕ) : ℝ) < ((y0 i₀ : ℕ) : ℝ) := by nlinarith
       exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  have hy1_mem : y1 i₀ ∈ ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) := by
-    rw [himg]; simp
-  have hy0_mem : y0 i₀ ∈ ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) := by
-    rw [himg]; simp
-  have hy2_mem : y2 i₀ ∈ ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) := by
-    rw [himg]; simp
-  have hy1_i₀ : y1 i₀ = x1 i₀ := by
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy1_mem hy0_mem hy2_mem
-    rcases hy1_mem with hy1x0 | hy1x1 | hy1x2
-    · exfalso
-      rcases hy_ord with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hx_ord with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-        rcases hy0_mem with hy0x0 | hy0x1 | hy0x2 <;>
-        rcases hy2_mem with hy2x0 | hy2x1 | hy2x2 <;>
-        omega
-    · exact hy1x1
-    · exfalso
-      rcases hy_ord with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hx_ord with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-        rcases hy0_mem with hy0x0 | hy0x1 | hy0x2 <;>
-        rcases hy2_mem with hy2x0 | hy2x1 | hy2x2 <;>
-        omega
+  have hy0_mem : y0 i₀ ∈ ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) := by grind
+  have hy2_mem : y2 i₀ ∈ ({x0 i₀, x1 i₀, x2 i₀} : Finset (Fin 5)) := by grind
   have hy1_eq : y1 = x1 := by
     have hy1_s : y1 ∈ ({x0, x1, x2} : Finset (Fin n → Fin 5)) := by rw [hset]; simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy1_s
-    rcases hy1_s with rfl | rfl | rfl
-    · exact absurd hy1_i₀ hxs_ne.1
-    · rfl
-    · exact absurd hy1_i₀ hxs_ne.2.1.symm
+    grind
   refine ⟨hy1_eq, ?_⟩
   have hy0_s : y0 ∈ ({x0, x1, x2} : Finset (Fin n → Fin 5)) := by rw [hset]; simp
   have hy2_s : y2 ∈ ({x0, x1, x2} : Finset (Fin n → Fin 5)) := by rw [hset]; simp
-  have hy0_ne1 : y0 ≠ y1 := by
-    intro h; rw [h, hy1_eq] at hy_ord; rcases hy_ord with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
-  have hy2_ne1 : y2 ≠ y1 := by
-    intro h; rw [h, hy1_eq] at hy_ord; rcases hy_ord with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
-  have hy0_ne2 : y0 ≠ y2 := fun h => hy02_ne (congrFun h i₀)
+  have hy0_ne1 : y0 ≠ y1 := by grind
+  have hy2_ne1 : y2 ≠ y1 := by grind
   simp only [Finset.mem_insert, Finset.mem_singleton] at hy0_s hy2_s
   rw [hy1_eq] at hy0_ne1 hy2_ne1
   rcases hy0_s with rfl | rfl | rfl
-  · left; refine ⟨rfl, ?_⟩
-    rcases hy2_s with h | h | h
-    · exact absurd h.symm hy0_ne2
-    · exact absurd h hy2_ne1
-    · exact h
+  · grind
   · exact absurd rfl hy0_ne1
-  · right; refine ⟨rfl, ?_⟩
-    rcases hy2_s with h | h | h
-    · exact h
-    · exact absurd h hy2_ne1
-    · exact absurd h.symm hy0_ne2
+  · grind
 
-private lemma mkTriple_eq_iff {n k₁ k₂ : ℕ} {b₁ b₂ : ℤ}
+lemma mkTriple_eq_iff {n k₁ k₂ : ℕ} {b₁ b₂ : ℤ}
     (hk₁ : 2 ≤ k₁) (hk₂ : 2 ≤ k₂)
     {f : Fin n → ↥(coordFinset k₁ b₁)} {g : Fin n → ↥(coordFinset k₂ b₂)}
     (hf : f ∈ pairFinset n k₁ b₁) (_hg : g ∈ pairFinset n k₂ b₂)
@@ -402,19 +339,17 @@ private lemma mkTriple_eq_iff {n k₁ k₂ : ℕ} {b₁ b₂ : ℤ}
       mul_right_cancel₀ hi₀ (by linarith [hmul])
     have hk12 : k₁ = 2 ∧ k₂ = 2 := by
       have hk1z : (2 : ℤ) ≤ (k₁ : ℤ) := by exact_mod_cast hk₁
-      have hk2z : (2 : ℤ) ≤ (k₂ : ℤ) := by exact_mod_cast hk₂
-      have hpos : (k₂ : ℤ) * ((k₁ : ℤ) - 1) = (k₁ : ℤ) := by linarith
       have hle : 2 * ((k₁ : ℤ) - 1) ≤ (k₁ : ℤ) := by nlinarith
       have : (k₁ : ℤ) = 2 := by omega
       have : (k₂ : ℤ) = 2 := by nlinarith
       exact ⟨by exact_mod_cast ‹(k₁ : ℤ) = 2›, by exact_mod_cast ‹(k₂ : ℤ) = 2›⟩
     right
     refine ⟨hk12.1, hk12.2, fun i => ⟨congrFun hy0 i, ?_⟩⟩
-    have hk1z : (k₁ : ℤ) = 2 := by exact_mod_cast hk12.1
+    have hk1z : (k₁ : ℤ) = 2 := by omega
     rw [hdg i, hk1z]
     ring
 
-private lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
+lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
     (hs3 : s.card = 3)
     (hscol : Collinear ℝ (OMA.S_oeis_a178298.toReal '' (s : Set (Fin n → Fin 5)))) :
     ∃ x0 x1 x2 : Fin n → Fin 5, ∃ q : ℚ,
@@ -443,10 +378,7 @@ private lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
           OMA.S_oeis_a178298.toReal a +
             (q : ℝ) • (OMA.S_oeis_a178298.toReal c - OMA.S_oeis_a178298.toReal a) := by
     intro a b c ra rb rc hab hac hbc ha hb hc hrab hrbc
-    have hi₀ : ∃ i₀ : Fin n, a i₀ ≠ c i₀ := by
-      by_contra h
-      push Not at h
-      exact hac (funext h)
+    have hi₀ : ∃ i₀ : Fin n, a i₀ ≠ c i₀ := by grind
     rcases hi₀ with ⟨i₀, hi₀⟩
     have hdiff_ac : OMA.S_oeis_a178298.toReal c - OMA.S_oeis_a178298.toReal a =
         (rc - ra) • dir := by
@@ -470,11 +402,7 @@ private lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
       rw [hab_i₀, hac_i₀]
       ring
     let q : ℚ := (((b i₀ : ℤ) - (a i₀ : ℤ) : ℤ) : ℚ) / (((c i₀ : ℤ) - (a i₀ : ℤ) : ℤ) : ℚ)
-    have hqR : (q : ℝ) = (rb - ra) / (rc - ra) := by
-      rw [hα]
-      dsimp [q]
-      push_cast
-      rfl
+    have hqR : (q : ℝ) = (rb - ra) / (rc - ra) := by aesop
     have hq0 : 0 < q := by
       have : (0 : ℝ) < (q : ℝ) := by rw [hqR]; exact div_pos (by linarith) (by linarith)
       exact_mod_cast this
@@ -489,8 +417,7 @@ private lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
   rcases lt_or_gt_of_ne huv_ne with huv_lt | hvu_lt
   · rcases lt_or_gt_of_ne huw_ne with huw_lt | hwu_lt
     · rcases lt_or_gt_of_ne hvw_ne with hvw_lt | hwv_lt
-      · obtain ⟨q, hq0, hq1, heq⟩ := h_sort u v w ru rv rw_ huv huw hvw hru hrv hrw huv_lt hvw_lt
-        exact ⟨u, v, w, q, hq0, hq1, rfl, huw, heq⟩
+      · grind
       · obtain ⟨q, hq0, hq1, heq⟩ := h_sort u w v ru rw_ rv huw huv hvw.symm hru hrw hrv huw_lt hwv_lt
         exact ⟨u, w, v, q, hq0, hq1, by ext x; simp; tauto, huv, heq⟩
     · obtain ⟨q, hq0, hq1, heq⟩ := h_sort w u v rw_ ru rv huw.symm hvw.symm huv hrw hru hrv hwu_lt huv_lt
@@ -504,7 +431,7 @@ private lemma collinear_exists_triple {n : ℕ} {s : Finset (Fin n → Fin 5)}
     · obtain ⟨q, hq0, hq1, heq⟩ := h_sort w v u rw_ rv ru hvw.symm huw.symm huv.symm hrw hrv hru hwv_lt hvu_lt
       exact ⟨w, v, u, q, hq0, hq1, by ext x; simp; tauto, huw.symm, heq⟩
 
-private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
+lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     (hs3 : s.card = 3)
     (hscol : Collinear ℝ (OMA.S_oeis_a178298.toReal '' (s : Set (Fin n → Fin 5)))) :
     s ∈ (pairFinset n 2 2).image (mkTriple 2 (by omega) 2) ∨
@@ -542,10 +469,7 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     have hnat2 : q.den ∣ ((x2 i : ℤ) - (x0 i : ℤ)).natAbs :=
       q.reduced.symm.dvd_of_dvd_mul_left hnat
     exact Int.natCast_dvd.mpr hnat2
-  have hi₀ : ∃ i₀ : Fin n, x0 i₀ ≠ x2 i₀ := by
-    by_contra h
-    push Not at h
-    exact hx02 (funext h)
+  have hi₀ : ∃ i₀ : Fin n, x0 i₀ ≠ x2 i₀ := by grind
   rcases hi₀ with ⟨i₀, hi₀⟩
   have hnum_pos : 0 < q.num := Rat.num_pos.mpr hq0
   have hnum_lt : q.num < (q.den : ℤ) := by
@@ -553,18 +477,12 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     have hlt1 : (q.num : ℚ) / (q.den : ℚ) < 1 := hq_eq.symm ▸ hq1
     have hd : (0 : ℚ) < (q.den : ℚ) := Nat.cast_pos.mpr q.pos
     exact_mod_cast (div_lt_one hd).mp hlt1
-  have hden_ge2 : 2 ≤ q.den := by omega
   have hden_le4 : q.den ≤ 4 := by
     have hd_i₀ := hdvd i₀
     have hnat : q.den ∣ ((x2 i₀ : ℤ) - (x0 i₀ : ℤ)).natAbs := by
       simpa using Int.natAbs_dvd_natAbs.mpr hd_i₀
-    have hpos_diff : 0 < ((x2 i₀ : ℤ) - (x0 i₀ : ℤ)).natAbs := by
-      have h1 : (x0 i₀ : ℕ) ≠ (x2 i₀ : ℕ) := Fin.val_ne_of_ne hi₀
-      omega
-    have hle4_diff : ((x2 i₀ : ℤ) - (x0 i₀ : ℤ)).natAbs ≤ 4 := by
-      have h0 := (x0 i₀).isLt
-      have h2 := (x2 i₀).isLt
-      omega
+    have hpos_diff : 0 < ((x2 i₀ : ℤ) - (x0 i₀ : ℤ)).natAbs := by omega
+    have hle4_diff : ((x2 i₀ : ℤ) - (x0 i₀ : ℤ)).natAbs ≤ 4 := by omega
     exact le_trans (Nat.le_of_dvd hpos_diff hnat) hle4_diff
   have build_mem : ∀ k : ℕ, ∀ hk : 2 ≤ k, ∀ b : ℤ,
       q.den = k → (q.num = 1 ∨ q.num = (k : ℤ) - 1) →
@@ -576,15 +494,12 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     rcases hnum with hnum1 | hnum_rev
     · let f : Fin n → ↥(coordFinset k b) := fun i =>
         ⟨(x0 i, ((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ)), by
-          have hb0 : 0 ≤ b := by have := hb_bound i; omega
+          have hb0 : 0 ≤ b := by grind
           simp only [coordFinset, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
             mem_intIcc hb0, true_and]
           have hdi := hdvd i
           rw [hden] at hdi
-          have hmul : (k : ℤ) * (((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ)) = (x2 i : ℤ) - (x0 i : ℤ) := by
-            rw [mul_comm]
-            exact Int.ediv_mul_cancel hdi
-          have h2lt := (x2 i).isLt
+          have hmul : (k : ℤ) * (((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ)) = (x2 i : ℤ) - (x0 i : ℤ) := by aesop
           refine ⟨hb_bound i, ?_, ?_⟩ <;> omega⟩
       refine Finset.mem_image.mpr ⟨f, ?_, ?_⟩
       · simp only [pairFinset, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -608,8 +523,7 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
           have hmul := Int.ediv_mul_cancel hdi
           have hv' : ((mkX2 f i : ℕ) : ℤ) = ((x0 i : ℕ) : ℤ) +
               (k : ℤ) * (((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ)) := hv
-          rw [mul_comm (k : ℤ), hmul] at hv'
-          exact_mod_cast (by omega : ((mkX2 f i : ℕ) : ℤ) = ((x2 i : ℕ) : ℤ))
+          grind
         have hx1f : mkX1 (Nat.le_of_succ_le hk) f = x1 := by
           ext i
           have hv := mkX1_val (Nat.le_of_succ_le hk) f i
@@ -618,18 +532,15 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
           have hdi := hdvd i
           rw [hden] at hdi
           have hmul := Int.ediv_mul_cancel hdi
-          have hkd : (((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ)) * (k : ℤ) = (k : ℤ) * ((x1 i : ℤ) - (x0 i : ℤ)) :=
-            hmul.trans hr
           have hdeq : ((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ) = (x1 i : ℤ) - (x0 i : ℤ) := by
             nlinarith
           have hv' : ((mkX1 (Nat.le_of_succ_le hk) f i : ℕ) : ℤ) =
               ((x0 i : ℕ) : ℤ) + ((x2 i : ℤ) - (x0 i : ℤ)) / (k : ℤ) := hv
-          rw [hdeq] at hv'
-          exact_mod_cast (by omega : ((mkX1 (Nat.le_of_succ_le hk) f i : ℕ) : ℤ) = ((x1 i : ℕ) : ℤ))
+          omega
         simp only [mkTriple, hx0f, hx1f, hx2f]
     · let f : Fin n → ↥(coordFinset k b) := fun i =>
         ⟨(x2 i, ((x0 i : ℤ) - (x2 i : ℤ)) / (k : ℤ)), by
-          have hb0 : 0 ≤ b := by have := hb_bound i; omega
+          have hb0 : 0 ≤ b := by grind
           simp only [coordFinset, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
             mem_intIcc hb0, true_and]
           have hdi : (k : ℤ) ∣ ((x0 i : ℤ) - (x2 i : ℤ)) := by
@@ -646,7 +557,6 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
             have hm2 := Int.ediv_mul_cancel hd2
             nlinarith
           have hb := hb_bound i
-          have h0lt := (x0 i).isLt
           refine ⟨⟨by linarith, by linarith⟩, ?_, ?_⟩ <;> omega⟩
       refine Finset.mem_image.mpr ⟨f, ?_, ?_⟩
       · simp only [pairFinset, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -674,8 +584,7 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
           have hmul := Int.ediv_mul_cancel hdi
           have hv' : ((mkX2 f i : ℕ) : ℤ) = ((x2 i : ℕ) : ℤ) +
               (k : ℤ) * (((x0 i : ℤ) - (x2 i : ℤ)) / (k : ℤ)) := hv
-          rw [mul_comm (k : ℤ), hmul] at hv'
-          exact_mod_cast (by omega : ((mkX2 f i : ℕ) : ℤ) = ((x0 i : ℕ) : ℤ))
+          grind
         have hx1f : mkX1 (Nat.le_of_succ_le hk) f = x1 := by
           ext i
           have hv := mkX1_val (Nat.le_of_succ_le hk) f i
@@ -690,8 +599,7 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
             nlinarith
           have hv' : ((mkX1 (Nat.le_of_succ_le hk) f i : ℕ) : ℤ) =
               ((x2 i : ℕ) : ℤ) + ((x0 i : ℤ) - (x2 i : ℤ)) / (k : ℤ) := hv
-          rw [hdeq] at hv'
-          exact_mod_cast (by omega : ((mkX1 (Nat.le_of_succ_le hk) f i : ℕ) : ℤ) = ((x1 i : ℕ) : ℤ))
+          omega
         rw [mkTriple, hx0f, hx1f, hx2f]
         ext z; simp; tauto
   rcases (by omega : q.den = 2 ∨ q.den = 3 ∨ q.den = 4) with h2 | h3 | h4
@@ -700,18 +608,12 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     intro i
     have hdi := hdvd i
     rw [h2] at hdi
-    have hmul := Int.ediv_mul_cancel hdi
-    have h0 := (x0 i).isLt
-    have h2l := (x2 i).isLt
     omega
   · right; left
     apply build_mem 3 (by omega) 1 h3 (by omega)
     intro i
     have hdi := hdvd i
     rw [h3] at hdi
-    have hmul := Int.ediv_mul_cancel hdi
-    have h0 := (x0 i).isLt
-    have h2l := (x2 i).isLt
     omega
   · right; right
     have hcop4 := q.reduced
@@ -719,14 +621,11 @@ private lemma collinear_mem_classes {n : ℕ} {s : Finset (Fin n → Fin 5)}
     have hne2 : q.num ≠ 2 := by
       intro hq2
       rw [hq2] at hcop4
-      norm_num at hcop4
+      grind
     apply build_mem 4 (by omega) 1 h4 (by omega)
     intro i
     have hdi := hdvd i
     rw [h4] at hdi
-    have hmul := Int.ediv_mul_cancel hdi
-    have h0 := (x0 i).isLt
-    have h2l := (x2 i).isLt
     omega
 
 end OMA.P_oeis_a178298
@@ -749,13 +648,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178298.main := by
     · rintro ⟨hs3, hscol⟩
       have hm := OMA.P_oeis_a178298.collinear_mem_classes hs3 hscol
       tauto
-    · rintro ((hs2 | hs3) | hs4)
-      · rcases Finset.mem_image.mp hs2 with ⟨f, hf, rfl⟩
-        exact OMA.P_oeis_a178298.mkTriple_mem (by omega) hf
-      · rcases Finset.mem_image.mp hs3 with ⟨f, hf, rfl⟩
-        exact OMA.P_oeis_a178298.mkTriple_mem (by omega) hf
-      · rcases Finset.mem_image.mp hs4 with ⟨f, hf, rfl⟩
-        exact OMA.P_oeis_a178298.mkTriple_mem (by omega) hf
+    · grind [OMA.P_oeis_a178298.mkTriple_mem]
   have ha_card : OMA.S_oeis_a178298.a n = (S2 ∪ S3 ∪ S4).card := by
     rw [OMA.S_oeis_a178298.a, hset_eq, Set.ncard_coe_finset]
   have hdisj23 : Disjoint S2 S3 := by
@@ -764,21 +657,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178298.main := by
     rcases Finset.mem_image.mp hs2 with ⟨f, hf, rfl⟩
     rcases Finset.mem_image.mp hs3 with ⟨g, hg, heq⟩
     have h := OMA.P_oeis_a178298.mkTriple_eq_iff (by omega) (by omega) hf hg heq.symm
-    rcases h with ⟨h23, _⟩ | ⟨_, h23, _⟩ <;> omega
+    omega
   have hdisj24 : Disjoint S2 S4 := by
     rw [Finset.disjoint_left]
     intro s hs2 hs4
     rcases Finset.mem_image.mp hs2 with ⟨f, hf, rfl⟩
     rcases Finset.mem_image.mp hs4 with ⟨g, hg, heq⟩
     have h := OMA.P_oeis_a178298.mkTriple_eq_iff (by omega) (by omega) hf hg heq.symm
-    rcases h with ⟨h24, _⟩ | ⟨_, h24, _⟩ <;> omega
+    omega
   have hdisj34 : Disjoint S3 S4 := by
     rw [Finset.disjoint_left]
     intro s hs3 hs4
     rcases Finset.mem_image.mp hs3 with ⟨f, hf, rfl⟩
     rcases Finset.mem_image.mp hs4 with ⟨g, hg, heq⟩
     have h := OMA.P_oeis_a178298.mkTriple_eq_iff (by omega) (by omega) hf hg heq.symm
-    rcases h with ⟨h34, _⟩ | ⟨h32, _, _⟩ <;> omega
+    omega
   have hcard_all : (S2 ∪ S3 ∪ S4).card = S2.card + S3.card + S4.card := by
     rw [Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨hdisj24, hdisj34⟩),
       Finset.card_union_of_disjoint hdisj23]
@@ -786,16 +679,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178298.main := by
     refine Finset.card_image_of_injOn ?_
     intro f hf g hg heq
     have h := OMA.P_oeis_a178298.mkTriple_eq_iff (by omega) (by omega) hf hg heq
-    rcases h with ⟨_, hfg⟩ | ⟨h32, _, _⟩
-    · exact funext (fun i => Subtype.ext (hfg i))
-    · omega
+    grind
   have hS4_card : S4.card = (OMA.P_oeis_a178298.pairFinset n 4 1).card := by
     refine Finset.card_image_of_injOn ?_
     intro f hf g hg heq
     have h := OMA.P_oeis_a178298.mkTriple_eq_iff (by omega) (by omega) hf hg heq
-    rcases h with ⟨_, hfg⟩ | ⟨h42, _, _⟩
-    · exact funext (fun i => Subtype.ext (hfg i))
-    · omega
+    grind
   have hS2_card : 2 * S2.card = (OMA.P_oeis_a178298.pairFinset n 2 2).card := by
     have hfib := Finset.card_eq_sum_card_fiberwise
       (s := OMA.P_oeis_a178298.pairFinset n 2 2)
@@ -811,22 +700,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178298.main := by
         ⟨(OMA.P_oeis_a178298.mkX2 f i, -(f i).1.2), by
           simp only [OMA.P_oeis_a178298.coordFinset, Finset.mem_filter, Finset.mem_product,
             Finset.mem_univ, OMA.P_oeis_a178298.mem_intIcc (by omega : (0 : ℤ) ≤ 2), true_and]
-          have hp := (Finset.mem_filter.mp (f i).2).2
           have hv2 := OMA.P_oeis_a178298.mkX2_val f i
           dsimp [OMA.P_oeis_a178298.mkX0] at hv2
           have hx0 := (f i).1.1.isLt
           refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩ <;> omega⟩
       have hf' : f' ∈ OMA.P_oeis_a178298.pairFinset n 2 2 := by
         simp only [OMA.P_oeis_a178298.pairFinset, Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
-        rcases hf with ⟨i, hi⟩
-        exact ⟨i, by dsimp [f']; omega⟩
+        grind
       have hff' : f ≠ f' := by
         intro heq
         simp only [OMA.P_oeis_a178298.pairFinset, Finset.mem_filter, Finset.mem_univ, true_and] at hf
-        rcases hf with ⟨i, hi⟩
-        have h2 := congrArg (fun p => (p i).1.2) heq
-        dsimp [f'] at h2
-        omega
+        grind
       have heq_f' :
           OMA.P_oeis_a178298.mkTriple 2 (by omega) 2 f' =
             OMA.P_oeis_a178298.mkTriple 2 (by omega) 2 f := by
@@ -870,15 +754,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178298.main := by
   rw [OMA.P_oeis_a178298.coordFinset_2_2] at h2le h2card
   rw [OMA.P_oeis_a178298.coordFinset_3_1] at h3le h3card
   rw [OMA.P_oeis_a178298.coordFinset_4_1] at h4le h4card
-  have hfinalN :
-      2 * OMA.S_oeis_a178298.a n =
-        (13 ^ n - 5 ^ n) + 2 * (9 ^ n - 5 ^ n) + 2 * (7 ^ n - 5 ^ n) := by
-    rw [ha_card, hcard_all, mul_add, mul_add, hS2_card, hS3_card, hS4_card, h2card, h3card, h4card]
-  have hfinalZ :
-      2 * (OMA.S_oeis_a178298.a n : ℤ) =
-        ((13 ^ n - 5 ^ n : ℕ) : ℤ) + 2 * ((9 ^ n - 5 ^ n : ℕ) : ℤ) +
-          2 * ((7 ^ n - 5 ^ n : ℕ) : ℤ) := by
-    exact_mod_cast hfinalN
-  rw [Int.ofNat_sub h2le, Int.ofNat_sub h3le, Int.ofNat_sub h4le] at hfinalZ
-  push_cast at hfinalZ
-  linarith
+  grind
