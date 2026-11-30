@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1101_erdos_1101_parts_i_R1
-import Mathlib
 
 open Filter
 
@@ -15,9 +14,6 @@ theorem OMA.solution : OMA.R_Erdos1101_erdos_1101_parts_i_R1.H1 := by
   have hn1' : (⌈C⌉₊ : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hn1
   have hceil : C ≤ (⌈C⌉₊ : ℝ) := Nat.le_ceil C
   have hCn : C ≤ (n : ℝ) := by linarith
-  have hone : (1 : ℝ) ≤ (n : ℝ) := by
-    have : (0 : ℝ) ≤ (⌈C⌉₊ : ℝ) := Nat.cast_nonneg _
-    linarith
   have hfin : (u n : ℝ) ≤ (n : ℝ) ^ (k + 2) := by
     calc (u n : ℝ) ≤ C * (n : ℝ) ^ k := hn
       _ ≤ (n : ℝ) * (n : ℝ) ^ k := mul_le_mul_of_nonneg_right hCn hpow
