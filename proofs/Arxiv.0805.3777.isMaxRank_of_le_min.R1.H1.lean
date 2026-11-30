@@ -1,5 +1,4 @@
 import OMAReductions.R_Arxiv_0805_3777_isMaxRank_of_le_min_R1
-import Mathlib
 
 /-!
 # Upper bound for maximal rank of `m × n × (mn - u)` tensors
@@ -13,12 +12,12 @@ namespace MaxRankLeMinH1
 
 open Matrix
 
-private abbrev Mat (m n : ℕ) := Matrix (Fin m) (Fin n) ℂ
+abbrev Mat (m n : ℕ) := Matrix (Fin m) (Fin n) ℂ
 
-private def rk1Set {m n : ℕ} (W : Submodule ℂ (Mat m n)) : Set (Mat m n) :=
+def rk1Set {m n : ℕ} (W : Submodule ℂ (Mat m n)) : Set (Mat m n) :=
   {M | M ∈ W ∧ ∃ a : Fin m → ℂ, ∃ b : Fin n → ℂ, M = vecMulVec a b}
 
-private lemma coveredBy_of_spanned {m n r : ℕ} {S W : Submodule ℂ (Mat m n)}
+lemma coveredBy_of_spanned {m n r : ℕ} {S W : Submodule ℂ (Mat m n)}
     (hSW : S ≤ W) (hW : W ≤ Submodule.span ℂ (rk1Set W)) (hr : Module.finrank ℂ W ≤ r) :
     ∃ (x : Fin r → Fin m → ℂ) (y : Fin r → Fin n → ℂ),
       S ≤ Submodule.span ℂ (Set.range fun i => vecMulVec (x i) (y i)) := by
@@ -31,8 +30,7 @@ private lemma coveredBy_of_spanned {m n r : ℕ} {S W : Submodule ℂ (Mat m n)}
   have hcard : Fintype.card T ≤ r := by
     have h1 : Module.finrank ℂ (Submodule.span ℂ T) = Fintype.card T := by
       rw [← finrank_span_eq_card hli, Subtype.range_coe]
-    rw [← h1, hspan]
-    exact (Submodule.finrank_mono hspan_le).trans hr
+    grind
   let e : Fin (Fintype.card T) ≃ T := (Fintype.equivFin T).symm
   have hab : ∀ k : Fin (Fintype.card T), ∃ a b, (e k).1 = vecMulVec a b := fun k =>
     (hTW (e k).2).2
@@ -49,7 +47,7 @@ private lemma coveredBy_of_spanned {m n r : ℕ} {S W : Submodule ℂ (Mat m n)}
   rw [← hab0 k]
   exact congrArg Subtype.val (e.apply_symm_apply ⟨M, hM⟩)
 
-private lemma top_spanned_rk1 (m n : ℕ) :
+lemma top_spanned_rk1 (m n : ℕ) :
     (⊤ : Submodule ℂ (Mat m n)) ≤ Submodule.span ℂ (rk1Set (⊤ : Submodule ℂ (Mat m n))) := by
   intro M _
   have hM : M = ∑ i : Fin m, ∑ j : Fin n,
@@ -59,57 +57,54 @@ private lemma top_spanned_rk1 (m n : ℕ) :
     rw [Finset.sum_eq_single i]
     · rw [Finset.sum_eq_single j]
       · simp
-      · intro j' _ hj'
-        simp [Pi.single_eq_of_ne (M := fun _ : Fin n => ℂ) (Ne.symm hj')]
-      · intro hj; exact absurd (Finset.mem_univ j) hj
-    · intro i' _ hi'
-      refine Finset.sum_eq_zero fun j' _ => ?_
-      simp [Pi.single_eq_of_ne (M := fun _ : Fin m => ℂ) (Ne.symm hi')]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
+      · grind
+      · simp
+    · aesop
+    · simp
   rw [hM]
   refine Submodule.sum_mem _ fun i _ => Submodule.sum_mem _ fun j _ => ?_
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨trivial, _, _, rfl⟩)
 
-private lemma vecMulVec_add_left {m n : ℕ} (x₁ x₂ : Fin m → ℂ) (y : Fin n → ℂ) :
+lemma vecMulVec_add_left {m n : ℕ} (x₁ x₂ : Fin m → ℂ) (y : Fin n → ℂ) :
     vecMulVec (x₁ + x₂) y = vecMulVec x₁ y + vecMulVec x₂ y := by
   ext i j; simp [vecMulVec_apply, add_mul]
 
-private lemma vecMulVec_add_right {m n : ℕ} (x : Fin m → ℂ) (y₁ y₂ : Fin n → ℂ) :
+lemma vecMulVec_add_right {m n : ℕ} (x : Fin m → ℂ) (y₁ y₂ : Fin n → ℂ) :
     vecMulVec x (y₁ + y₂) = vecMulVec x y₁ + vecMulVec x y₂ := by
   ext i j; simp [vecMulVec_apply, mul_add]
 
-private lemma vecMulVec_sub_right {m n : ℕ} (x : Fin m → ℂ) (y₁ y₂ : Fin n → ℂ) :
+lemma vecMulVec_sub_right {m n : ℕ} (x : Fin m → ℂ) (y₁ y₂ : Fin n → ℂ) :
     vecMulVec x (y₁ - y₂) = vecMulVec x y₁ - vecMulVec x y₂ := by
   ext i j; simp [vecMulVec_apply, mul_sub]
 
-private lemma vecMulVec_sub_left {m n : ℕ} (x₁ x₂ : Fin m → ℂ) (y : Fin n → ℂ) :
+lemma vecMulVec_sub_left {m n : ℕ} (x₁ x₂ : Fin m → ℂ) (y : Fin n → ℂ) :
     vecMulVec (x₁ - x₂) y = vecMulVec x₁ y - vecMulVec x₂ y := by
   ext i j; simp [vecMulVec_apply, sub_mul]
 
-private lemma vecMulVec_smul_left {m n : ℕ} (c : ℂ) (x : Fin m → ℂ) (y : Fin n → ℂ) :
+lemma vecMulVec_smul_left {m n : ℕ} (c : ℂ) (x : Fin m → ℂ) (y : Fin n → ℂ) :
     vecMulVec (c • x) y = c • vecMulVec x y := by
   ext i j; simp [vecMulVec_apply, mul_assoc]
 
-private lemma vecMulVec_smul_right {m n : ℕ} (c : ℂ) (x : Fin m → ℂ) (y : Fin n → ℂ) :
+lemma vecMulVec_smul_right {m n : ℕ} (c : ℂ) (x : Fin m → ℂ) (y : Fin n → ℂ) :
     vecMulVec x (c • y) = c • vecMulVec x y := by
   ext i j; simp [vecMulVec_apply]; ring
 
-private def rowMap {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
+def rowMap {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
     (C : Mat m n →ₗ[ℂ] D) (x : Fin m → ℂ) : (Fin n → ℂ) →ₗ[ℂ] D where
   toFun y := C (vecMulVec x y)
   map_add' y₁ y₂ := by rw [vecMulVec_add_right, map_add]
-  map_smul' c y := by rw [vecMulVec_smul_right, map_smul]; rfl
+  map_smul' c y := by simp
 
-private def colMap {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
+def colMap {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
     (C : Mat m n →ₗ[ℂ] D) (y : Fin n → ℂ) : (Fin m → ℂ) →ₗ[ℂ] D where
   toFun x := C (vecMulVec x y)
   map_add' x₁ x₂ := by rw [vecMulVec_add_left, map_add]
-  map_smul' c x := by rw [vecMulVec_smul_left, map_smul]; rfl
+  map_smul' c x := by simp
 
-private def stripRight {m n : ℕ} (F₀ : Submodule ℂ (Fin n → ℂ)) : Submodule ℂ (Mat m n) :=
+def stripRight {m n : ℕ} (F₀ : Submodule ℂ (Fin n → ℂ)) : Submodule ℂ (Mat m n) :=
   Submodule.span ℂ {M | ∃ x : Fin m → ℂ, ∃ y ∈ F₀, M = vecMulVec x y}
 
-private lemma exists_mat_decomp_basis {m n : ℕ} (b : Module.Basis (Fin m) ℂ (Fin m → ℂ)) (M : Mat m n) :
+lemma exists_mat_decomp_basis {m n : ℕ} (b : Module.Basis (Fin m) ℂ (Fin m → ℂ)) (M : Mat m n) :
     ∃ y : Fin m → Fin n → ℂ, M = ∑ k : Fin m, vecMulVec (b k) (y k) := by
   let y : Fin m → Fin n → ℂ := fun k j => ∑ i : Fin m, b.repr (Pi.single i (1 : ℂ)) k * M i j
   refine ⟨y, ?_⟩
@@ -137,7 +132,7 @@ private lemma exists_mat_decomp_basis {m n : ℕ} (b : Module.Basis (Fin m) ℂ 
         refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i' _ => ?_
         ring
 
-private lemma ker_spanned_of_lift_right {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
+lemma ker_spanned_of_lift_right {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
     (C : Mat m n →ₗ[ℂ] D) (F₀ : Submodule ℂ (Fin n → ℂ))
     (hspan : Submodule.span ℂ
       {x : Fin m → ℂ | ∀ y : Fin n → ℂ, ∃ z ∈ F₀, C (vecMulVec x z) = C (vecMulVec x y)} = ⊤)
@@ -159,10 +154,7 @@ private lemma ker_spanned_of_lift_right {m n : ℕ} {D : Type*} [AddCommGroup D]
   let b : Module.Basis (Fin m) ℂ (Fin m → ℂ) :=
     Module.Basis.mk (hTli.comp e e.injective) (by
       rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, Subtype.range_coe, hTtop])
-  have hb_good : ∀ k : Fin m, b k ∈ Xgood := fun k => by
-    have : b k = (e k).1 := by simp [b]
-    rw [this]
-    exact hTX (e k).2
+  have hb_good : ∀ k : Fin m, b k ∈ Xgood := fun k => by aesop
   intro M hM
   obtain ⟨y, rfl⟩ := exists_mat_decomp_basis b M
   choose z hzF hzC using fun k => hb_good k (y k)
@@ -176,16 +168,13 @@ private lemma ker_spanned_of_lift_right {m n : ℕ} {D : Type*} [AddCommGroup D]
     refine Submodule.sum_mem _ fun k _ => Submodule.subset_span ?_
     refine ⟨?_, b k, y k - z k, rfl⟩
     rw [LinearMap.mem_ker, vecMulVec_sub_right, map_sub, hzC k, sub_self]
-  have hM2_ker : M2 ∈ LinearMap.ker C := by
-    rw [LinearMap.mem_ker]
-    have hCM : C (∑ k : Fin m, vecMulVec (b k) (y k)) = 0 := LinearMap.mem_ker.mp hM
-    simpa only [M2, map_sum, hzC] using hCM
+  have hM2_ker : M2 ∈ LinearMap.ker C := by aesop
   have hM2_strip : M2 ∈ stripRight F₀ :=
     Submodule.sum_mem _ fun k _ => Submodule.subset_span ⟨b k, z k, hzF k, rfl⟩
   rw [hdecomp]
   exact Submodule.add_mem _ hM1 (hstrip ⟨hM2_ker, hM2_strip⟩)
 
-private lemma ker_spanned_of_row_rank_le_one {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
+lemma ker_spanned_of_row_rank_le_one {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
     (C : Mat m n →ₗ[ℂ] D) (hrow : ∀ x : Fin m → ℂ, Module.finrank ℂ (LinearMap.range (rowMap C x)) ≤ 1) :
     LinearMap.ker C ≤ Submodule.span ℂ (rk1Set (LinearMap.ker C)) := by
   by_cases hC0 : C = 0
@@ -232,7 +221,7 @@ private lemma ker_spanned_of_row_rank_le_one {m n : ℕ} {D : Type*} [AddCommGro
       · push_neg at hv
         have hvx : C (vecMulVec (v + x₀) y₀) ≠ 0 := by
           rw [vecMulVec_add_left, map_add, hv, zero_add]
-          exact hxy₀
+          omega
         have h1 := Submodule.subset_span (R := ℂ) (hmem_of_ne (v + x₀) hvx)
         have h2 := Submodule.subset_span (R := ℂ) (hmem_of_ne x₀ hxy₀)
         simpa using Submodule.sub_mem _ h1 h2
@@ -251,7 +240,7 @@ private lemma ker_spanned_of_row_rank_le_one {m n : ℕ} {D : Type*} [AddCommGro
       obtain ⟨u, rfl⟩ := hsingle M hMstrip
       exact Submodule.subset_span ⟨hMker, u, y₀, rfl⟩
 
-private lemma ker_spanned_of_col_rank_le_one {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
+lemma ker_spanned_of_col_rank_le_one {m n : ℕ} {D : Type*} [AddCommGroup D] [Module ℂ D]
     (C : Mat m n →ₗ[ℂ] D) (hcol : ∀ y : Fin n → ℂ, Module.finrank ℂ (LinearMap.range (colMap C y)) ≤ 1) :
     LinearMap.ker C ≤ Submodule.span ℂ (rk1Set (LinearMap.ker C)) := by
   let tr : Mat n m →ₗ[ℂ] Mat m n :=
@@ -261,19 +250,12 @@ private lemma ker_spanned_of_col_rank_le_one {m n : ℕ} {D : Type*} [AddCommGro
   let C' : Mat n m →ₗ[ℂ] D := C.comp tr
   have hrow' : ∀ y : Fin n → ℂ, Module.finrank ℂ (LinearMap.range (rowMap C' y)) ≤ 1 := by
     intro y
-    have hEq : rowMap C' y = colMap C y := by
-      ext x
-      simp only [rowMap, colMap, C', tr, LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk]
-      congr 1
-      ext i j
-      simp [vecMulVec_apply, mul_comm]
+    have hEq : rowMap C' y = colMap C y := by simp [rowMap, colMap, C', tr]
     rw [hEq]
     exact hcol y
   have hspan' := ker_spanned_of_row_rank_le_one C' hrow'
   intro M hM
-  have hMt : Mᵀ ∈ LinearMap.ker C' := by
-    rw [LinearMap.mem_ker]
-    simpa [C', tr] using LinearMap.mem_ker.mp hM
+  have hMt : Mᵀ ∈ LinearMap.ker C' := by tauto
   have hMt_span := hspan' hMt
   have hback : M = tr Mᵀ := by ext i j; rfl
   rw [hback]
@@ -281,20 +263,17 @@ private lemma ker_spanned_of_col_rank_le_one {m n : ℕ} {D : Type*} [AddCommGro
     (fun c _ _ ha => by rw [map_smul]; exact Submodule.smul_mem _ c ha) hMt_span
   rintro N ⟨hNker, a, b, rfl⟩
   refine Submodule.subset_span ⟨?_, b, a, ?_⟩
-  · rw [LinearMap.mem_ker]
-    exact LinearMap.mem_ker.mp hNker
-  · ext i j
-    simp [tr, vecMulVec_apply, mul_comm]
+  · tauto
+  · simp [tr]
 
-private lemma exists_surj_vanishing {m n k : ℕ} (S : Submodule ℂ (Mat m n))
+lemma exists_surj_vanishing {m n k : ℕ} (S : Submodule ℂ (Mat m n))
     (hk : Module.finrank ℂ S + k ≤ m * n) :
     ∃ B : Mat m n →ₗ[ℂ] (Fin k → ℂ), Function.Surjective B ∧ S ≤ LinearMap.ker B := by
   let Q := Mat m n ⧸ S
   have hQ : Module.finrank ℂ Q + Module.finrank ℂ S = m * n := by
     have h := Submodule.finrank_quotient_add_finrank S
     have hdom : Module.finrank ℂ (Mat m n) = m * n := by simp [Module.finrank_matrix]
-    rw [hdom] at h
-    exact h
+    grind
   have hkQ : k ≤ Module.finrank ℂ Q := by omega
   let bQ := Module.finBasis ℂ Q
   let proj : Q →ₗ[ℂ] (Fin k → ℂ) :=
@@ -317,12 +296,12 @@ private lemma exists_surj_vanishing {m n k : ℕ} (S : Submodule ℂ (Mat m n))
           ⟨i.1, lt_of_lt_of_le i.2 hkQ⟩ :=
         fun h => hji (Fin.ext (congrArg (fun x : Fin (Module.finrank ℂ Q) => x.val) h))
       simp [Finsupp.single_eq_of_ne hne.symm]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
+    · simp
   · intro M hM
     rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
       (Submodule.Quotient.mk_eq_zero S).mpr hM, map_zero]
 
-private lemma exists_not_mem_two_proper {V : Type*} [AddCommGroup V] [Module ℂ V]
+lemma exists_not_mem_two_proper {V : Type*} [AddCommGroup V] [Module ℂ V]
     {U₁ U₂ : Submodule ℂ V} (h₁ : U₁ ≠ ⊤) (h₂ : U₂ ≠ ⊤) :
     ∃ v : V, v ∉ U₁ ∧ v ∉ U₂ := by
   have hex₁ : ∃ u₁, u₁ ∉ U₁ := by
@@ -341,31 +320,23 @@ private lemma exists_not_mem_two_proper {V : Type*} [AddCommGroup V] [Module ℂ
       · intro h; exact hu₁ (by simpa using U₁.sub_mem h h21)
       · intro h; exact hu₂ (by simpa using U₂.sub_mem h h12)
 
-private lemma exists_t_linear_quad_ne_zero (c₀ c₁ d₀ d₁ d₂ : ℂ) (hc₀ : c₀ ≠ 0) (hd₂ : d₂ ≠ 0) :
+lemma exists_t_linear_quad_ne_zero (c₀ c₁ d₀ d₁ d₂ : ℂ) (hc₀ : c₀ ≠ 0) (hd₂ : d₂ ≠ 0) :
     ∃ t : ℂ, c₀ + c₁ * t ≠ 0 ∧ d₀ + d₁ * t + d₂ * t ^ 2 ≠ 0 := by
   by_contra h
   push_neg at h
   have hq : ∀ t : ℂ, c₀ + c₁ * t ≠ 0 → d₀ + d₁ * t + d₂ * t ^ 2 = 0 := h
-  have hlin : ∀ t₁ t₂ : ℂ, t₁ ≠ t₂ → c₀ + c₁ * t₁ = 0 → c₀ + c₁ * t₂ = 0 → False := by
-    intro t₁ t₂ hne h1 h2
-    have hc1 : c₁ * (t₁ - t₂) = 0 := by linear_combination h1 - h2
-    have : c₁ = 0 := (mul_eq_zero.mp hc1).resolve_right (sub_ne_zero.mpr hne)
-    rw [this] at h1
-    simp at h1
-    exact hc₀ h1
+  have hlin : ∀ t₁ t₂ : ℂ, t₁ ≠ t₂ → c₀ + c₁ * t₁ = 0 → c₀ + c₁ * t₂ = 0 → False := by grind
   have hquad3 : ∀ a b c : ℂ, a ≠ b → a ≠ c → b ≠ c →
       d₀ + d₁ * a + d₂ * a ^ 2 = 0 →
       d₀ + d₁ * b + d₂ * b ^ 2 = 0 →
       d₀ + d₁ * c + d₂ * c ^ 2 = 0 → False := by
     intro a b c hab hac hbc ha hb hc
-    have h1 : (a - b) * (d₁ + d₂ * (a + b)) = 0 := by linear_combination ha - hb
-    have h2 : (a - c) * (d₁ + d₂ * (a + c)) = 0 := by linear_combination ha - hc
-    have h1' : d₁ + d₂ * (a + b) = 0 := (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hab)
-    have h2' : d₁ + d₂ * (a + c) = 0 := (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hac)
-    have h3 : d₂ * (b - c) = 0 := by linear_combination h1' - h2'
+    have h1 : (a - b) * (d₁ + d₂ * (a + b)) = 0 := by grind
+    have h2 : (a - c) * (d₁ + d₂ * (a + c)) = 0 := by grind
+    have h3 : d₂ * (b - c) = 0 := by grind
     exact hd₂ ((mul_eq_zero.mp h3).resolve_right (sub_ne_zero.mpr hbc))
   by_cases h0 : c₀ + c₁ * 0 = 0
-  · exact hc₀ (by simpa using h0)
+  · grind
   · by_cases h1 : c₀ + c₁ * 1 = 0
     · have h2 : c₀ + c₁ * 2 ≠ 0 := fun h2 => hlin 1 2 (by norm_num) h1 h2
       have h3 : c₀ + c₁ * 3 ≠ 0 := fun h3 => hlin 1 3 (by norm_num) h1 h3
@@ -375,7 +346,7 @@ private lemma exists_t_linear_quad_ne_zero (c₀ c₁ d₀ d₁ d₂ : ℂ) (hc�
         exact hquad3 0 1 3 (by norm_num) (by norm_num) (by norm_num) (hq 0 h0) (hq 1 h1) (hq 3 h3)
       · exact hquad3 0 1 2 (by norm_num) (by norm_num) (by norm_num) (hq 0 h0) (hq 1 h1) (hq 2 h2)
 
-private lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)) (hB : Function.Surjective B)
+lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)) (hB : Function.Surjective B)
     (hrow : ¬ ∀ x : Fin m → ℂ, Module.finrank ℂ (LinearMap.range (rowMap B x)) ≤ 1)
     (hcol : ¬ ∀ y : Fin n → ℂ, Module.finrank ℂ (LinearMap.range (colMap B y)) ≤ 1) :
     ∃ (e₁ e₂ : Fin m → ℂ) (f₁ f₂ : Fin n → ℂ),
@@ -515,8 +486,7 @@ private lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)
       refine ⟨y₁, ?_⟩
       change rowMap B e₁ y₁ ≠ 0
       rw [hy₁]
-      intro h0
-      exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 (0 : Fin 3))
+      simp
     obtain ⟨y₁, hy₁⟩ := hex_y₁
     have hex_k₀ : ∃ k₀ : Fin 3, B (vecMulVec e₁ y₁) k₀ ≠ 0 := by
       by_contra hk; push_neg at hk; exact hy₁ (funext hk)
@@ -536,7 +506,7 @@ private lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)
       have := congrFun h0 k₀
       simp only [f₁, vecMulVec_add_right, vecMulVec_smul_right, map_add, map_smul,
         Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at this
-      exact ht1 (by linear_combination this)
+      grind
     have hdet_t : B (vecMulVec x₁ f₁) k₁ * B (vecMulVec x₂ f₁) k₂ -
         B (vecMulVec x₁ f₁) k₂ * B (vecMulVec x₂ f₁) k₁ ≠ 0 := by
       have heq : B (vecMulVec x₁ f₁) k₁ * B (vecMulVec x₂ f₁) k₂ -
@@ -563,7 +533,7 @@ private lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)
             = ({B (vecMulVec e₁ f₁), B (vecMulVec e₂ f₁)} : Finset (Fin 3 → ℂ)).card := by
               congr 1; ext v; simp
           _ ≤ 2 := Finset.card_le_two
-      exact h1.trans h2
+      linarith
     have hex_f₂ : ∃ f₂ : Fin n → ℂ, B (vecMulVec e₁ f₂) ∉ Q2 := by
       by_contra h; push_neg at h
       have hle : P ≤ Q2 := by rintro _ ⟨y, rfl⟩; exact h y
@@ -597,15 +567,14 @@ private lemma exists_corner {m n : ℕ} (B : Mat m n →ₗ[ℂ] (Fin 3 → ℂ)
       ext k
       have hk := congrFun hsum k
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hk ⊢
-      field_simp [h2]
-      linear_combination -hk
+      grind
     have hc0 : c 0 = 0 := by
       rw [hc1, hc2, zero_smul, zero_smul, add_zero, add_zero] at hsum
       exact (smul_eq_zero.mp hsum).resolve_right hq_ne
     intro i
     fin_cases i <;> assumption
 
-private lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ] (Fin 2 → ℂ))
+lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ] (Fin 2 → ℂ))
     (e₁ e₂ : Fin m → ℂ) (f₁ f₂ : Fin n → ℂ)
     (h11 : C (vecMulVec e₁ f₁) = 0)
     (h12 : C (vecMulVec e₁ f₂) = ![1, 0])
@@ -630,15 +599,14 @@ private lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ]
       simp only [vecMulVec_add_right, vecMulVec_smul_right, map_add, map_smul,
         Pi.add_apply, Pi.smul_apply, smul_eq_mul, c₁, c₂, d]
       fin_cases k
-      · simp only [Fin.zero_eta]; field_simp [hx]; dsimp [detX]; ring
-      · simp only [Fin.mk_one]; field_simp [hx]; dsimp [detX]; ring
+      · grind
+      · grind
     let w : Fin m → ℂ := e₁ + e₂
     have hw1 : C (vecMulVec w f₁) = ![0, 1] := by
       simp [w, vecMulVec_add_left, map_add, h11, h21]
     have hw2 : C (vecMulVec w f₂) = ![1, 0] := by
       simp [w, vecMulVec_add_left, map_add, h12, h22]
-    have hdet_w : detX w = -1 := by
-      simp [detX, hw1, hw2]
+    have hdet_w : detX w = -1 := by aesop
     have hw_good : w ∈ Submodule.span ℂ
         {x | ∀ y : Fin n → ℂ, ∃ z ∈ F₀, C (vecMulVec x z) = C (vecMulVec x y)} :=
       Submodule.subset_span (hmem_of_det w (by rw [hdet_w]; norm_num))
@@ -650,7 +618,7 @@ private lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ]
         Matrix.cons_val_one, Matrix.head_cons]
       ring
     by_cases h0 : detX v ≠ 0
-    · exact Submodule.subset_span (hmem_of_det v h0)
+    · aesop
     · by_cases h1 : detX (v + (1 : ℂ) • w) ≠ 0
       · have hm1 := Submodule.subset_span (R := ℂ) (hmem_of_det (v + (1 : ℂ) • w) h1)
         simpa using Submodule.sub_mem _ hm1 hw_good
@@ -710,7 +678,7 @@ private lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ]
       have h0 : C (vecMulVec v₁ g₁ + vecMulVec v₂ g₂) = 0 := by
         rw [← hM_g]
         exact LinearMap.mem_ker.mp hMker
-      simpa [d₁, d₂, map_add] using h0
+      grind
     have hrem : vecMulVec w₁ g₁ + vecMulVec w₂ g₂ =
         (d₁ 0 - d₂ 0) • vecMulVec e₁ f₁ + (d₁ 1 - d₂ 1) • vecMulVec e₂ f₂ := by
       have hd0 : d₁ 0 + d₂ 0 = 0 := by simpa using congrFun hd_sum 0
@@ -731,7 +699,7 @@ private lemma ker_spanned_of_antidiag_block {m n : ℕ} (C : Mat m n →ₗ[ℂ]
     · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨h11, e₁, f₁, rfl⟩)
     · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨h22, e₂, f₂, rfl⟩)
 
-private lemma upper_bound_codim1 {m n : ℕ} (S : Submodule ℂ (Mat m n))
+lemma upper_bound_codim1 {m n : ℕ} (S : Submodule ℂ (Mat m n))
     (hS : Module.finrank ℂ S + 1 ≤ m * n) :
     ∃ (x : Fin (m * n - 1) → Fin m → ℂ) (y : Fin (m * n - 1) → Fin n → ℂ),
       S ≤ Submodule.span ℂ (Set.range fun r => vecMulVec (x r) (y r)) := by
@@ -746,7 +714,7 @@ private lemma upper_bound_codim1 {m n : ℕ} (S : Submodule ℂ (Mat m n))
     simpa using Submodule.finrank_le (LinearMap.range (rowMap C x))
   exact coveredBy_of_spanned hSC (ker_spanned_of_row_rank_le_one C hrow) (le_of_eq hker_dim)
 
-private lemma upper_bound_codim3 {m n : ℕ} (S : Submodule ℂ (Mat m n))
+lemma upper_bound_codim3 {m n : ℕ} (S : Submodule ℂ (Mat m n))
     (hS : Module.finrank ℂ S + 3 ≤ m * n) :
     ∃ (x : Fin (m * n - 2) → Fin m → ℂ) (y : Fin (m * n - 2) → Fin n → ℂ),
       S ≤ Submodule.span ℂ (Set.range fun r => vecMulVec (x r) (y r)) := by
@@ -794,7 +762,7 @@ private lemma upper_bound_codim3 {m n : ℕ} (S : Submodule ℂ (Mat m n))
       let b : Module.Basis (Fin 3) ℂ (Fin 3 → ℂ) := basisOfLinearIndependentOfCardEqFinrank hli (by simp)
       let π : (Fin 3 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) :=
         { toFun := fun w => ![b.repr w 1, b.repr w 2]
-          map_add' := fun w₁ w₂ => by ext i; fin_cases i <;> simp
+          map_add' := fun w₁ w₂ => by simp
           map_smul' := fun c w => by ext i; fin_cases i <;> simp }
       have hπ_surj : Function.Surjective π := fun w => by
         refine ⟨w 0 • b 1 + w 1 • b 2, ?_⟩
@@ -823,9 +791,9 @@ private lemma upper_bound_codim3 {m n : ℕ} (S : Submodule ℂ (Mat m n))
       let e₂' : Fin m → ℂ := e₂ - α • e₁
       let f₂' : Fin n → ℂ := f₂ - β • f₁
       have h12' : C (vecMulVec e₁ f₂') = ![1, 0] := by
-        simp [f₂', vecMulVec_sub_right, vecMulVec_smul_right, map_sub, map_smul, hC12, hC11]
+        simp [f₂', vecMulVec_sub_right, map_sub, map_smul, hC12, hC11]
       have h21' : C (vecMulVec e₂' f₁) = ![0, 1] := by
-        simp [e₂', vecMulVec_sub_left, vecMulVec_smul_left, map_sub, map_smul, hC21, hC11]
+        simp [e₂', vecMulVec_sub_left, map_sub, map_smul, hC21, hC11]
       have h22' : C (vecMulVec e₂' f₂') = 0 := by
         ext k
         simp only [e₂', f₂', vecMulVec_sub_left, vecMulVec_sub_right, vecMulVec_smul_left,
