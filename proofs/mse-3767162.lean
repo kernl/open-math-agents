@@ -1,5 +1,4 @@
 import OMAStatements.S_mse_3767162
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mse_3767162.main := by
   rintro n ⟨a, b, h⟩
@@ -12,5 +11,5 @@ theorem OMA.solution : type_of% @OMA.S_mse_3767162.main := by
     have : Fact q.Prime := ⟨Nat.prime_of_mem_primeFactors hq⟩
     have := hN q (by rw [Nat.primeFactors_mul hn.ne' (by positivity)]; exact Finset.mem_union_left _ hq) h3
     rw [padicValNat.mul hn.ne' (by positivity), padicValNat.pow] at this
-    simpa [parity_simps] using this
+    grind
   exact ⟨x, y, by exact_mod_cast h⟩
