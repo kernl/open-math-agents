@@ -11,7 +11,7 @@ open scoped EuclideanGeometry
 
 namespace H4Proof
 
-private lemma cm_norm_one_embedding_norm
+lemma cm_norm_one_embedding_norm
     (F K : Type) [Field F] [CharZero F] [NumberField F] [IsTotallyReal F]
     [Field K] [CharZero K] [NumberField K] [IsTotallyComplex K]
     [Algebra F K] [Algebra.IsQuadraticExtension F K]
@@ -49,7 +49,7 @@ private lemma cm_norm_one_embedding_norm
   by_contra! hne
   rcases lt_or_gt_of_ne hne with h | h <;> nlinarith [norm_nonneg (φ β)]
 
-private lemma inv_ideal_norm_lower
+lemma inv_ideal_norm_lower
     (K : Type) [Field K] [NumberField K]
     (J₀ : Ideal (𝓞 K)) (hJ₀ : J₀ ≠ ⊥) (habs_pos : 0 < Ideal.absNorm J₀)
     {x : K} (hx0 : x ≠ 0)
@@ -58,24 +58,13 @@ private lemma inv_ideal_norm_lower
   rcases IsFractionRing.div_surjective (𝓞 K) x with ⟨n, m, hm_nzd, rfl⟩
   have hm0 : m ≠ 0 := nonZeroDivisors.ne_zero hm_nzd
   have hmK : algebraMap (𝓞 K) K m ≠ 0 := RingOfIntegers.coe_ne_zero_iff.mpr hm0
-  have hn0 : n ≠ 0 := by
-    intro h
-    apply hx0
-    simp [h]
   have hle : Ideal.span {n} * J₀ ≤ Ideal.span {m} := by
     rw [Ideal.mul_le]
     intro r hr a ha
     rw [Ideal.mem_span_singleton] at hr
     rcases hr with ⟨c, rfl⟩
     rcases hxJ a ha with ⟨b, hb⟩
-    have hmul : algebraMap (𝓞 K) K (n * a) = algebraMap (𝓞 K) K (m * b) := by
-      calc algebraMap (𝓞 K) K (n * a)
-          = (algebraMap (𝓞 K) K n / algebraMap (𝓞 K) K m * algebraMap (𝓞 K) K m) *
-              algebraMap (𝓞 K) K a := by rw [map_mul, div_mul_cancel₀ _ hmK]
-        _ = algebraMap (𝓞 K) K m *
-              (algebraMap (𝓞 K) K n / algebraMap (𝓞 K) K m * algebraMap (𝓞 K) K a) := by
-            ring
-        _ = algebraMap (𝓞 K) K (m * b) := by rw [← hb, map_mul]
+    have hmul : algebraMap (𝓞 K) K (n * a) = algebraMap (𝓞 K) K (m * b) := by grind
     have hna : n * a = m * b := (IsFractionRing.injective (𝓞 K) K) hmul
     rw [Ideal.mem_span_singleton]
     refine ⟨c * b, ?_⟩
@@ -86,15 +75,7 @@ private lemma inv_ideal_norm_lower
       Ideal.absNorm (Ideal.span {n}) * Ideal.absNorm J₀ := by
     rw [← map_mul]
     exact Ideal.absNorm_dvd_absNorm_of_le hle
-  have hnorm_n0 : Algebra.norm ℤ n ≠ 0 := by
-    intro h0
-    have hq0 : Algebra.norm ℚ (algebraMap (𝓞 K) K n) = 0 := by
-      rw [← Algebra.coe_norm_int, h0, Int.cast_zero]
-    rw [Algebra.norm_eq_zero_iff] at hq0
-    exact hn0 ((IsFractionRing.injective (𝓞 K) K) (by simpa using hq0))
-  have hrhs_pos : 0 < Ideal.absNorm (Ideal.span {n}) * Ideal.absNorm J₀ := by
-    rw [Ideal.absNorm_span_singleton]
-    exact Nat.mul_pos (Int.natAbs_pos.mpr hnorm_n0) habs_pos
+  have hrhs_pos : 0 < Ideal.absNorm (Ideal.span {n}) * Ideal.absNorm J₀ := by aesop
   have hnat_le : Ideal.absNorm (Ideal.span {m}) ≤
       Ideal.absNorm (Ideal.span {n}) * Ideal.absNorm J₀ :=
     Nat.le_of_dvd hrhs_pos hdvd
@@ -104,9 +85,7 @@ private lemma inv_ideal_norm_lower
         ((Algebra.norm ℤ n).natAbs : ℝ) * (Ideal.absNorm J₀ : ℝ) := by
       exact_mod_cast hnat_le
     simpa [Nat.cast_natAbs] using hcast
-  have hm_norm_ne : Algebra.norm ℚ (algebraMap (𝓞 K) K m) ≠ 0 := by
-    rw [Ne, Algebra.norm_eq_zero_iff]
-    exact hmK
+  have hm_norm_ne : Algebra.norm ℚ (algebraMap (𝓞 K) K m) ≠ 0 := by aesop
   have hq_rel : Algebra.norm ℚ (algebraMap (𝓞 K) K n / algebraMap (𝓞 K) K m) =
       Algebra.norm ℚ (algebraMap (𝓞 K) K n) / Algebra.norm ℚ (algebraMap (𝓞 K) K m) := by
     rw [eq_div_iff hm_norm_ne, ← map_mul, div_mul_cancel₀ _ hmK]
@@ -120,31 +99,22 @@ private lemma inv_ideal_norm_lower
       |(Algebra.norm ℚ (algebraMap (𝓞 K) K n) : ℝ)| /
         |(Algebra.norm ℚ (algebraMap (𝓞 K) K m) : ℝ)| := by
     rw [hq_rel, Rat.cast_div, abs_div]
-  have hm_abs_pos : 0 < |(Algebra.norm ℚ (algebraMap (𝓞 K) K m) : ℝ)| := by
-    rw [abs_pos]
-    exact_mod_cast hm_norm_ne
-  have hJ_pos : (0 : ℝ) < (Ideal.absNorm J₀ : ℝ) := by exact_mod_cast habs_pos
+  have hm_abs_pos : 0 < |(Algebra.norm ℚ (algebraMap (𝓞 K) K m) : ℝ)| := by aesop
+  have hJ_pos : (0 : ℝ) < (Ideal.absNorm J₀ : ℝ) := by positivity
   rw [hr_eq, hr_eq_n] at hreal_le
   rw [hxm_abs, le_div_iff₀ hm_abs_pos]
   calc (Ideal.absNorm J₀ : ℝ)⁻¹ * |(Algebra.norm ℚ (algebraMap (𝓞 K) K m) : ℝ)|
       ≤ (Ideal.absNorm J₀ : ℝ)⁻¹ * (|(Algebra.norm ℚ (algebraMap (𝓞 K) K n) : ℝ)| *
           (Ideal.absNorm J₀ : ℝ)) := by gcongr
-    _ = |(Algebra.norm ℚ (algebraMap (𝓞 K) K n) : ℝ)| := by
-          rw [mul_left_comm, inv_mul_cancel₀ hJ_pos.ne', mul_one]
+    _ = |(Algebra.norm ℚ (algebraMap (𝓞 K) K n) : ℝ)| := by grind
 
-private noncomputable def idxEquiv (d : ℕ) : Fin d × Fin 2 ≃ Fin (2 * d) where
+noncomputable def idxEquiv (d : ℕ) : Fin d × Fin 2 ≃ Fin (2 * d) where
   toFun p := ⟨2 * p.1.1 + p.2.1, by omega⟩
   invFun q := (⟨q.1 / 2, by omega⟩, ⟨q.1 % 2, by omega⟩)
-  left_inv p := by
-    rcases p with ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
-    ext <;> dsimp <;> omega
-  right_inv q := by
-    rcases q with ⟨q, hq⟩
-    ext
-    dsimp
-    omega
+  left_inv p := by grind
+  right_inv q := by grind
 
-private lemma h4_aux
+lemma h4_aux
     (F K : Type) [Field F] [CharZero F] [NumberField F] [IsTotallyReal F]
     [Field K] [CharZero K] [NumberField K] [IsTotallyComplex K]
     [Algebra F K] [Algebra.IsQuadraticExtension F K]
@@ -204,9 +174,7 @@ private lemma h4_aux
     rw [hfin_OF_OK] at hsum
     have huniv : (Finset.univ : Finset ((x.2.1).primesOver (𝓞 K))) = {q₁, q₂} := by
       ext q
-      have hmem : q ∈ ({q₁, q₂} : Set ((x.2.1).primesOver (𝓞 K))) := by
-        rw [hq_univ]; trivial
-      simpa using hmem
+      grind
     rw [huniv, Finset.sum_pair hq_ne] at hsum
     have : q₁.1.IsPrime := q₁.2.1
     have : q₂.1.IsPrime := q₂.2.1
@@ -218,12 +186,8 @@ private lemma h4_aux
       Nat.succ_le_of_lt (Nat.mul_pos hpos_e1 hpos_f1)
     have hmul2 : 1 ≤ q₂.1.ramificationIdx (𝓞 F) * q₂.1.inertiaDeg (𝓞 F) :=
       Nat.succ_le_of_lt (Nat.mul_pos hpos_e2 hpos_f2)
-    have heq1 : q₁.1.ramificationIdx (𝓞 F) * q₁.1.inertiaDeg (𝓞 F) = 1 := by omega
     have heq2 : q₂.1.ramificationIdx (𝓞 F) * q₂.1.inertiaDeg (𝓞 F) = 1 := by omega
-    have hf1 : q₁.1.inertiaDeg (𝓞 F) = 1 := by
-      by_contra h
-      have : 2 ≤ q₁.1.inertiaDeg (𝓞 F) := by omega
-      nlinarith
+    have hf1 : q₁.1.inertiaDeg (𝓞 F) = 1 := by aesop
     have hf2 : q₂.1.inertiaDeg (𝓞 F) = 1 := by
       by_contra h
       have : 2 ≤ q₂.1.inertiaDeg (𝓞 F) := by omega
@@ -238,9 +202,6 @@ private lemma h4_aux
       exact Int.natCast_ne_zero.mpr hp_prime.ne_zero
     have h𝔭_ne : x.2.1 ≠ ⊥ := Ideal.ne_bot_of_mem_primesOver hIp_ne x.2.2
     have h𝔭_max : x.2.1.IsMaximal := x.2.2.1.isMaximal h𝔭_ne
-    have hq1_ne : (q₁ x).1 ≠ ⊥ := Ideal.ne_bot_of_mem_primesOver h𝔭_ne (q₁ x).2
-    have hq1_max : (q₁ x).1.IsMaximal := (q₁ x).2.1.isMaximal hq1_ne
-    have hlo : (q₁ x).1.LiesOver x.2.1 := (q₁ x).2.2
     rw [Ideal.relNorm_eq_pow_of_isMaximal (R := 𝓞 F) (q₁ x).1 x.2.1,
       (hq_inert x).1, pow_one]
   have hrelNorm_q2 : ∀ x : Idx, Ideal.relNorm (𝓞 F) (q₂ x).1 = x.2.1 := by
@@ -251,9 +212,6 @@ private lemma h4_aux
       exact Int.natCast_ne_zero.mpr hp_prime.ne_zero
     have h𝔭_ne : x.2.1 ≠ ⊥ := Ideal.ne_bot_of_mem_primesOver hIp_ne x.2.2
     have h𝔭_max : x.2.1.IsMaximal := x.2.2.1.isMaximal h𝔭_ne
-    have hq2_ne : (q₂ x).1 ≠ ⊥ := Ideal.ne_bot_of_mem_primesOver h𝔭_ne (q₂ x).2
-    have hq2_max : (q₂ x).1.IsMaximal := (q₂ x).2.1.isMaximal hq2_ne
-    have hlo : (q₂ x).1.LiesOver x.2.1 := (q₂ x).2.2
     rw [Ideal.relNorm_eq_pow_of_isMaximal (R := 𝓞 F) (q₂ x).1 x.2.1,
       (hq_inert x).2, pow_one]
   let G := ∀ x : Idx, Fin (k x.1.1 + 1)
@@ -290,7 +248,6 @@ private lemma h4_aux
     refine Finset.prod_congr rfl fun x _ => ?_
     rw [← pow_add]
     congr 1
-    have hle : (g x : ℕ) ≤ k x.1.1 := Nat.le_of_lt_succ (g x).isLt
     omega
   have hL_rel : ∀ J₁ ∈ L, ∀ J₂ ∈ L, Ideal.relNorm (𝓞 F) J₁ = Ideal.relNorm (𝓞 F) J₂ := by
     intro J₁ hJ₁ J₂ hJ₂
@@ -315,25 +272,8 @@ private lemma h4_aux
     have h𝔭𝔮 : (⟨𝔭, h𝔭⟩ : (Ideal.span {(p : ℤ)}).primesOver (𝓞 F)) = ⟨𝔮, h𝔮⟩ :=
       Subtype.ext hxy
     rw [h𝔭𝔮]
-  have hq1_q1 : ∀ {x y : Idx}, (q₁ x).1 = (q₁ y).1 → x = y := by
-    intro x y h
-    apply hidx_eq
-    have h1 : x.2.1 = Ideal.comap (algebraMap (𝓞 F) (𝓞 K)) (q₁ x).1 :=
-      (Ideal.liesOver_iff _ _).mp (q₁ x).2.2
-    have h2 : y.2.1 = Ideal.comap (algebraMap (𝓞 F) (𝓞 K)) (q₁ y).1 :=
-      (Ideal.liesOver_iff _ _).mp (q₁ y).2.2
-    rw [h1, h2, h]
-  have hq1_q2 : ∀ x y : Idx, (q₁ x).1 ≠ (q₂ y).1 := by
-    intro x y h
-    have hxy : x = y := by
-      apply hidx_eq
-      have h1 : x.2.1 = Ideal.comap (algebraMap (𝓞 F) (𝓞 K)) (q₁ x).1 :=
-        (Ideal.liesOver_iff _ _).mp (q₁ x).2.2
-      have h2 : y.2.1 = Ideal.comap (algebraMap (𝓞 F) (𝓞 K)) (q₂ y).1 :=
-        (Ideal.liesOver_iff _ _).mp (q₂ y).2.2
-      rw [h1, h2, h]
-    subst hxy
-    exact hq_ne x (Subtype.ext h)
+  have hq1_q1 : ∀ {x y : Idx}, (q₁ x).1 = (q₁ y).1 → x = y := by grind
+  have hq1_q2 : ∀ x y : Idx, (q₁ x).1 ≠ (q₂ y).1 := by grind
   have hJ_inj : Function.Injective Jfun := by
     intro g₁ g₂ heq
     ext x
@@ -419,12 +359,8 @@ private lemma h4_aux
       have hIp_ne : (Ideal.span {(x.1.1 : ℤ)} : Ideal ℤ) ≠ ⊥ := by
         rw [Ne, Ideal.span_singleton_eq_bot]
         exact Int.natCast_ne_zero.mpr hp_prime.ne_zero
-      have hIp_max : (Ideal.span {(x.1.1 : ℤ)} : Ideal ℤ).IsMaximal :=
-        ((Ideal.span_singleton_prime (Int.natCast_ne_zero.mpr hp_prime.ne_zero)).mpr
-          (Nat.prime_iff_prime_int.mp hp_prime)).isMaximal hIp_ne
       have h𝔭_ne : x.2.1 ≠ ⊥ := Ideal.ne_bot_of_mem_primesOver hIp_ne x.2.2
       have h𝔭_max : x.2.1.IsMaximal := x.2.2.1.isMaximal h𝔭_ne
-      have hlo : x.2.1.LiesOver (Ideal.span {(x.1.1 : ℤ)}) := x.2.2.2
       rw [← Ideal.absNorm_relNorm (R := ℤ) (I := x.2.1),
         Ideal.relNorm_eq_pow_of_isMaximal (R := ℤ) x.2.1 (Ideal.span {(x.1.1 : ℤ)}),
         map_pow, Ideal.absNorm_span_natCast, Module.finrank_self, pow_one]
@@ -436,10 +372,6 @@ private lemma h4_aux
   have hfsum_eq : ∀ p : {p // p ∈ S_Q},
       e p.1 * (∑ 𝔭 : (Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F), 𝔭.1.inertiaDeg ℤ) = d := by
     intro p
-    have hp_prime : p.1.Prime := (hSQ p.1 p.2).1
-    have hIp_prime : (Ideal.span {(p.1 : ℤ)} : Ideal ℤ).IsPrime :=
-      (Ideal.span_singleton_prime (Int.natCast_ne_zero.mpr hp_prime.ne_zero)).mpr
-        (Nat.prime_iff_prime_int.mp hp_prime)
     have hsum := Ideal.sum_ramification_inertia_eq_finrank (Ideal.span {(p.1 : ℤ)}) (𝓞 F)
     rw [hfin_Z_OF] at hsum
     rw [← hsum, Finset.mul_sum]
@@ -459,13 +391,7 @@ private lemma h4_aux
     refine Finset.prod_le_prod (fun p _ => by positivity) fun p _ => ?_
     have he_pos : (0 : ℝ) < e p.1 := by exact_mod_cast (hSQ p.1 p.2).2.1
     have hf_pos : (0 : ℝ) < f p.1 := by exact_mod_cast (hSQ p.1 p.2).2.2.1
-    have hk_ge : (1 : ℝ) ≤ (k p.1 : ℝ) + 1 := by
-      have : (0 : ℝ) ≤ k p.1 := Nat.cast_nonneg _
-      linarith
-    have hp_prime : p.1.Prime := (hSQ p.1 p.2).1
-    have hIp_prime : (Ideal.span {(p.1 : ℤ)} : Ideal ℤ).IsPrime :=
-      (Ideal.span_singleton_prime (Int.natCast_ne_zero.mpr hp_prime.ne_zero)).mpr
-        (Nat.prime_iff_prime_int.mp hp_prime)
+    have hk_ge : (1 : ℝ) ≤ (k p.1 : ℝ) + 1 := by simp
     have hsum := Ideal.sum_ramification_inertia_eq_finrank (Ideal.span {(p.1 : ℤ)}) (𝓞 F)
     rw [hfin_Z_OF] at hsum
     have hd_le_nat :
@@ -476,8 +402,7 @@ private lemma h4_aux
           refine Finset.sum_le_sum fun 𝔭 _ => ?_
           rw [(hP_hyp p.1 p.2 𝔭.1 𝔭.2).1]
           exact Nat.mul_le_mul_left _ (hP_hyp p.1 p.2 𝔭.1 𝔭.2).2.1
-        _ = Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) * (e p.1 * f p.1) := by
-          simp [Finset.sum_const, smul_eq_mul]
+        _ = Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) * (e p.1 * f p.1) := by simp
     have hd_le_real : (d : ℝ) / ((e p.1 : ℝ) * (f p.1 : ℝ)) ≤
         (Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) : ℝ) := by
       rw [div_le_iff₀ (mul_pos he_pos hf_pos)]
@@ -486,11 +411,8 @@ private lemma h4_aux
         ≤ ((k p.1 : ℝ) + 1) ^
             (Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hk_ge hd_le_real
-      _ = ((k p.1 + 1) ^ Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) : ℕ) := by
-          rw [Real.rpow_natCast]
-          push_cast
-          rfl
-  have hd_real_pos : (0 : ℝ) < d := by exact_mod_cast hd_pos
+      _ = ((k p.1 + 1) ^ Fintype.card ((Ideal.span {(p.1 : ℤ)}).primesOver (𝓞 F)) : ℕ) := by simp
+  have hd_real_pos : (0 : ℝ) < d := by positivity
   have hcardW : Fintype.card (InfinitePlace K) = d := by
     have h1 := InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces K
     rw [IsTotallyComplex.nrRealPlaces_eq_zero K, zero_add] at h1
@@ -585,8 +507,7 @@ private lemma h4_aux
         ![√(d : ℝ) * v (idxEquiv d (i₀, 0)), √(d : ℝ) * v (idxEquiv d (i₀, 1))]
       map_zero' := by
         apply (EuclideanSpace.equiv (Fin 2) ℝ).injective
-        ext j
-        fin_cases j <;> simp
+        simp
       map_add' := fun u v => by
         apply (EuclideanSpace.equiv (Fin 2) ℝ).injective
         ext j
@@ -626,7 +547,7 @@ private lemma h4_aux
     have hxy : x = y := (φ i₀).injective (Complex.ext hre him)
     exact Subtype.ext (congr_arg embed hxy)
   let ρ : ℝ := (Ideal.absNorm J₀ : ℝ) ^ (-(1 : ℝ) / (2 * (d : ℝ)))
-  have habs_real_pos : (0 : ℝ) < Ideal.absNorm J₀ := by exact_mod_cast habs_pos
+  have habs_real_pos : (0 : ℝ) < Ideal.absNorm J₀ := by positivity
   have hρ_pos : 0 < ρ := Real.rpow_pos_of_pos habs_real_pos _
   have hρ_lb : ∀ v : Λ, v ≠ 0 → ρ ≤ ‖(v : EuclideanSpace ℝ (Fin (2 * d)))‖ := by
     intro v hv_ne
@@ -659,9 +580,7 @@ private lemma h4_aux
       dsimp [ρ]
       rw [← Real.rpow_natCast, ← Real.rpow_mul habs_real_pos.le, Real.inv_rpow habs_real_pos.le,
         ← Real.rpow_neg habs_real_pos.le]
-      congr 1
-      push_cast
-      field_simp [hd_real_pos.ne']
+      ring
     rw [← hρsq] at hrpow
     by_contra! hlt
     nlinarith [norm_nonneg (embed x), hρ_pos]
@@ -680,7 +599,6 @@ private lemma h4_aux
     rw [hprod_rpow, ← Finset.prod_coe_sort S_Q]
     refine Finset.prod_congr rfl fun p _ => ?_
     have hp_pos : (0 : ℝ) < p.1 := by exact_mod_cast (hSQ p.1 p.2).1.pos
-    have he_pos : (0 : ℝ) < e p.1 := by exact_mod_cast (hSQ p.1 p.2).2.1
     push_cast
     rw [← Real.rpow_natCast, ← Real.rpow_mul hp_pos.le]
     congr 1
@@ -693,7 +611,7 @@ private lemma h4_aux
       intro h0
       rw [h0, mul_zero] at hfsum
       exact hd_real_pos.ne' hfsum.symm
-    field_simp [he_pos.ne', hfsum_ne]
+    field_simp
   let toΛ : {β // β ∈ B} → Λ := fun β =>
     ⟨embed β.1, β.1, (hB_prop β.1 β.2).1, rfl⟩
   let S : Finset Λ := B.attach.image toΛ
@@ -708,9 +626,8 @@ private lemma h4_aux
       fun i => cm_norm_one_embedding_norm F K (hB_prop β hβB).2 (φ i)
     have hsq : ‖embed β‖ ^ 2 = 1 := by
       rw [hnorm_sq β]
-      simp [hnorm_all, Finset.sum_const, inv_mul_cancel₀ hd_real_pos.ne']
-    by_contra! hlt
-    nlinarith [norm_nonneg (embed β)]
+      simp [hnorm_all, inv_mul_cancel₀ hd_real_pos.ne']
+    nlinarith
   have hS_π : ∀ v ∈ S, ‖π v‖ = 1 := by
     intro v hv
     rcases Finset.mem_image.mp hv with ⟨⟨β, hβB⟩, _, rfl⟩
