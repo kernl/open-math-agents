@@ -30,10 +30,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273446.main := by
     by_cases hd : x + y ≤ 4 ∧ x - y ≤ 4 ∧ y - x ≤ 4 ∧ -x - y ≤ 4
     · obtain ⟨h1, h2, h3, h4⟩ : -4 ≤ x ∧ x ≤ 4 ∧ -4 ≤ y ∧ y ≤ 4 := by omega
       interval_cases t <;> interval_cases x <;> interval_cases y <;> decide
-    · rw [o 729 (.inr rfl) t x y (by omega), o 721 (.inl rfl) t x y (by omega)]
-      exact ⟨rfl, fun h => by subst h; simp; omega⟩
-  have f (u v : ℤ) (h : u ≠ 0 ∨ v ≠ 0) : decide ((u, v) ≠ ((0 : ℤ), (0 : ℤ))) = true := by
-    simp; omega
+    · grind
+  have f (u v : ℤ) (h : u ≠ 0 ∨ v ≠ 0) : decide ((u, v) ≠ ((0 : ℤ), (0 : ℤ))) = true := by grind
   have k (N : ℕ) (hN : N = 721 ∨ N = 729) (t : ℕ) (ht : 4 ≤ t) :
       ∀ x y : ℤ, state N t (x, y) = decide ((x, y) ≠ (0, 0)) := by
     induction t, ht using Nat.le_induction with
@@ -41,7 +39,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273446.main := by
       intro x y
       rcases hN with rfl | rfl
       · exact (b 4 le_rfl x y).2 rfl
-      · rw [(b 4 le_rfl x y).1]; exact (b 4 le_rfl x y).2 rfl
+      · grind
     | succ t _ ih =>
       intro x y
       rw [state]
@@ -52,11 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273446.main := by
       · rw [f x y (by omega), f (x + 1) y (by omega), f (x - 1) y (by omega),
           f x (y + 1) (by omega), f x (y - 1) (by omega)]
         rcases hN with rfl | rfl <;> decide
-  have e (t : ℕ) : state 729 t = state 721 t := by
-    funext ⟨x, y⟩
-    rcases Nat.le_total t 4 with h | h
-    · exact (b t h x y).1
-    · rw [k 729 (.inr rfl) t h, k 721 (.inl rfl) t h]
+  have e (t : ℕ) : state 729 t = state 721 t := by grind
   refine ⟨fun n => by simp only [a, count, e], fun n hn => ?_⟩
   have h8 : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   obtain ⟨s, hs⟩ : ∃ s, 2 ^ n = s + 8 := ⟨2 ^ n - 8, by omega⟩
