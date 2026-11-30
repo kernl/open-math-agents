@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_386285
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mo_386285.main := by
   let τ : TopologicalSpace ℝ :=
@@ -19,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_386285.main := by
   refine ⟨ℝ, inferInstance, τ, ⟨fun x y hxy => ?_⟩, continuous_def.2 fun s hs => isOpen_prod_iff.2 fun a c hac => ?_, fun hc => ?_⟩
   · rcases lt_or_gt_of_ne hxy with h | h
     · exact sep h
-    · obtain ⟨u, v, hu, hv, hy, hx, hd⟩ := sep h; exact ⟨v, u, hv, hu, hx, hy, hd.symm⟩
+    · grind
   · obtain ⟨ε, hε, h⟩ := hs (a + c) hac
     exact ⟨Set.Ico a (a + ε / 2), Set.Ico c (c + ε / 2), ico _ _, ico _ _, ⟨le_rfl, by linarith⟩, ⟨le_rfl, by linarith⟩,
       fun ⟨p, q⟩ ⟨hp, hq⟩ => h ⟨by linarith [hp.1, hq.1], by linarith [hp.2, hq.2]⟩⟩
