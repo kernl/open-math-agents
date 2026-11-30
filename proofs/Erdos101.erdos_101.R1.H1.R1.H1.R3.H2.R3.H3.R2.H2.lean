@@ -9,7 +9,7 @@ namespace Scratch101W7
 open EuclideanGeometry MvPolynomial
 open scoped Classical BigOperators
 
-private lemma exists_lineMap_of_mem_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p, q]) :
+lemma exists_lineMap_of_mem_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p, q]) :
     ∃ t : ℝ, r = (1 - t) • p + t • q := by
   have hmem : r -ᵥ p ∈ (line[ℝ, p, q]).direction :=
     AffineSubspace.vsub_mem_direction hr (left_mem_affineSpan_pair ℝ p q)
@@ -23,13 +23,11 @@ private lemma exists_lineMap_of_mem_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p
   simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-private lemma slope_det_of_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p, q]) :
+lemma slope_det_of_line {p q r : ℝ²} (hr : r ∈ line[ℝ, p, q]) :
     (r 1 - p 1) * (q 0 - p 0) = (q 1 - p 1) * (r 0 - p 0) := by
   obtain ⟨t, hlin⟩ := exists_lineMap_of_mem_line hr
-  have hx : r 0 = (1 - t) * p 0 + t * q 0 := by
-    have := congrArg (fun v : ℝ² => v 0) hlin; simpa using this
-  have hy : r 1 = (1 - t) * p 1 + t * q 1 := by
-    have := congrArg (fun v : ℝ² => v 1) hlin; simpa using this
+  have hx : r 0 = (1 - t) * p 0 + t * q 0 := by aesop
+  have hy : r 1 = (1 - t) * p 1 + t * q 1 := by aesop
   rw [hx, hy]; ring
 
 theorem w7_anchor_B_ge12 :
@@ -50,8 +48,8 @@ theorem w7_three_pts_bary_x :
   intro W L _ p₁ _ p₂ _ p₃ _ _ h13 h23 hLeq hp₃
   rw [hLeq] at hp₃
   obtain ⟨t, hlin⟩ := exists_lineMap_of_mem_line hp₃
-  have ht0 : t ≠ 0 := by intro h0; subst h0; simp at hlin; exact h13 hlin.symm
-  have ht1 : t ≠ 1 := by intro h1; subst h1; simp at hlin; exact h23 hlin.symm
+  have ht0 : t ≠ 0 := by aesop
+  have ht1 : t ≠ 1 := by aesop
   exact ⟨t, ht0, ht1, hlin⟩
 
 theorem w7_curve3_distinct_pts :
