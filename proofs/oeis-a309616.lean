@@ -16,10 +16,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a309616.main := by
   have t : ∑ t ∈ Icc k (k + 1 + 4), representations t = _ + representations (k + 5) :=
     sum_Icc_succ_top (by omega) _
   rw [← Icc_add_one_left_eq_Ioc] at s
-  have e (j) : a (j + 5) = ∑ t ∈ Icc j (j + 4), representations t := by
-    rw [a, OMA.A309616w]; simp
-  have c (m) : a ((m + 2) / 2) = representations m := by
-    rw [a, OMA.A309616w, OMA.A309616w m, show 2 * ((m + 2) / 2 - 1) / 2 = m / 2 by omega]
-  show (a (k + 1 + 5) : ℤ) = a (k + 5) + a ((k + 5 + 2) / 2) - a ((k + 2) / 2)
-  rw [e, e, c, c]
-  omega
+  have e (j) : a (j + 5) = ∑ t ∈ Icc j (j + 4), representations t := by grind [a, OMA.A309616w]
+  have c (m) : a ((m + 2) / 2) = representations m := by grind [a, OMA.A309616w]
+  grind
