@@ -24,11 +24,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_330018.main := by
     · intro hf ε hε
       have hopen : IsOpen (f ⁻¹' Metric.ball (f b) ε) := Metric.isOpen_ball.preimage hf
       rcases (hF2 _).mp hopen with hb | hfin
-      · exact absurd (Metric.mem_ball_self hε) hb
-      · apply hfin.subset
-        intro x hx
-        simp only [Set.mem_compl_iff, Set.mem_preimage, Metric.mem_ball, not_lt]
-        exact hx
+      · aesop
+      · grind [Set.mem_compl_iff, Set.mem_preimage, Metric.mem_ball, not_lt, hfin.subset]
     · intro h
       rw [continuous_def]
       intro s hs
@@ -42,5 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_330018.main := by
         show ε ≤ dist (f x) (f b)
         by_contra hlt
         exact hx (hball (Metric.mem_ball.mpr (not_le.mp hlt)))
-      · left
-        exact hbs
+      · grind
