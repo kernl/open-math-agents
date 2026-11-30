@@ -27,8 +27,8 @@ lemma vol_box (c₁ c₂ α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     simp only [mem_setOf_eq, mem_preimage, mem_Icc, Pi.le_def, Fin.forall_fin_two]
     simp [abs_le]
     constructor
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+    · grind
+    · grind
   rw [hset, (PiLp.volume_preserving_ofLp (Fin 2)).measure_preimage
     measurableSet_Icc.nullMeasurableSet, Real.volume_Icc_pi, Fin.prod_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -40,14 +40,12 @@ lemma vol_strip (a b : E) (h : a 0 * b 1 - a 1 * b 0 ≠ 0) (c₁ c₂ α β : �
       ENNReal.ofReal (4 * α * β / |a 0 * b 1 - a 1 * b 0|) := by
   let M : Matrix (Fin 2) (Fin 2) ℝ := !![a 0, a 1; b 0, b 1]
   let L : E →ₗ[ℝ] E := Matrix.toEuclideanLin M
-  have hdet : LinearMap.det L = a 0 * b 1 - a 1 * b 0 := by
-    simp only [L, Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.det_toLin,
-      Matrix.det_fin_two_of, M]
+  have hdet : LinearMap.det L = a 0 * b 1 - a 1 * b 0 := by aesop
   have hset : {y : E | |⟪y, a⟫ - c₁| ≤ α ∧ |⟪y, b⟫ - c₂| ≤ β} =
       L ⁻¹' {z : E | |z 0 - c₁| ≤ α ∧ |z 1 - c₂| ≤ β} := by
     ext y
     simp only [mem_setOf_eq, mem_preimage, L, M, inner2]
-    simp [Matrix.toEuclideanLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm]
+    simp [Matrix.toEuclideanLin_apply, dotProduct, Fin.sum_univ_two, mul_comm]
   rw [hset, Measure.addHaar_preimage_linearMap volume (hdet ▸ h), vol_box c₁ c₂ α β hα hβ, hdet,
     ← ENNReal.ofReal_mul (by positivity : (0:ℝ) ≤ 2 * α), ← ENNReal.ofReal_mul (abs_nonneg _)]
   congr 1
@@ -66,7 +64,7 @@ lemma perp_apply1 (ω : E) : perp ω 1 = ω 0 := rfl
 
 lemma norm_sq2 (ω : E) : ‖ω‖ ^ 2 = ω 0 ^ 2 + ω 1 ^ 2 := by
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two]
-  simp [sq_abs]
+  simp
 
 lemma unit_sq {ω : E} (h : ‖ω‖ = 1) : ω 0 ^ 2 + ω 1 ^ 2 = 1 := by
   rw [← norm_sq2, h]; norm_num
@@ -82,8 +80,7 @@ lemma norm_perp (ω : E) : ‖perp ω‖ = ‖ω‖ := by
 lemma inner_perp (ω : E) : ⟪ω, perp ω⟫ = 0 := by
   rw [inner2, perp_apply0, perp_apply1]; ring
 
-lemma inner_self_unit {ω : E} (h : ‖ω‖ = 1) : ⟪ω, ω⟫ = 1 := by
-  rw [real_inner_self_eq_norm_sq, h]; norm_num
+lemma inner_self_unit {ω : E} (h : ‖ω‖ = 1) : ⟪ω, ω⟫ = 1 := by aesop
 
 lemma tube_subset_strip {ω : E} (hω : ‖ω‖ = 1) (x : E) (ρ : ℝ) :
     tube ω x ρ ⊆ {y | |⟪y, ω⟫ - ⟪x, ω⟫| ≤ 1 / 2 + ρ ∧ |⟪y, perp ω⟫ - ⟪x, perp ω⟫| ≤ ρ} := by
@@ -92,7 +89,7 @@ lemma tube_subset_strip {ω : E} (hω : ‖ω‖ = 1) (x : E) (ρ : ℝ) :
   obtain ⟨t, ht, hd⟩ := hy
   have hta : |t| ≤ 1 / 2 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
   set w := y - (x + t • ω)
-  have hw : ‖w‖ < ρ := by rw [← dist_eq_norm]; exact hd
+  have hw : ‖w‖ < ρ := by tauto
   have h1 : |⟪w, ω⟫| ≤ ‖w‖ := by
     have := abs_real_inner_le_norm w ω; rwa [hω, mul_one] at this
   have h2 : |⟪w, perp ω⟫| ≤ ‖w‖ := by
@@ -100,8 +97,7 @@ lemma tube_subset_strip {ω : E} (hω : ‖ω‖ = 1) (x : E) (ρ : ℝ) :
   have hy' : y = w + (x + t • ω) := by simp [w]
   have e1 : ⟪y, ω⟫ - ⟪x, ω⟫ = ⟪w, ω⟫ + t := by
     rw [hy', inner_add_left, inner_add_left, inner_smul_left, inner_self_unit hω]; simp; ring
-  have e2 : ⟪y, perp ω⟫ - ⟪x, perp ω⟫ = ⟪w, perp ω⟫ := by
-    rw [hy', inner_add_left, inner_add_left, inner_smul_left, inner_perp]; simp
+  have e2 : ⟪y, perp ω⟫ - ⟪x, perp ω⟫ = ⟪w, perp ω⟫ := by simp [hy', inner_add_left, inner_smul_left, inner_perp]
   refine ⟨?_, ?_⟩
   · rw [e1]
     calc |⟪w, ω⟫ + t| ≤ |⟪w, ω⟫| + |t| := abs_add_le _ _
@@ -193,7 +189,7 @@ lemma norm_dir (θ : ℝ) : ‖dir θ‖ = 1 := by
   have h := norm_sq2 (dir θ)
   rw [dir_apply0, dir_apply1, Real.cos_sq_add_sin_sq] at h
   have h0 : 0 ≤ ‖dir θ‖ := norm_nonneg _
-  nlinarith [sq_nonneg (‖dir θ‖ - 1), sq_nonneg (‖dir θ‖ + 1)]
+  nlinarith
 
 lemma vol_inter_le (θ φ : ℝ) (hs : Real.sin (φ - θ) ≠ 0) (x x' : E) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     volume (tube (dir θ) x ρ ∩ tube (dir φ) x' ρ) ≤
@@ -224,10 +220,7 @@ lemma measurableSet_cap (v : E) (r : ℝ) : MeasurableSet (cap v r) := by
 
 lemma sig_eq (S : Set E) (hS : MeasurableSet S) (hsub : S ⊆ sphere 0 1) :
     sig S = 2 * volume (Ioo (0 : ℝ) 1 • S) := by
-  have himage : (Subtype.val : sphere (0 : E) 1 → E) '' (Subtype.val ⁻¹' S) = S := by
-    apply Subset.antisymm
-    · rintro x ⟨y, hy, rfl⟩; exact hy
-    · intro x hx; exact ⟨⟨x, hsub hx⟩, hx, rfl⟩
+  have himage : (Subtype.val : sphere (0 : E) 1 → E) '' (Subtype.val ⁻¹' S) = S := by aesop
   rw [Measure.map_apply measurable_subtype_coe hS,
     Measure.toSphere_apply' _ (hS.preimage measurable_subtype_coe), himage]
   simp
@@ -248,8 +241,7 @@ lemma sig_cap_le {v : E} (hv : ‖v‖ = 1) {r : ℝ} (hr : 0 ≤ r) :
       rw [norm_smul, hω.1, hv, Real.norm_eq_abs, abs_of_pos ht.1] at this
       linarith [ht.2]
     have h2 : |⟪t • ω, perp v⟫| ≤ r := by
-      have e : ⟪t • ω, perp v⟫ = t * ⟪ω - v, perp v⟫ := by
-        rw [inner_smul_left, inner_sub_left, inner_perp]; simp
+      have e : ⟪t • ω, perp v⟫ = t * ⟪ω - v, perp v⟫ := by simp [inner_smul_left, inner_sub_left, inner_perp]
       have := abs_real_inner_le_norm (ω - v) (perp v)
       rw [norm_perp, hv, mul_one] at this
       rw [e, abs_mul, abs_of_pos ht.1]
@@ -261,7 +253,7 @@ lemma sig_cap_le {v : E} (hv : ‖v‖ = 1) {r : ℝ} (hr : 0 ≤ r) :
         rw [← hbox]; gcongr
     _ = ENNReal.ofReal (8 * r) := by
         rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
-        congr 1; ring
+        ring
 
 lemma one_le_sig_univ : 1 ≤ sig univ := by
   rw [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ,
@@ -291,7 +283,7 @@ lemma exists_angle {ω : E} (hω : ‖ω‖ = 1) : ∃ φ : ℝ, 0 ≤ φ ∧ φ
     have := unit_sq hω
     simp only [z]
     rw [show ω 0 * ω 0 + ω 1 * ω 1 = 1 by nlinarith, Real.sqrt_one]
-  have hz0 : z ≠ 0 := by intro h; rw [h, norm_zero] at hz; norm_num at hz
+  have hz0 : z ≠ 0 := by aesop
   have hc : Real.cos (Complex.arg z) = ω 0 := by rw [Complex.cos_arg hz0, hz, div_one]
   have hs : Real.sin (Complex.arg z) = ω 1 := by rw [Complex.sin_arg, hz, div_one]
   have hdir : ω = dir (Complex.arg z) := by
@@ -318,8 +310,6 @@ lemma exists_near (N : ℕ) (hN : 0 < N) {ω : E} (hω : ‖ω‖ = 1) :
     have hpi := Real.pi_pos
     have hfl := Nat.floor_le (show 0 ≤ φ * N / Real.pi by positivity)
     have hlt := Nat.lt_floor_add_one (φ * N / Real.pi)
-    have hle : φ * N / Real.pi ≤ N := by
-      rw [div_le_iff₀ hpi]; nlinarith
     have key : |φ * N - Real.pi * j| ≤ Real.pi := by
       rw [abs_le]
       rcases le_total ⌊φ * N / Real.pi⌋₊ (N - 1) with hm | hm
@@ -401,15 +391,13 @@ lemma H_le (N : ℕ) : H N ≤ 1 + Real.log N := by
   rw [harmonic_eq_sum_Icc] at h
   have : H N = ((∑ i ∈ Finset.Icc 1 N, ((i : ℚ))⁻¹ : ℚ) : ℝ) := by
     simp [H, one_div]
-  rw [this]; exact_mod_cast h
+  grind
 
 lemma sum_inv_inj (N : ℕ) (s : Finset ℕ) (φ : ℕ → ℕ) (hinj : Set.InjOn φ s)
     (hr : ∀ k ∈ s, 1 ≤ φ k ∧ φ k ≤ N) : ∑ k ∈ s, (1 : ℝ) / φ k ≤ H N := by
   rw [← Finset.sum_image (f := fun v : ℕ => (1 : ℝ) / v) hinj]
   apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro v hv
-    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hv
-    exact Finset.mem_Icc.mpr (hr k hk)
+  · grind
   · intro v _ _; positivity
 
 /-- Circular gap. -/
@@ -419,14 +407,8 @@ lemma split_sum (N j : ℕ) (F : ℕ → ℝ) (hF : ∀ k, 0 ≤ F k) :
     ∑ k ∈ (Finset.range N).filter (· ≠ j), F k ≤
       ∑ k ∈ (Finset.range N).filter (· < j), F k + ∑ k ∈ (Finset.range N).filter (j < ·), F k := by
   rw [← Finset.sum_union]
-  · apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro k hk
-      simp only [Finset.mem_filter, Finset.mem_union] at hk ⊢
-      rcases lt_or_gt_of_ne hk.2 with h | h
-      · exact Or.inl ⟨hk.1, h⟩
-      · exact Or.inr ⟨hk.1, h⟩
-    · intro k _ _; exact hF k
-  · rw [Finset.disjoint_filter]; intro k _ h1 h2; omega
+  · grind [Finset.sum_le_sum_of_subset_of_nonneg]
+  · grind [Finset.disjoint_filter]
 
 lemma sum_D (N j : ℕ) (hj : j < N) :
     ∑ k ∈ (Finset.range N).filter (· ≠ j), ((1 : ℝ) / D j k + 1 / (N - D j k : ℕ)) ≤ 4 * H N := by
@@ -438,29 +420,25 @@ lemma sum_D (N j : ℕ) (hj : j < N) :
     · intro a ha b hb hab
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
       simp only [D] at hab; split_ifs at hab <;> omega
-    · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk
-      simp only [D]; split_ifs <;> omega
+    · grind [Finset.mem_filter, Finset.mem_range, D]
   have h2 : ∑ k ∈ (Finset.range N).filter (· < j), (1 : ℝ) / (N - D j k : ℕ) ≤ H N := by
     apply sum_inv_inj N _ (fun k => N - D j k)
     · intro a ha b hb hab
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
       simp only [D] at hab; split_ifs at hab <;> omega
-    · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk
-      simp only [D]; split_ifs <;> omega
+    · grind [Finset.mem_filter, Finset.mem_range, D]
   have h3 : ∑ k ∈ (Finset.range N).filter (j < ·), (1 : ℝ) / D j k ≤ H N := by
     apply sum_inv_inj N _ (D j)
     · intro a ha b hb hab
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
       simp only [D] at hab; split_ifs at hab <;> omega
-    · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk
-      simp only [D]; split_ifs <;> omega
+    · grind [Finset.mem_filter, Finset.mem_range, D]
   have h4 : ∑ k ∈ (Finset.range N).filter (j < ·), (1 : ℝ) / (N - D j k : ℕ) ≤ H N := by
     apply sum_inv_inj N _ (fun k => N - D j k)
     · intro a ha b hb hab
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
       simp only [D] at hab; split_ifs at hab <;> omega
-    · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk
-      simp only [D]; split_ifs <;> omega
+    · grind [Finset.mem_filter, Finset.mem_range, D]
   linarith
 
 
@@ -524,9 +502,7 @@ lemma inv_abs_sin_le (N j k : ℕ) (hj : j < N) (hk : k < N) (hne : j ≠ k) :
   have hDN : D j k < N := by simp only [D]; split_ifs <;> omega
   rw [abs_sin_eq N j k hj hk hne]
   have hs := sin_ge N (D j k) hD1 hDN
-  have hm : (1 : ℝ) ≤ D j k := by exact_mod_cast hD1
   have hm' : (1 : ℝ) ≤ ((N - D j k : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ N - D j k by omega)
-  have hmin : 1 ≤ min (D j k : ℝ) ((N - D j k : ℕ) : ℝ) := le_min hm hm'
   have hpos : 0 < 2 / N * min (D j k : ℝ) ((N - D j k : ℕ) : ℝ) := by positivity
   calc 1 / Real.sin (Real.pi * (D j k : ℕ) / N)
       ≤ 1 / (2 / N * min (D j k : ℝ) ((N - D j k : ℕ) : ℝ)) :=
@@ -535,10 +511,8 @@ lemma inv_abs_sin_le (N j k : ℕ) (hj : j < N) (hk : k < N) (hne : j ≠ k) :
     _ ≤ N / 2 * ((1 : ℝ) / D j k + 1 / (N - D j k : ℕ)) := by
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         rcases le_total (D j k : ℝ) ((N - D j k : ℕ) : ℝ) with h | h
-        · rw [min_eq_left h]; have : (0 : ℝ) ≤ 1 / ((N - D j k : ℕ) : ℝ) := by positivity
-          linarith
-        · rw [min_eq_right h]; have : (0 : ℝ) ≤ 1 / (D j k : ℝ) := by positivity
-          linarith
+        · aesop
+        · aesop
 
 /-- Pair weights. -/
 noncomputable def w (N : ℕ) (ρ : ℝ) (j k : ℕ) : ℝ :=
@@ -554,8 +528,7 @@ lemma sum_w_le (N : ℕ) (hN : 0 < N) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     rw [← Finset.add_sum_erase _ _ (Finset.mem_range.mpr hj)]
     have hjj : w N ρ j j = 4 * (1 / 2 + ρ) * ρ := by simp [w]
     rw [hjj]
-    have herase : (Finset.range N).erase j = (Finset.range N).filter (· ≠ j) := by
-      ext k; simp [and_comm]
+    have herase : (Finset.range N).erase j = (Finset.range N).filter (· ≠ j) := by grind
     rw [herase]
     have hb : ∀ k ∈ (Finset.range N).filter (· ≠ j), w N ρ j k ≤
         2 * ρ ^ 2 * N * ((1 : ℝ) / D j k + 1 / (N - D j k : ℕ)) := by
@@ -636,7 +609,7 @@ lemma sig_capPM_le (N : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) (j : ℕ) :
     _ = 16 * ENNReal.ofReal δ := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity),
           show (16 : ℝ≥0∞) = ENNReal.ofReal 16 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
-        congr 1; ring
+        ring
 
 
 lemma integral_le (A : Set E) (hA : MeasurableSet A) {δ : ℝ} (hδ : 0 < δ) (N : ℕ) (hN : 0 < N)
@@ -676,7 +649,7 @@ lemma pair_le (N : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) (j k : ℕ) (hj : j < N) (hk
       ENNReal.ofReal (w N ρ j k) := by
   by_cases hjk : j = k
   · subst hjk
-    simp only [w, if_pos rfl]
+    simp only [w]
     exact (measure_mono inter_subset_left).trans (vol_tube_le (norm_dir _) x hρ)
   · simp only [w, if_neg hjk]
     have hD1 : 1 ≤ D j k := by simp only [D]; split_ifs <;> omega
@@ -688,12 +661,11 @@ lemma pair_le (N : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) (j k : ℕ) (hj : j < N) (hk
       have hNr : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
       have hpos : 0 < Real.sin (Real.pi * (D j k : ℕ) / N) := by
         apply Real.sin_pos_of_pos_of_lt_pi
-        · have : (1 : ℝ) ≤ D j k := by exact_mod_cast hD1
-          positivity
+        · positivity
         · rw [div_lt_iff₀ hNr]
           have : ((D j k : ℕ) : ℝ) < N := by exact_mod_cast hDN
           nlinarith [Real.pi_pos]
-      linarith
+      grind
     exact vol_inter_le _ _ hs x x' hρ
 
 lemma sum_sup_le (A : Set E) (hA : MeasurableSet A) (N : ℕ) (hN : 0 < N) {ρ : ℝ} (hρ : 0 ≤ ρ) :
@@ -728,8 +700,8 @@ lemma sum_sup_le (A : Set E) (hA : MeasurableSet A) (N : ℕ) (hN : 0 < N) {ρ :
     classical
     refine ⟨fun j => if g j (φ j) ≤ g j (ψ j) then ψ j else φ j, fun j => ?_⟩
     by_cases h : g j (φ j) ≤ g j (ψ j)
-    · simp only [if_pos h]; exact ⟨h, le_rfl⟩
-    · simp only [if_neg h]; exact ⟨le_rfl, (not_le.mp h).le⟩
+    · grind
+    · grind
 
 
 lemma K_bound {η δ : ℝ} (hη : 0 < η) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (N : ℕ) (hN : 0 < N)
@@ -752,19 +724,16 @@ lemma K_bound {η δ : ℝ} (hη : 0 < η) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (N :
   have hL : Real.log (1 / δ) ≤ P / (2 * η) := by
     have := Real.log_le_rpow_div (x := 1 / δ) (by positivity) (show 0 < 2 * η by linarith)
     rw [one_div, Real.inv_rpow hδ.le, ← Real.rpow_neg hδ.le] at this
-    rw [one_div]; exact this
+    grind
   have hK : N * (4 * (1 / 2 + 2 * δ) * (2 * δ)) + 8 * (2 * δ) ^ 2 * N ^ 2 * H N ≤
       (4100 + 400 / η) * P := by
     have e : (N : ℝ) * (4 * (1 / 2 + 2 * δ) * (2 * δ)) + 8 * (2 * δ) ^ 2 * N ^ 2 * H N =
         (N * δ) * (4 + 16 * δ) + 32 * (N * δ) ^ 2 * H N := by ring
     rw [e]
-    have h1 : (N * δ) * (4 + 16 * δ) ≤ 100 := by nlinarith
     have h2 : (N * δ) ^ 2 ≤ 25 := by nlinarith
-    have h3 : 32 * (N * δ) ^ 2 * H N ≤ 800 * H N := by nlinarith
     have h4 : H N ≤ 5 + P / (2 * η) := by linarith
     have h5 : P / (2 * η) = (P / η) / 2 := by field_simp
     have h6 : 400 / η * P = 400 * (P / η) := by field_simp
-    have h7 : 0 ≤ P / η := by positivity
     nlinarith
   have hK0 : 0 ≤ N * (4 * (1 / 2 + 2 * δ) * (2 * δ)) + 8 * (2 * δ) ^ 2 * N ^ 2 * H N := by
     positivity
@@ -772,20 +741,20 @@ lemma K_bound {η δ : ℝ} (hη : 0 < η) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (N :
       ≤ ((4100 + 400 / η) * P) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow hK0 hK (by norm_num)
     _ = (4100 + 400 / η) ^ (1 / 2 : ℝ) * δ ^ (-η) := by
         rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hδ.le]
-        congr 2; ring
+        ring
 
 end OMA.KakR4
 
 open OMA.KakR4 MeasureTheory in
 theorem OMA.solution : OMA.R_Kakeya_kakeya_set_conjecture_R4.H1 := by
   intro η hη
-  have ha : 0 < 4100 + 400 / η := by have := div_pos (by norm_num : (0 : ℝ) < 400) hη; linarith
+  have ha : 0 < 4100 + 400 / η := by positivity
   refine ⟨16 * (4100 + 400 / η) ^ (1 / 2 : ℝ), mul_pos (by norm_num) (Real.rpow_pos_of_pos ha _),
     fun δ hδ hδ1 A hA _ => ?_⟩
   set N := ⌈4 / δ⌉₊ with hNdef
   have h4 : (4 / δ : ℝ) ≤ N := Nat.le_ceil _
   have hNpos : 0 < N := Nat.ceil_pos.mpr (by positivity)
-  have hNr : (0 : ℝ) < N := by exact_mod_cast hNpos
+  have hNr : (0 : ℝ) < N := by positivity
   have hNδ : Real.pi / N ≤ δ := by
     rw [div_le_iff₀ hNr]
     rw [div_le_iff₀ hδ] at h4
