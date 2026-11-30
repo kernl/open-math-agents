@@ -3,17 +3,15 @@ import OMAStatements.S_oeis_a319053
 -- Credit: @oh-meh
 open OMA.S_oeis_a319053 Matrix Finset
 
-private def stepMatrix : Matrix (Fin 2) (Fin 2) ℤ := !![4,1;1,0]
+def stepMatrix : Matrix (Fin 2) (Fin 2) ℤ := !![4,1;1,0]
 
-private theorem normalized (q r : ℕ) (hr : r=1 ∨ r=2) :
+theorem normalized (q r : ℕ) (hr : r=1 ∨ r=2) :
     ∃ B : Matrix (Fin 2) (Fin 2) ℤ,
     M^(3*q+r) = (2^(3*q+r-1) : ℤ) • B ∧ ∀ i j, Odd (B i j) := by
   induction q with
   | zero =>
     rcases hr with rfl | rfl
-    · refine ⟨M, by decide, ?_⟩
-      intro i j
-      fin_cases i <;> fin_cases j <;> norm_num [M, Int.odd_iff]
+    · simp [M, Int.odd_iff]
     · refine ⟨!![5,1;1,1], by decide, ?_⟩
       intro i j
       fin_cases i <;> fin_cases j <;> norm_num [Int.odd_iff]
@@ -29,7 +27,7 @@ private theorem normalized (q r : ℕ) (hr : r=1 ∨ r=2) :
       have h₁ := ho 1 j
       fin_cases i <;> simp [Matrix.mul_apply, Fin.sum_univ_two, stepMatrix, Int.odd_iff] at * <;> omega
 
-private theorem valuation (t : ℕ) (x : ℤ) (hx : Odd x) :
+theorem valuation (t : ℕ) (x : ℤ) (hx : Odd x) :
     padicValInt 2 ((2:ℤ)^t*x) = t := by
   have hodd := Int.odd_iff.mp hx
   induction t with
@@ -37,7 +35,6 @@ private theorem valuation (t : ℕ) (x : ℤ) (hx : Odd x) :
     simp only [pow_zero, one_mul, padicValInt]
     apply padicValNat.eq_zero_of_not_dvd
     intro h
-    have hd : (2:ℤ) ∣ x := Int.natCast_dvd.mpr h
     omega
   | succ t ih =>
     have hn : (2:ℤ)^t*x ≠ 0 := mul_ne_zero (by positivity) (by omega)
