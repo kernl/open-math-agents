@@ -1,5 +1,4 @@
 import OMAReductions.R_MoserWorm_mosers_worm_problem_upper_bound_R1_H1_R1
-import Mathlib
 
 /-! Step MoserWorm.mosers_worm_problem_upper_bound.R1.H1.R1.H2: the finite translation criterion.
 Translate vertically so the lowest point sits at height `0`. The horizontal constraints are then
@@ -17,7 +16,7 @@ theorem main (ι : Type) [Fintype ι] (a b : ℝ) (ha : 0 < a) (_hb : 0 < b) (f 
       0 ≤ x 1 ∧ |x 0| / a + x 1 / b ≤ 1 := by
   classical
   rcases isEmpty_or_nonempty ι with hι | hι
-  · exact ⟨0, fun i => (IsEmpty.false i).elim⟩
+  · simp
   have hne : (Finset.univ : Finset ι).Nonempty := Finset.univ_nonempty
   obtain ⟨k, -, hk⟩ := Finset.exists_min_image Finset.univ (fun i => (f i) 1) hne
   set m := (f k) 1 with hm
@@ -36,16 +35,14 @@ theorem main (ι : Type) [Fintype ι] (a b : ℝ) (ha : 0 < a) (_hb : 0 < b) (f 
     have := h i j k
     have e : ((f i) 0 - (f j) 0) / a ≤ 2 - ((f i) 1 + (f j) 1 - 2 * m) / b := by linarith
     rw [div_le_iff₀ ha] at e
-    have : a * (r i + r j) = (2 - ((f i) 1 + (f j) 1 - 2 * m) / b) * a := by
-      simp only [r]; ring
+    have : a * (r i + r j) = (2 - ((f i) 1 + (f j) 1 - 2 * m) / b) * a := by ring
     linarith
   have habs : |(f i) 0 + L j| ≤ a * r i := by
     rw [abs_le]
     constructor
-    · simp only [L] at hlow ⊢; linarith
+    · linarith
     · simp only [L]; linarith
   have : |(f i) 0 + L j| / a ≤ r i := by rw [div_le_iff₀ ha]; linarith
-  have e2 : r i = 1 - ((f i) 1 - m) / b := rfl
   linarith
 
 end OMA.MoserH2
