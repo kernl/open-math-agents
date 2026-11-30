@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R1_H2_R1_H2_R2
-import Mathlib
 
 namespace E1052P52642H2
 
@@ -29,10 +28,8 @@ theorem OMA.solution :
         n.factorization p = 1 ∧ (∀ z ∈ n.primeFactors.erase 2, ¬ p ∣ 1 + z ^ n.factorization z), p) ∣
       2 ^ padicValNat 2 n + 1 := by
     refine E1052P52642H2.prod_primes_dvd ?_ ?_
-    · intro p hp
-      exact Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
-    · intro p hp
-      exact Nat.dvd_of_mem_primeFactors (Finset.mem_filter.mp hp).1
+    · grind
+    · grind
   have hle1 :
       (∏ p ∈ (2 ^ padicValNat 2 n + 1).primeFactors with B < p ∧ p % 12 = 1 ∧
         n.factorization p = 1 ∧ (∀ z ∈ n.primeFactors.erase 2, ¬ p ∣ 1 + z ^ n.factorization z), p) ≤
