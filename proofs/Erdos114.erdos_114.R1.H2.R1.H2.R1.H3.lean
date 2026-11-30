@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos114_erdos_114_R1_H2_R1_H2_R1
-import Mathlib
 
 /-!
 # Proof of `Erdos114.erdos_114.R1.H2.R1.H2.R1.H3`
@@ -36,44 +35,44 @@ open OMA.R_Erdos114_erdos_114_R1_H2_R1_H2_R1
 
 /- ### Section 1: Binomial Coefficient Identities and Linear Functionals -/
 
-private noncomputable def betaCoeff (n m r : ℕ) : ℝ :=
+noncomputable def betaCoeff (n m r : ℕ) : ℝ :=
   ((n - 1).choose r : ℝ) / (m.choose r : ℝ)
 
-private noncomputable def LReal (n m : ℕ) (p : ℝ[X]) : ℝ :=
+noncomputable def LReal (n m : ℕ) (p : ℝ[X]) : ℝ :=
   ∑ r ∈ range (m + 1), p.coeff r * betaCoeff n m r
 
-private noncomputable def LComplex (n m : ℕ) (p : ℂ[X]) : ℂ :=
+noncomputable def LComplex (n m : ℕ) (p : ℂ[X]) : ℂ :=
   ∑ r ∈ range (m + 1), p.coeff r * (betaCoeff n m r : ℂ)
 
-private lemma LReal_add (n m : ℕ) (p q : ℝ[X]) :
+lemma LReal_add (n m : ℕ) (p q : ℝ[X]) :
     LReal n m (p + q) = LReal n m p + LReal n m q := by
   simp only [LReal, coeff_add, add_mul, sum_add_distrib]
 
-private lemma LReal_C_mul (n m : ℕ) (a : ℝ) (p : ℝ[X]) :
+lemma LReal_C_mul (n m : ℕ) (a : ℝ) (p : ℝ[X]) :
     LReal n m (C a * p) = a * LReal n m p := by
   simp only [LReal, coeff_C_mul, mul_assoc, ← mul_sum]
 
-private lemma LReal_sum {ι : Type*} (n m : ℕ) (s : Finset ι) (f : ι → ℝ[X]) :
+lemma LReal_sum {ι : Type*} (n m : ℕ) (s : Finset ι) (f : ι → ℝ[X]) :
     LReal n m (∑ i ∈ s, f i) = ∑ i ∈ s, LReal n m (f i) := by
   simp only [LReal, finsetSum_coeff, sum_mul]
   exact sum_comm
 
-private lemma LReal_X_pow (n m r : ℕ) (hr : r ≤ m) :
+lemma LReal_X_pow (n m r : ℕ) (hr : r ≤ m) :
     LReal n m (X ^ r) = betaCoeff n m r := by
   unfold LReal
   simp only [coeff_X_pow, ite_mul, one_mul, zero_mul]
   rw [sum_ite_eq' (range (m + 1)) r, if_pos (mem_range.mpr (by omega))]
 
-private lemma LComplex_C_mul (n m : ℕ) (a : ℂ) (p : ℂ[X]) :
+lemma LComplex_C_mul (n m : ℕ) (a : ℂ) (p : ℂ[X]) :
     LComplex n m (C a * p) = a * LComplex n m p := by
   simp only [LComplex, coeff_C_mul, mul_assoc, ← mul_sum]
 
-private lemma LComplex_sum {ι : Type*} (n m : ℕ) (s : Finset ι) (f : ι → ℂ[X]) :
+lemma LComplex_sum {ι : Type*} (n m : ℕ) (s : Finset ι) (f : ι → ℂ[X]) :
     LComplex n m (∑ i ∈ s, f i) = ∑ i ∈ s, LComplex n m (f i) := by
   simp only [LComplex, finsetSum_coeff, sum_mul]
   exact sum_comm
 
-private lemma LComplex_map_ofReal (n m : ℕ) (p : ℝ[X]) :
+lemma LComplex_map_ofReal (n m : ℕ) (p : ℝ[X]) :
     LComplex n m (p.map (Complex.ofRealHom)) = (LReal n m p : ℂ) := by
   unfold LComplex LReal
   push_cast
@@ -81,7 +80,7 @@ private lemma LComplex_map_ofReal (n m : ℕ) (p : ℝ[X]) :
   rw [coeff_map]
   rfl
 
-private lemma betaCoeff_step (n m r : ℕ) (hr : r < m) (_hmn : m < n) :
+lemma betaCoeff_step (n m r : ℕ) (hr : r < m) (_hmn : m < n) :
     ((m - r : ℕ) : ℝ) * betaCoeff n m (r + 1) = ((n - 1 - r : ℕ) : ℝ) * betaCoeff n m r := by
   unfold betaCoeff
   have hcm0 : (m.choose r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
@@ -104,25 +103,16 @@ private lemma betaCoeff_step (n m r : ℕ) (hr : r < m) (_hmn : m < n) :
   apply mul_right_cancel₀ hr1
   calc ((m - r : ℕ) : ℝ) * ((n - 1).choose (r + 1) : ℝ) * (m.choose r : ℝ) * ((r + 1 : ℕ) : ℝ)
       = ((m - r : ℕ) : ℝ) * (m.choose r : ℝ) * (((n - 1).choose (r + 1) : ℝ) * ((r + 1 : ℕ) : ℝ)) := by ring
-    _ = ((m.choose (r + 1) : ℝ) * ((r + 1 : ℕ) : ℝ)) * (((n - 1 - r : ℕ) : ℝ) * ((n - 1).choose r : ℝ)) := by
-        rw [hm_id, hn_id]
+    _ = ((m.choose (r + 1) : ℝ) * ((r + 1 : ℕ) : ℝ)) * (((n - 1 - r : ℕ) : ℝ) * ((n - 1).choose r : ℝ)) := by grind
     _ = (m.choose (r + 1) : ℝ) * ((n - 1 - r : ℕ) : ℝ) * ((n - 1).choose r : ℝ) * ((r + 1 : ℕ) : ℝ) := by ring
 
-private lemma LReal_op_eq_zero (n m : ℕ) (hmn : m < n) (p : ℝ[X])
+lemma LReal_op_eq_zero (n m : ℕ) (hmn : m < n) (p : ℝ[X])
     (hdeg : ∀ r : ℕ, m ≤ r → p.coeff r = 0) :
     LReal n m ((C (m : ℝ) * X - C ((n - 1 : ℕ) : ℝ)) * p + X * (1 - X) * p.derivative) = 0 := by
-  have hp_eq : p = ∑ r ∈ range m, C (p.coeff r) * X ^ r := by
-    ext j
-    rw [finsetSum_coeff]
-    simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
-    by_cases hj : j < m
-    · rw [sum_ite_eq (range m) j, if_pos (mem_range.mpr hj)]
-    · rw [sum_eq_zero (fun r hr => if_neg (by have := mem_range.mp hr; omega)), hdeg j (by omega)]
+  have hp_eq : p = ∑ r ∈ range m, C (p.coeff r) * X ^ r := by aesop
   have hderiv : p.derivative = ∑ r ∈ range m, C (p.coeff r) * (X ^ r : ℝ[X]).derivative := by
     conv_lhs => rw [hp_eq]
-    rw [map_sum]
-    refine sum_congr rfl fun r _ => ?_
-    rw [derivative_C_mul]
+    simp
   have hmul1 : (C (m : ℝ) * X - C ((n - 1 : ℕ) : ℝ)) * p =
       ∑ r ∈ range m, (C (m : ℝ) * X - C ((n - 1 : ℕ) : ℝ)) * (C (p.coeff r) * X ^ r) := by
     conv_lhs => rw [hp_eq]
@@ -159,13 +149,13 @@ private lemma LReal_op_eq_zero (n m : ℕ) (hmn : m < n) (p : ℝ[X])
 
 /- ### Section 2: Centered Moments `μ_j` and Three-Term Recurrence -/
 
-private noncomputable def tZero (n m : ℕ) : ℝ :=
+noncomputable def tZero (n m : ℕ) : ℝ :=
   (m : ℝ) / ((n - 1 : ℕ) : ℝ)
 
-private noncomputable def mu (n m j : ℕ) : ℝ :=
+noncomputable def mu (n m j : ℕ) : ℝ :=
   LReal n m ((1 - C (tZero n m) * X) ^ j)
 
-private lemma mu_zero (n m : ℕ) : mu n m 0 = 1 := by
+lemma mu_zero (n m : ℕ) : mu n m 0 = 1 := by
   unfold mu
   rw [pow_zero]
   have h := LReal_X_pow n m 0 (Nat.zero_le m)
@@ -173,7 +163,7 @@ private lemma mu_zero (n m : ℕ) : mu n m 0 = 1 := by
   rw [h]
   simp [betaCoeff]
 
-private lemma mu_one (n m : ℕ) (hm : 1 ≤ m) (hmn : m < n) : mu n m 1 = 0 := by
+lemma mu_one (n m : ℕ) (hm : 1 ≤ m) (hmn : m < n) : mu n m 1 = 0 := by
   unfold mu tZero
   rw [pow_one, sub_eq_add_neg, show -(C ((m : ℝ) / ((n - 1 : ℕ) : ℝ)) * X) =
       C (-((m : ℝ) / ((n - 1 : ℕ) : ℝ))) * X by rw [map_neg]; ring,
@@ -189,10 +179,9 @@ private lemma mu_one (n m : ℕ) (hm : 1 ≤ m) (hmn : m < n) : mu n m 1 = 0 := 
   rw [h0, h1]
   have hm0 : (m : ℝ) ≠ 0 := by positivity
   have hn1 : ((n - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  field_simp
-  ring
+  grind
 
-private lemma mu_recurrence (n k j : ℕ) (hk : 2 ≤ k) (hkn : k < n) (hj2 : 2 ≤ j) (hjm : j ≤ n - k) :
+lemma mu_recurrence (n k j : ℕ) (hk : 2 ≤ k) (hkn : k < n) (hj2 : 2 ≤ j) (hjm : j ≤ n - k) :
     let m := n - k
     ((n - 1 : ℕ) : ℝ) * ((m - j + 1 : ℕ) : ℝ) * mu n m j =
       ((j - 1 : ℕ) : ℝ) * ((k - 1 : ℕ) : ℝ) * mu n m (j - 2) -
@@ -207,22 +196,16 @@ private lemma mu_recurrence (n k j : ℕ) (hk : 2 ≤ k) (hkn : k < n) (hj2 : 2 
     rw [hU_def]
     calc (1 - C (tZero n m) * X).natDegree
         ≤ max (1 : ℝ[X]).natDegree (C (tZero n m) * X).natDegree := natDegree_sub_le _ _
-      _ ≤ max 0 (0 + 1) := by
-          gcongr
-          · simp
-          · exact (natDegree_mul_le).trans (by simp)
+      _ ≤ max 0 (0 + 1) := by grind
       _ = 1 := by norm_num
   have hdeg_p : ∀ r : ℕ, m ≤ r → (U ^ (j - 1)).coeff r = 0 := by
     intro r hr
     apply coeff_eq_zero_of_natDegree_lt
     have h1 : (U ^ (j - 1)).natDegree ≤ (j - 1) * U.natDegree := natDegree_pow_le
-    have h2 : (j - 1) * U.natDegree ≤ j - 1 := by
-      calc (j - 1) * U.natDegree ≤ (j - 1) * 1 := Nat.mul_le_mul_left _ hdegU
-        _ = j - 1 := mul_one _
+    have h2 : (j - 1) * U.natDegree ≤ j - 1 := by nlinarith
     omega
   have hzero := LReal_op_eq_zero n m hmn (U ^ (j - 1)) hdeg_p
-  have hderivU : U.derivative = -C (tZero n m) := by
-    rw [hU_def, derivative_sub, derivative_one, derivative_C_mul, derivative_X, mul_one, zero_sub]
+  have hderivU : U.derivative = -C (tZero n m) := by aesop
   have hderiv_pow : (U ^ (j - 1)).derivative =
       C ((j - 1 : ℕ) : ℝ) * U ^ (j - 2) * (-C (tZero n m)) := by
     rw [derivative_pow, hderivU, C_eq_natCast, show j - 1 - 1 = j - 2 by omega]
@@ -239,19 +222,15 @@ private lemma mu_recurrence (n k j : ℕ) (hk : 2 ≤ k) (hkn : k < n) (hj2 : 2 
     have h1 : ((n - 1 : ℕ) : ℝ) = (m : ℝ) + (k : ℝ) - 1 := by
       have : n - 1 + 1 = m + k := by omega
       have hR : ((n - 1 : ℕ) : ℝ) + 1 = (m : ℝ) + (k : ℝ) := by exact_mod_cast this
-      linarith
-    have h2 : ((m - j + 1 : ℕ) : ℝ) = (m : ℝ) - (j : ℝ) + 1 := by
-      have : m - j + 1 + j = m + 1 := by omega
-      have hR : ((m - j + 1 : ℕ) : ℝ) + (j : ℝ) = (m : ℝ) + 1 := by exact_mod_cast this
-      linarith
+      grind
+    have h2 : ((m - j + 1 : ℕ) : ℝ) = (m : ℝ) - (j : ℝ) + 1 := by aesop
     have h3 : ((j - 1 : ℕ) : ℝ) = (j : ℝ) - 1 := by
       rw [Nat.cast_sub (by omega : 1 ≤ j), Nat.cast_one]
-    have h4 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
+    have h4 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by aesop
     have h5 : ((m + 2 * k - 2 : ℕ) : ℝ) = (m : ℝ) + 2 * (k : ℝ) - 2 := by
       have : m + 2 * k - 2 + 2 = m + 2 * k := by omega
       have hR : ((m + 2 * k - 2 : ℕ) : ℝ) + 2 = (m : ℝ) + 2 * (k : ℝ) := by exact_mod_cast this
-      linarith
+      grind
     field_simp
     rw [h1, h2, h3, h4, h5]
     ring
@@ -287,7 +266,7 @@ private lemma mu_recurrence (n k j : ℕ) (hk : 2 ≤ k) (hkn : k < n) (hj2 : 2 
 
 /- ### Section 3: Tail Sum Bound via Recurrence Contraction -/
 
-private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 256 * k ≤ 33 * n) :
+lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 256 * k ≤ 33 * n) :
     let m := n - k
     let C₀ : ℝ := 46 / 5
     ∑ j ∈ Icc 2 m, (m.choose j : ℝ) * (C₀ / (m : ℝ)) ^ j * |mu n m j| ≤ 1 / 25 := by
@@ -298,7 +277,6 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
   have hn1_pos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by
     have : 1 ≤ n - 1 := by omega
     positivity
-  have hC₀_pos : (0 : ℝ) < C₀ := by norm_num [C₀]
   have hb_nonneg : ∀ j, 0 ≤ b j := fun j => by positivity
   have hb1 : b 1 = 0 := by
     simp [b, mu_one n m (by omega) (by omega)]
@@ -306,7 +284,7 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
     rw [div_le_iff₀ hn1_pos]
     have hnat : 256 * (k - 1) ≤ 33 * (n - 1) := by omega
     have hR : (256 : ℝ) * ((k - 1 : ℕ) : ℝ) ≤ 33 * ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hnat
-    linarith
+    grind
   have hb2 : b 2 ≤ 1 / 40 := by
     have hrec2 : ((n - 1 : ℕ) : ℝ) * ((m - 2 + 1 : ℕ) : ℝ) * mu n m 2 =
         ((2 - 1 : ℕ) : ℝ) * ((k - 1 : ℕ) : ℝ) * mu n m (2 - 2) -
@@ -318,9 +296,7 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
       have hm1_ne : ((m - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hsub : m - 2 + 1 = m - 1 := by omega
       rw [hsub] at hrec2
-      simp only [Nat.cast_one, one_mul, mul_one, mul_zero, sub_zero] at hrec2
-      field_simp
-      linarith
+      grind
     have hmu2_nonneg : 0 ≤ mu n m 2 := by rw [hmu2]; positivity
     have hchoose2 : (m.choose 2 : ℝ) = (m : ℝ) * ((m - 1 : ℕ) : ℝ) / 2 := by
       have hR : (m.choose 2 : ℝ) * 2 = (m : ℝ) * ((m - 1 : ℕ) : ℝ) := by
@@ -329,15 +305,14 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
           simp only [Nat.choose_one_right] at this
           omega
         exact_mod_cast h2
-      linarith
-    have hm1_ne : ((m - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      grind
     have hb2_eq : b 2 = (C₀ ^ 2 / (2 * (m : ℝ))) * (((k - 1 : ℕ) : ℝ) / ((n - 1 : ℕ) : ℝ)) := by
       dsimp only [b]
       rw [abs_of_nonneg hmu2_nonneg, hchoose2, hmu2]
-      field_simp
+      grind
     rw [hb2_eq]
     have hm_inv : C₀ ^ 2 / (2 * (m : ℝ)) ≤ C₀ ^ 2 / (2 * 223) := by
-      have hmR : (223 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm_ge
+      have hmR : (223 : ℝ) ≤ (m : ℝ) := by simp_all
       gcongr
     calc (C₀ ^ 2 / (2 * (m : ℝ))) * (((k - 1 : ℕ) : ℝ) / ((n - 1 : ℕ) : ℝ))
         ≤ (C₀ ^ 2 / (2 * 223)) * (33 / 256) :=
@@ -350,9 +325,6 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
         ((j - 1 : ℕ) : ℝ) * ((k - 1 : ℕ) : ℝ) * mu n m (j - 2) -
         ((j - 1 : ℕ) : ℝ) * ((m + 2 * k - 2 : ℕ) : ℝ) * mu n m (j - 1) :=
       mu_recurrence n k j hk (by omega) (by omega) hjm
-    have hm_sub_pos : (0 : ℝ) < ((m - j + 1 : ℕ) : ℝ) := by
-      have : 1 ≤ m - j + 1 := by omega
-      positivity
     have hden_pos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) * ((m - j + 1 : ℕ) : ℝ) := by positivity
     have habs : ((n - 1 : ℕ) : ℝ) * ((m - j + 1 : ℕ) : ℝ) * |mu n m j| ≤
         ((j - 1 : ℕ) : ℝ) * ((k - 1 : ℕ) : ℝ) * |mu n m (j - 2)| +
@@ -381,7 +353,7 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
       rw [hj1, hmj] at h
       have hR : (m.choose j : ℝ) * (j : ℝ) = (m.choose (j - 1) : ℝ) * ((m - j + 1 : ℕ) : ℝ) := by
         exact_mod_cast h
-      linarith
+      grind
     have hch2 : (m.choose (j - 1) : ℝ) * ((j - 1 : ℕ) : ℝ) =
         ((m - j + 2 : ℕ) : ℝ) * (m.choose (j - 2) : ℝ) := by
       have h := Nat.choose_succ_right_eq m (j - 2)
@@ -415,8 +387,7 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
           (((j - 1 : ℕ) : ℝ) / (j : ℝ) * (((m + 2 * k - 2 : ℕ) : ℝ) / ((n - 1 : ℕ) : ℝ)) *
             (C₀ / (m : ℝ))) * b (j - 1) := by
         rw [hb_def, hpow1]
-        have hch1' : (m.choose j : ℝ) / ((m - j + 1 : ℕ) : ℝ) = (m.choose (j - 1) : ℝ) / (j : ℝ) := by
-          field_simp; linarith
+        have hch1' : (m.choose j : ℝ) / ((m - j + 1 : ℕ) : ℝ) = (m.choose (j - 1) : ℝ) / (j : ℝ) := by grind
         calc (m.choose j : ℝ) * ((C₀ / (m : ℝ)) ^ (j - 1) * (C₀ / (m : ℝ))) /
               (((n - 1 : ℕ) : ℝ) * ((m - j + 1 : ℕ) : ℝ)) *
               (((j - 1 : ℕ) : ℝ) * ((m + 2 * k - 2 : ℕ) : ℝ) * |mu n m (j - 1)|)
@@ -461,9 +432,9 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
         have hnat : 256 * (m + 2 * k - 2) ≤ 289 * (n - 1) := by omega
         have hR : (256 : ℝ) * ((m + 2 * k - 2 : ℕ) : ℝ) ≤ 289 * ((n - 1 : ℕ) : ℝ) := by
           exact_mod_cast hnat
-        linarith
+        grind
       have hcm : C₀ / (m : ℝ) ≤ C₀ / 223 := by
-        have hmR : (223 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm_ge
+        have hmR : (223 : ℝ) ≤ (m : ℝ) := by simp_all
         gcongr
       calc ((j - 1 : ℕ) : ℝ) / (j : ℝ) * (((m + 2 * k - 2 : ℕ) : ℝ) / ((n - 1 : ℕ) : ℝ)) *
             (C₀ / (m : ℝ))
@@ -482,7 +453,7 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
           have : 3 * m ≤ m * j := by nlinarith
           omega
         have hR : (3 : ℝ) * ((m - j + 2 : ℕ) : ℝ) ≤ (m : ℝ) * (j : ℝ) := by exact_mod_cast hnat
-        linarith
+        grind
       have hcm : C₀ ^ 2 / (3 * (m : ℝ)) ≤ C₀ ^ 2 / (3 * 223) := by
         have hmR : (223 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm_ge
         gcongr
@@ -498,19 +469,18 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
         _ ≤ 1 / 40 := by norm_num [C₀]
     have h1 := mul_le_mul_of_nonneg_right hc1 (hb_nonneg (j - 1))
     have h2 := mul_le_mul_of_nonneg_right hc2 (hb_nonneg (j - 2))
-    linarith
+    grind
   set S : ℝ := ∑ j ∈ Icc 2 m, b j with hS_def
   have hsplit : S = b 2 + ∑ j ∈ Icc 3 m, b j := by
     rw [hS_def]
-    have hIcc : Icc 2 m = insert 2 (Icc 3 m) := by
-      ext j; simp only [mem_Icc, mem_insert]; omega
-    rw [hIcc, sum_insert (by simp)]
+    have hIcc : Icc 2 m = insert 2 (Icc 3 m) := by grind
+    grind
   have hsum1 : ∑ j ∈ Icc 3 m, b (j - 1) ≤ S := by
     have hbij : ∑ j ∈ Icc 3 m, b (j - 1) = ∑ r ∈ Icc 2 (m - 1), b r := by
       refine sum_nbij' (fun j => j - 1) (fun r => r + 1) ?_ ?_ ?_ ?_ ?_
-      · intro j hj; rw [mem_Icc] at hj ⊢; omega
-      · intro r hr; rw [mem_Icc] at hr ⊢; omega
-      · intro j hj; rw [mem_Icc] at hj; omega
+      · grind
+      · grind
+      · grind
       · intro r _; omega
       · intro j _; rfl
     rw [hbij, hS_def]
@@ -518,28 +488,26 @@ private lemma tail_sum_bound (n k : ℕ) (hn : 256 ≤ n) (hk : 2 ≤ k) (hkn : 
   have hsum2 : ∑ j ∈ Icc 3 m, b (j - 2) ≤ S := by
     have hbij : ∑ j ∈ Icc 3 m, b (j - 2) = ∑ r ∈ Icc 1 (m - 2), b r := by
       refine sum_nbij' (fun j => j - 2) (fun r => r + 2) ?_ ?_ ?_ ?_ ?_
-      · intro j hj; rw [mem_Icc] at hj ⊢; omega
-      · intro r hr; rw [mem_Icc] at hr ⊢; omega
-      · intro j hj; rw [mem_Icc] at hj; omega
+      · grind
+      · grind
+      · grind
       · intro r _; omega
       · intro j _; rfl
     rw [hbij]
-    have hIcc1 : Icc 1 (m - 2) = insert 1 (Icc 2 (m - 2)) := by
-      ext r; simp only [mem_Icc, mem_insert]; omega
+    have hIcc1 : Icc 1 (m - 2) = insert 1 (Icc 2 (m - 2)) := by grind
     rw [hIcc1, sum_insert (by simp), hb1, zero_add, hS_def]
     refine sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_right (Nat.sub_le m 2)) (fun r _ _ => hb_nonneg r)
   have htail : ∑ j ∈ Icc 3 m, b j ≤ (1 / 20 : ℝ) * S + (1 / 40 : ℝ) * S := by
     calc ∑ j ∈ Icc 3 m, b j
         ≤ ∑ j ∈ Icc 3 m, ((1 / 20 : ℝ) * b (j - 1) + (1 / 40 : ℝ) * b (j - 2)) := sum_le_sum hstep
       _ = (1 / 20 : ℝ) * (∑ j ∈ Icc 3 m, b (j - 1)) +
-          (1 / 40 : ℝ) * (∑ j ∈ Icc 3 m, b (j - 2)) := by
-            rw [sum_add_distrib, ← mul_sum, ← mul_sum]
+          (1 / 40 : ℝ) * (∑ j ∈ Icc 3 m, b (j - 2)) := by simp [sum_add_distrib, mul_sum]
       _ ≤ (1 / 20 : ℝ) * S + (1 / 40 : ℝ) * S := by gcongr
   linarith
 
 /- ### Section 4: Polynomial Expansion and Main Proof of H3 -/
 
-private lemma prod_one_add_C_mul {m : ℕ} (a : Fin m → ℂ) (Q : ℂ[X]) :
+lemma prod_one_add_C_mul {m : ℕ} (a : Fin m → ℂ) (Q : ℂ[X]) :
     (∏ i : Fin m, (1 + C (a i) * Q)) =
       ∑ j ∈ range (m + 1), C (∑ t ∈ (univ : Finset (Fin m)).powersetCard j, ∏ i ∈ t, a i) * Q ^ j := by
   have hrew : (∏ i : Fin m, (1 + C (a i) * Q)) =
@@ -566,7 +534,7 @@ private lemma prod_one_add_C_mul {m : ℕ} (a : Fin m → ℂ) (Q : ℂ[X]) :
   refine sum_congr rfl fun t ht => ?_
   rw [(mem_powersetCard.mp ht).2]
 
-private lemma mul_choose_pred (n j : ℕ) (hj : j < n) :
+lemma mul_choose_pred (n j : ℕ) (hj : j < n) :
     (n - j) * n.choose j = n * (n - 1).choose j := by
   induction j with
   | zero => simp
@@ -586,7 +554,7 @@ private lemma mul_choose_pred (n j : ℕ) (hj : j < n) :
       _ = n * ((n - 1).choose (j + 1) * (j + 1)) := by rw [← h2]
       _ = n * (n - 1).choose (j + 1) * (j + 1) := by ring
 
-private lemma h3_main :
+lemma h3_main :
     ∀ n k : ℕ, 256 ≤ n → 2 ≤ k → 256 * k ≤ 33 * n →
       ∀ G : ℂ[X], G.Monic → G.natDegree = n → G.coeff (n - 1) = 0 →
         ∀ ξ : Fin (n - k) → ℂ,
@@ -600,7 +568,6 @@ private lemma h3_main :
   intro n k hn hk hkn G hG hdG hcG ξ hξ hξ_max hξ_sum z hz
   let m : ℕ := n - k
   have hklt : k < n := by omega
-  have hm_ge : 223 ≤ m := by omega
   have hm_pos : 0 < m := by omega
   have hz_pos : 0 < ‖z‖ := lt_of_lt_of_le (by norm_num) hz
   have hz_ne : z ≠ 0 := norm_pos_iff.mp hz_pos
@@ -615,19 +582,16 @@ private lemma h3_main :
     rw [sum_ite_eq (range (m + 1)) j, if_pos (mem_range.mpr (by omega))]
     rw [monic_coeff_eq_powersetCard P hP_mon hP_deg ξ hξ j hj, sum_mul]
     refine sum_congr rfl fun t ht => ?_
-    have htc : t.card = j := (mem_powersetCard.mp ht).2
     calc ∏ i ∈ t, (-ξ i / z)
         = ∏ i ∈ t, (-ξ i * z⁻¹) := prod_congr rfl fun i _ => div_eq_mul_inv _ _
       _ = (∏ i ∈ t, (-ξ i)) * (∏ _i ∈ t, z⁻¹) := prod_mul_distrib
-      _ = (∏ i ∈ t, (-ξ i)) * (z⁻¹) ^ j := by rw [prod_const, htc]
+      _ = (∏ i ∈ t, (-ξ i)) * (z⁻¹) ^ j := by simp_all
   have hH_deriv :
       (∑ j ∈ range (m + 1), C (G.coeff (n - j)) * X ^ (n - j)).derivative.eval z =
       (n : ℂ) * z ^ (n - 1) * LComplex n m F := by
     rw [map_sum, eval_finsetSum, LComplex, mul_sum]
     refine sum_congr rfl fun j hj => ?_
-    have hjm : j ≤ m := by have := mem_range.mp hj; omega
-    have hnj_pos : 1 ≤ n - j := by omega
-    have hnj_sub : n - j = (n - j - 1) + 1 := by omega
+    have hjm : j ≤ m := by grind
     rw [derivative_C_mul, derivative_X_pow, eval_mul, eval_C, eval_mul, eval_C, eval_pow, eval_X]
     have hG_coeff := (hratio j hjm).symm
     have hpow_z : z ^ (n - j - 1) = z ^ (n - 1) * (z⁻¹) ^ j := by
@@ -664,20 +628,19 @@ private lemma h3_main :
       positivity : (0 : ℝ) < ((n - 1 : ℕ) : ℝ))]
     have hnat : 223 * (n - 1) ≤ 256 * m := by omega
     have hR : (223 : ℝ) * ((n - 1 : ℕ) : ℝ) ≤ 256 * (m : ℝ) := by exact_mod_cast hnat
-    linarith
+    grind
   have ht₀_pos : 0 < t₀ := lt_of_lt_of_le (by norm_num) ht₀_ge
   have ht₀z_ge : ∀ i : Fin m, (1 / 4 : ℝ) ≤ t₀ * ‖z‖ - ‖ξ i‖ := by
     intro i
     have h1 : (223 / 256 : ℝ) * (19 / 20) ≤ t₀ * ‖z‖ :=
       mul_le_mul ht₀_ge hz (by norm_num) (by positivity)
-    have h2 := hξ_max i
-    linarith
+    grind
   have hden_ge : ∀ i : Fin m, (1 / 4 : ℝ) ≤ ‖(t₀ : ℂ) * z - ξ i‖ := by
     intro i
     have htri : ‖(t₀ : ℂ) * z‖ - ‖ξ i‖ ≤ ‖(t₀ : ℂ) * z - ξ i‖ := norm_sub_norm_le _ _
     have hnorm : ‖(t₀ : ℂ) * z‖ = t₀ * ‖z‖ := by
       rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ht₀_pos.le]
-    linarith [ht₀z_ge i]
+    grind
   have hden_ne : ∀ i : Fin m, (t₀ : ℂ) * z - ξ i ≠ 0 := fun i =>
     norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) (hden_ge i))
   set c : Fin m → ℂ := fun i => ξ i / ((t₀ : ℂ) * z - ξ i) with hc_def
@@ -732,7 +695,6 @@ private lemma h3_main :
       have htri : ‖(1 : ℂ)‖ - ‖ξ i / ((t₀ : ℂ) * z)‖ ≤ ‖1 - ξ i / ((t₀ : ℂ) * z)‖ :=
         norm_sub_norm_le _ _
       rw [norm_one, norm_div, norm_mul, Complex.norm_real, Real.norm_of_nonneg ht₀_pos.le] at htri
-      have htz_pos : 0 < t₀ * ‖z‖ := mul_pos ht₀_pos hz_pos
       have hmargin := ht₀z_ge i
       have hdiff_pos : 0 < t₀ * ‖z‖ - ‖ξ i‖ := lt_of_lt_of_le (by norm_num) hmargin
       have hfrac : 1 - ‖ξ i‖ / (t₀ * ‖z‖) = (1 + ‖ξ i‖ / (t₀ * ‖z‖ - ‖ξ i‖))⁻¹ := by
@@ -748,7 +710,7 @@ private lemma h3_main :
       have hinv : Real.exp (-(4 * ‖ξ i‖)) ≤ (1 + ‖ξ i‖ / (t₀ * ‖z‖ - ‖ξ i‖))⁻¹ := by
         rw [Real.exp_neg]
         exact inv_anti₀ (by positivity) hexp
-      linarith
+      grind
     calc Real.exp (-(46 / 5 : ℝ))
         ≤ Real.exp (-(4 * ∑ i : Fin m, ‖ξ i‖)) := by
           apply Real.exp_le_exp.mpr
@@ -777,7 +739,7 @@ private lemma h3_main :
     have htri : 1 - ‖T‖ ≤ ‖(1 : ℂ) + T‖ := by
       have h := norm_sub_norm_le (1 : ℂ) (-T)
       simp only [sub_neg_eq_add, norm_one, norm_neg] at h
-      exact h
+      omega
     have hT_le : ‖T‖ ≤ 1 / 25 := by
       have hs_ne : (univ : Finset (Fin m)).Nonempty := ⟨⟨0, hm_pos⟩, mem_univ _⟩
       calc ‖T‖ ≤ ∑ j ∈ Icc 2 m,
@@ -797,7 +759,6 @@ private lemma h3_main :
                     esymm_mean_bound (univ : Finset (Fin m)) hs_ne (fun i => ‖c i‖)
                       (fun i _ => norm_nonneg _) j (by simpa [Fintype.card_fin] using hjm)
               _ ≤ (m.choose j : ℝ) * ((46 / 5 : ℝ) / (m : ℝ)) ^ j := by
-                  have hnn : 0 ≤ ∑ i : Fin m, ‖c i‖ := sum_nonneg fun i _ => norm_nonneg _
                   gcongr
         _ ≤ 1 / 25 := tail_sum_bound n k hn hk hkn
     linarith
