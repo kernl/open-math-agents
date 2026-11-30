@@ -33,15 +33,14 @@ theorem period (n : ℕ) :
   obtain ⟨h1, h2⟩ := window n
   simp only [step]
   constructor
-  · linear_combination (products n).1 * h1
-  · linear_combination (products n).2 * h1 + (products n).1 * h2
+  · grind
+  · grind
 
 theorem rec (m : ℕ) : a (m + 4) = 6 * a (m + 2) - 9 * a m := by
   obtain ⟨p1, e1⟩ := period m
   obtain ⟨p2, e2⟩ := period (m + 2)
   unfold a
-  rw [show m + 4 = m + 2 + 2 by ring, e2, e1, p1]
-  ring
+  grind
 
 end PA203231
 
@@ -54,9 +53,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a203231.main := by
     have hexp : ((1 - C 3 * X ^ 2 : ℤ⟦X⟧)) ^ 2 * mk OMA.S_oeis_a203231.a =
         mk OMA.S_oeis_a203231.a - C 6 * (X ^ 2 * mk OMA.S_oeis_a203231.a) +
           C 9 * (X ^ 4 * mk OMA.S_oeis_a203231.a) := by
-      have hA : (C 6 : ℤ⟦X⟧) = 2 * C 3 := by
-        rw [show (6 : ℤ) = 2 * 3 by norm_num, map_mul]; rfl
-      have hB : (C 9 : ℤ⟦X⟧) = C 3 * C 3 := by rw [← map_mul]; norm_num
+      have hA : (C 6 : ℤ⟦X⟧) = 2 * C 3 := by norm_num
+      have hB : (C 9 : ℤ⟦X⟧) = C 3 * C 3 := by norm_num
       rw [hA, hB]
       ring
     rw [hexp]
