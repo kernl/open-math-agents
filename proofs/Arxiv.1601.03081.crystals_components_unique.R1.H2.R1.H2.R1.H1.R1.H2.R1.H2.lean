@@ -1,5 +1,4 @@
 import OMAReductions.R_Arxiv_1601_03081_crystals_components_unique_R1_H2_R1_H2_R1_H1_R1_H2_R1
-import Mathlib
 
 /-! Original full statement of scored event Arxiv.1601.03081.crystals_components_unique.R1.H2.R1.H2.R1.H1.R1.H2.R1.H2. Retains unabridged mathematical proofs of all reduction premises. -/
 
@@ -9,14 +8,12 @@ a stronger quotient bound in both remaining cases. -/
 
 namespace OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
 
-private theorem first_component_bound {g y z : ℕ}
+theorem first_component_bound {g y z : ℕ}
     (hg : 2 ≤ g) (ho : g*y ≤ z) (hdiv : g+y*z ∣ g*y*z+1) :
     y^2+1 < g := by
   have hmul : g+y*z ∣ g*(g+y*z) := dvd_mul_left _ _
   have hsub := Nat.dvd_sub hmul hdiv
-  have hdiff : g*(g+y*z)-(g*y*z+1)=g^2-1 := by
-    have heq : g*(g+y*z)=g*y*z+g^2 := by ring
-    omega
+  have hdiff : g*(g+y*z)-(g*y*z+1)=g^2-1 := by grind
   rw [hdiff] at hsub
   have hsq : 1 < g^2 := by nlinarith
   have hs : g+y*z ≤ g^2-1 := Nat.le_of_dvd (by omega) hsub
@@ -27,7 +24,7 @@ private theorem first_component_bound {g y z : ℕ}
   have hmul' := Nat.mul_le_mul_left g h
   nlinarith only [hs',hgY,hmul']
 
-private theorem scaled_bounds {g y z q k D : ℕ}
+theorem scaled_bounds {g y z q k D : ℕ}
     (hg : 2 ≤ g) (hy : 2 ≤ y) (ho : g*y ≤ z)
     (hgY : y^2+1 < g) (hD : D ≤ y^2-1) (hk : 0 < k)
     (heq : k*((g+y*z)*(g*y+z))=D*(g*y*z+1))
@@ -38,92 +35,62 @@ private theorem scaled_bounds {g y z q k D : ℕ}
   have hzp : 0 < z := lt_of_lt_of_le (Nat.mul_pos hgp hyp) ho
   have hgz : g ≤ k*(g*z) := by
     calc
-      g ≤ g*z := by
-        simpa using Nat.mul_le_mul_left g (show 1 ≤ z by omega)
-      _ ≤ k*(g*z) := by
-        simpa using Nat.mul_le_mul_right (g*z) (show 1 ≤ k by omega)
+      g ≤ g*z := by aesop
+      _ ≤ k*(g*z) := by aesop
   have hsmall : D < k*(g*z) := by omega
-  have hprod : k*(y*z)*(z+g*y)+k*(g*z)+k*g^2*y =
-      D*(g*y*z)+D := by nlinarith only [heq]
   have hless : k*(z+g*y) < g*D := by
     by_contra! h
     have hh := Nat.mul_le_mul_left (y*z) h
-    nlinarith only [hh,hprod,hsmall,Nat.zero_le (k*g^2*y)]
+    grind
   refine ⟨hless, ?_⟩
-  have hleft := Nat.mul_lt_mul_of_pos_left hless (Nat.mul_pos hyp hzp)
   have hright := Nat.mul_le_mul_left (k*g*y^2) (show g*y+z ≤ 2*z by omega)
   have hden : g*y*z < (g*y+1)*(z+1) := by nlinarith
   have hqgyz := Nat.mul_lt_mul_of_pos_left hden hq
   rw [← hquot] at hqgyz
   have hscaled := Nat.mul_lt_mul_of_pos_left hqgyz (Nat.mul_pos hk hyp)
-  have hout : (k*y*q)*(g*y*z)<(D+2*k*y)*(g*y*z) := by
-    nlinarith only [hleft,hright,hscaled]
+  have hout : (k*y*q)*(g*y*z)<(D+2*k*y)*(g*y*z) := by grind
   exact Nat.lt_of_mul_lt_mul_right hout
 
-private theorem scaled_quotient_lower {g y z q k D r : ℕ}
+theorem scaled_quotient_lower {g y z q k D r : ℕ}
     (hg : 2 ≤ g) (hy : 4 ≤ y) (hz : 0 < z) (hk : 0 < k)
     (hgY : y^2+1 < g) (hD : D ≤ y^2-1) (hscale : k*(z+g*y) < g*D)
     (hp : k*((g+y*z)*(g*y+z)) = D*(g*y*z+1))
     (hr : (g*y+z)*r = g*y*z+1)
     (hq : (g*y+z)^2 = q*((g*y+1)*(z+1))) : D+k*y < k*y*q := by
   have hsum : 0 < g*y+z := by positivity
-  have hden : (g*y+1)*(z+1) = (g*y+z)*(r+1) := by
-    nlinarith only [hr]
-  have hq' : g*y+z = q*(r+1) := by
-    apply Nat.eq_of_mul_eq_mul_left hsum
-    rw [hden] at hq
-    nlinarith only [hq]
-  have hr' : k*(g+y*z)=D*r := by
-    apply Nat.eq_of_mul_eq_mul_left hsum
-    nlinarith only [hp, congrArg (D*·) hr]
-  have hmatch : q*(k*(g+y*z)+D)=D*(g*y+z) := by
-    rw [hr']
-    nlinarith only [congrArg (D*·) hq']
+  have hden : (g*y+1)*(z+1) = (g*y+z)*(r+1) := by grind
+  have hq' : g*y+z = q*(r+1) := by nlinarith
+  have hr' : k*(g+y*z)=D*r := by nlinarith
+  have hmatch : q*(k*(g+y*z)+D)=D*(g*y+z) := by grind
   have hDy : D ≤ y^2 := by omega
-  have hdkg : D ≤ k*g := by
-    have hkg : g ≤ k*g := by
-      simpa only [one_mul] using Nat.mul_le_mul_right g (show 1 ≤ k by omega)
-    exact le_trans (by omega) hkg
-  have hdksq : D ≤ k*y^2 := by
-    have hyk : y^2 ≤ k*y^2 := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (y^2) (show 1 ≤ k by omega)
-    exact hDy.trans hyk
+  have hdkg : D ≤ k*g := by nlinarith
+  have hdksq : D ≤ k*y^2 := by nlinarith
   have hyprod := Nat.mul_le_mul_right y (show 2 ≤ y by omega)
-  have hycube : 3*y^2 < y^3 := by
-    have hk' := Nat.mul_lt_mul_of_pos_right (show 3 < y by omega)
-      (show 0 < y^2 by positivity)
-    nlinarith only [hk']
-  have hsumY : 2*y^2+2*y < y^3 := by
-    nlinarith only [hyprod,hycube]
+  have hycube : 3*y^2 < y^3 := by nlinarith
+  have hsumY : 2*y^2+2*y < y^3 := by grind
   have hsmall : D*k*g + D^2 + k^2*y*g + k*y*D < k^2*g*y^3 := by
     have hBd := Nat.mul_le_mul_left D hdkg
     have hBy := Nat.mul_le_mul_left (k*y) hdkg
     have hBtwo := Nat.mul_le_mul_left (2*k*g) hdksq
     have hScaledY := Nat.mul_lt_mul_of_pos_left hsumY (show 0 < k^2*g by positivity)
-    nlinarith only [hBd,hBy,hBtwo,hScaledY]
+    grind
   have hzscale := Nat.mul_lt_mul_of_pos_left hscale (show 0 < k*y^2 by positivity)
   have hcross : (D+k*y)*(k*(g+y*z)+D) < (k*y*q)*(k*(g+y*z)+D) := by
     have hqscale := congrArg (fun n => k*y*n) hmatch
-    nlinarith only [hzscale,hsmall,hqscale]
+    grind
   exact Nat.lt_of_mul_lt_mul_right hcross
 
-private theorem quotient_eq_of_interval {D s q : ℕ} (hs : 0 < s)
+theorem quotient_eq_of_interval {D s q : ℕ} (hs : 0 < s)
     (hlo : D+s < s*q) (hhi : s*q < D+2*s) :
     q = D/s+2 := by
   have hlow : s*(D/s) ≤ D := Nat.mul_div_le D s
   have hhigh : D < s*(D/s+1) := by
     nlinarith only [Nat.div_add_mod D s, Nat.mod_lt D hs]
-  have hqlo : D/s+2 ≤ q := by
-    by_contra! hn
-    have h := Nat.mul_le_mul_left s (show q ≤ D/s+1 by omega)
-    nlinarith only [h,hlo,hlow]
-  have hqhi : q ≤ D/s+2 := by
-    by_contra! hn
-    have h := Nat.mul_le_mul_left s (show D/s+3 ≤ q by omega)
-    nlinarith only [h,hhi,hhigh]
+  have hqlo : D/s+2 ≤ q := by nlinarith
+  have hqhi : q ≤ D/s+2 := by nlinarith
   omega
 
-private theorem cofactor_gap_bound {g y z q k D : ℕ}
+theorem cofactor_gap_bound {g y z q k D : ℕ}
     (hg : 0 < g) (hy : 0 < y) (ho : g*y ≤ z) (hq : 5 ≤ q)
     (he : (g*y+z)^2 = q*((g*y+1)*(z+1)))
     (hscale : k*(z+g*y) < g*D) (hlo : D+k*y < k*y*q) :
@@ -132,9 +99,7 @@ private theorem cofactor_gap_bound {g y z q k D : ℕ}
   let w := k*y*(q-1)-D
   have ha := Nat.mul_add (k*y) (q-1) 1
   rw [show q-1+1=q by omega, mul_one] at ha
-  have hw : w+D=k*y*(q-1) := by
-    dsimp [w]
-    exact Nat.sub_add_cancel (by omega)
+  have hw : w+D=k*y*(q-1) := by omega
   have hwpos : 0 < w := by omega
   have hz : 0 < z := lt_of_lt_of_le (Nat.mul_pos hg hy) ho
   have hden : (g*y)*z < (g*y+1)*(z+1) := by nlinarith
@@ -143,26 +108,16 @@ private theorem cofactor_gap_bound {g y z q k D : ℕ}
   have hgyz := Nat.mul_le_mul_left (g*y) ho
   have hg1 : (q-3)*(g*y)*z < z*z := by
     have hsub := congrArg (fun n => n*(g*y)*z) (show q-3+3=q by omega)
-    nlinarith only [hsub,hqcomp,hgyz]
+    grind
   have hg2 := Nat.lt_of_mul_lt_mul_right hg1
-  have hscaledq := Nat.mul_lt_mul_of_pos_left hqcomp (show 0 < k*y by
-    have : 0 < k := by
-      by_contra! h
-      have hk0 : k=0 := by omega
-      simp [hk0] at hlo
-    positivity)
   have hscaledz := Nat.mul_lt_mul_of_pos_left hscale (Nat.mul_pos hy hz)
-  have hbetter : (w*z)*(g*y) < (k*g*y^2)*(g*y) := by
-    have hWscaled := congrArg (fun n => n*(g*y*z)) hw
-    have hAscaled := congrArg (fun n => n*(g*y*z)) ha
-    nlinarith only [hscaledq,hscaledz,hWscaled,hAscaled]
+  have hbetter : (w*z)*(g*y) < (k*g*y^2)*(g*y) := by nlinarith
   have hWz := Nat.lt_of_mul_lt_mul_right hbetter
   have hWq := Nat.mul_lt_mul_of_pos_left hg2 hwpos
-  have hWend : ((q-3)*w)*(g*y) < (k*y)*(g*y) := by
-    nlinarith only [hWz,hWq]
+  have hWend : ((q-3)*w)*(g*y) < (k*y)*(g*y) := by grind
   exact ⟨hwpos, Nat.lt_of_mul_lt_mul_right hWend⟩
 
-private theorem quotient_le_cofactor_product {y q k D m : ℕ} (hy : 2 ≤ y)
+theorem quotient_le_cofactor_product {y q k D m : ℕ} (hy : 2 ≤ y)
     (hq : 5 ≤ q) (hm : 2 ≤ m) (hD : y^2-1=D*m)
     (hWpos : 0 < k*y*(q-1)-D) (hgap : (q-3)*(k*y*(q-1)-D)<k*y) :
     q ≤ m*k+2 := by
@@ -175,8 +130,7 @@ private theorem quotient_le_cofactor_product {y q k D m : ℕ} (hy : 2 ≤ y)
   have hD' : D*m+1=y^2 := by
     have hy2 : 1 ≤ y^2 := by nlinarith
     omega
-  have hbalance : m*w+y*y=1+y*(m*k*(q-1)) := by
-    nlinarith only [congrArg (m*·) hw,hD']
+  have hbalance : m*w+y*y=1+y*(m*k*(q-1)) := by grind
   have hres := congrArg (fun n => n % y) hbalance
   have hres' : (m*w)%y=1 := by
     have hy1 : 1 % y = 1 := Nat.mod_eq_of_lt (by omega)
@@ -187,8 +141,7 @@ private theorem quotient_le_cofactor_product {y q k D m : ℕ} (hy : 2 ≤ y)
     · rw [Nat.mod_eq_of_lt hlt] at hres'
       have hmw := Nat.mul_le_mul_left m (show 1 ≤ w by omega)
       omega
-    · rw [heq, Nat.mod_self] at hres'
-      omega
+    · aesop
   have hl := Nat.mul_le_mul_right (q-3) hWlarge
   have hstrict := Nat.mul_lt_mul_of_pos_left hgap (show 0 < m by omega)
   by_contra! hn
@@ -197,16 +150,16 @@ private theorem quotient_le_cofactor_product {y q k D m : ℕ} (hy : 2 ≤ y)
   have hmul := Nat.mul_le_mul_right y hqbound
   nlinarith only [hl,hstrict,hmul,Nat.zero_le (q-3)]
 
-private theorem quotient_square_bound {y q k D m : ℕ} (hq : 2 ≤ q)
+theorem quotient_square_bound {y q k D m : ℕ} (hq : 2 ≤ q)
     (hm : 0 < m) (hD : D*m < y^2) (hupper : k*y*q < D+2*k*y)
     (hcofactor : q ≤ m*k+2) : (q-2)^2 < y := by
   have hsub : q-2+2=q := by omega
   have hs := congrArg (fun n => k*y*n) hsub
-  have hu : k*y*(q-2) < D := by nlinarith only [hupper,hs]
+  have hu : k*y*(q-2) < D := by grind
   have hm' := Nat.mul_lt_mul_of_pos_right hu hm
   have hsuble : q-2 ≤ m*k := by omega
   have hscaled := Nat.mul_le_mul_right (y*(q-2)) hsuble
-  have hh : (q-2)^2*y < y*y := by nlinarith only [hD,hm',hscaled]
+  have hh : (q-2)^2*y < y*y := by grind
   exact Nat.lt_of_mul_lt_mul_right hh
 
 /-- The product plus one is the least common multiple of the two sums. -/
@@ -257,25 +210,17 @@ theorem main : H1 → H2 → OMA.R_Arxiv_1601_03081_crystals_components_unique_R
   have hgy2 : 1 < g*y := by nlinarith
   have hz2 : 1 < z := by omega
   obtain ⟨k,hk⟩ := Nat.lcm_dvd hfirst hsecond
-  have hkpos : 0 < k := by
-    by_contra! hk0
-    have he : k=0 := by omega
-    simp [he] at hk
+  have hkpos : 0 < k := by grind
   obtain ⟨r,hr,he,_⟩ := CrystalVieta.odd_crystal_factor (hgo.mul hyo) hzo
     hgy2 hz2 (by omega) hquot
   have hkodd : Odd k := by
     obtain ⟨u,hu⟩ := Nat.dvd_lcm_right (g+y*z) (g*y+z)
-    have hcancel : (g*y+z)*r=(g*y+z)*(u*k) := by
-      calc
-        (g*y+z)*r = g*y*z+1 := he
-        _ = ((g+y*z).lcm (g*y+z))*k := hk
-        _ = (g*y+z)*(u*k) := by rw [hu, mul_assoc]
+    have hcancel : (g*y+z)*r=(g*y+z)*(u*k) := by grind
     have hrk : r=u*k := Nat.eq_of_mul_eq_mul_left (by omega) hcancel
-    exact hr.of_dvd_nat ⟨u, by simpa [Nat.mul_comm] using hrk⟩
+    grind
   have hp : k*((g+y*z)*(g*y+z))=D*(g*y*z+1) := by
     calc
-      k*((g+y*z)*(g*y+z))=k*(D*((g+y*z).lcm (g*y+z))) := by
-        rw [Nat.gcd_mul_lcm]
+      k*((g+y*z)*(g*y+z))=k*(D*((g+y*z).lcm (g*y+z))) := by aesop
       _ = D*((g+y*z).lcm (g*y+z)*k) := by ring
       _ = D*(g*y*z+1) := by rw [← hk]
   have hgY := first_component_bound hg2 ho hfirst
@@ -290,13 +235,10 @@ theorem main : H1 → H2 → OMA.R_Arxiv_1601_03081_crystals_components_unique_R
     interval_cases m <;> simp_all
   have hy2sq : 2*D < y^2 := by
     have hm' := Nat.mul_le_mul_left D hm2
-    have hsub : y^2-1 < y^2 := by
-      have : 1 ≤ y^2 := by nlinarith
-      omega
-    nlinarith only [hm',hm,hsub]
+    omega
   obtain ⟨hWpos,hGap⟩ := cofactor_gap_bound (show 0 < g by omega)
     (show 0 < y by omega) ho hq hquot hzB hqLower
-  have hcof : (y^2-1)/D=m := by rw [hm, Nat.mul_div_cancel_left _ hDpos]
+  have hcof : (y^2-1)/D=m := by simp_all
   have hQm := quotient_le_cofactor_product hy2 hq hm2 hm hWpos hGap
   have hDmul : D*m < y^2 := by omega
   have hqSquare := quotient_square_bound (by omega) (by omega) hDmul hqB hQm
@@ -307,7 +249,7 @@ theorem main : H1 → H2 → OMA.R_Arxiv_1601_03081_crystals_components_unique_R
     have hqB' : 2*q ≤ y+3 := by
       by_contra! h
       have hh := Nat.mul_le_mul_left y (show y+4 ≤ 2*q by omega)
-      nlinarith only [hh,hy2sq,hqB]
+      grind
     exact hOne g y z d q hg hy hgo hyo hzo ho hcr hd hdb hde hdc hdc'
       hq hquot hgy hgz hyz hfirst hsecond ⟨m,hm⟩ hDl hk.symm hzB hqLower hqB hquotExact hGap hQm hqSquare hqB'
   · have hThree : 3 ≤ k := by
@@ -354,10 +296,9 @@ theorem crystal_lower_g (g y z : ℤ) (hg : 2 ≤ g) (hy : 0 ≤ y) (ho : g*y �
     (hdiv : g + y*z ∣ g*y*z+1) : y^2 < g := by
   have h1 : g + y*z ∣ g^2 - 1 := by
     have h2 : g + y*z ∣ g*(g + y*z) - (g*y*z+1) := dvd_sub (dvd_mul_left _ _) hdiv
-    have h3 : g*(g + y*z) - (g*y*z+1) = g^2 - 1 := by ring
-    rwa [h3] at h2
+    grind
   have h4 : g + y*z ≤ g^2 - 1 := Int.le_of_dvd (by nlinarith) h1
-  have h5 : g*y^2 ≤ y*z := by nlinarith [mul_le_mul_of_nonneg_left ho hy]
+  have h5 : g*y^2 ≤ y*z := by nlinarith
   by_contra! h6
   nlinarith [mul_le_mul_of_nonneg_left h6 (by omega : (0:ℤ) ≤ g)]
 
@@ -396,19 +337,14 @@ theorem crystal_neg_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
   have hE1 : y^2*D*E ≤ y^2*D*(-1) := mul_le_mul_of_nonneg_left (by omega) hyD.le
   have hsmall : k*q*(t*y+k) < y^2*D := by
     have h1 : k*q*(t*y+k) = (q*t)*(k*y) + k^2*q := by ring
-    have h2 : (q*t)*(k*y) < 4*(k*y)*(k*y) := by
-      have := mul_lt_mul_of_pos_right hqt (by linarith : (0:ℤ) < k*y)
-      linarith
+    have h2 : (q*t)*(k*y) < 4*(k*y)*(k*y) := by aesop
     have h3 : k^2*q ≤ k^2*y := mul_le_mul_of_nonneg_left hqy (by positivity)
     have h4 : k^2*y ≤ (k*y)*(k*y) := by nlinarith
     have h5 : 5*((k*y)*(k*y)) ≤ y^2*(3*(k*y)) := by nlinarith
     have h6 : y^2*(3*(k*y)) < y^2*D := mul_lt_mul_of_pos_left hD3 (by positivity)
     linarith
-  have hC2neg : C2 < 0 := by rw [hC2]; linarith
-  have hg2 : 0 < g^2 := pow_pos hgpos 2
-  have hC1g : C1*g < C0 := by linarith [mul_neg_of_neg_of_pos hC2neg hg2]
+  have hC1g : C1*g < C0 := by nlinarith
   have hsq : 0 < (k*y+t)^2 := pow_pos (by linarith) 2
-  have hC0hi : C0 < k*q^2*y*D := by rw [hC0]; linarith
   have hC0hi2 : k*q^2*y*D ≤ k*q^2*y*(k*q*y) :=
     mul_le_mul_of_nonneg_left hDhi.le (by positivity)
   have hinner : k^2*y^3 ≤
@@ -416,14 +352,11 @@ theorem crystal_neg_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
     have h1 : (q-1)*t < 3*(k*y) := by linarith
     have h2 : (q-1)*k*t*y^2 ≤ 3*k^2*y^3 := by
       have := mul_le_mul_of_nonneg_left h1.le (by positivity : (0:ℤ) ≤ k*y^2)
-      have e1 : k*y^2*((q-1)*t) = (q-1)*k*t*y^2 := by ring
-      have e2 : k*y^2*(3*(k*y)) = 3*k^2*y^3 := by ring
-      linarith
+      grind
     have h3 : (2*q-1)*k^2*y ≤ 2*k^2*y^2 := by
       have h31 : (2*q-1) ≤ 2*y := by linarith
       have := mul_le_mul_of_nonneg_right h31 (by positivity : (0:ℤ) ≤ k^2*y)
-      have e1 : 2*y*(k^2*y) = 2*k^2*y^2 := by ring
-      linarith
+      grind
     have h4 : 0 ≤ t^2*y := by positivity
     have h5 : 0 ≤ k*t := by positivity
     have h6 : 3*k^2*y^3 + 2*k^2*y^2 + k^2*y^3 ≤ k^2*q*y^3 := by
@@ -431,20 +364,15 @@ theorem crystal_neg_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
       have h62 : k^2*y^2*2 ≤ k^2*y^2*y := mul_le_mul_of_nonneg_left (by linarith) h61
       have h63 : 5*(k^2*y^2*y) ≤ q*(k^2*y^2*y) :=
         mul_le_mul_of_nonneg_right hq (by positivity)
-      have e1 : k^2*y^2*y = k^2*y^3 := by ring
-      have e2 : q*(k^2*y^2*y) = k^2*q*y^3 := by ring
-      linarith
+      grind
     linarith
-  have hC1lo : q*(k^2*y^3) ≤ C1 := by
-    rw [hC1]; exact mul_le_mul_of_nonneg_left hinner (by linarith)
+  have hC1lo : q*(k^2*y^3) ≤ C1 := by nlinarith
   have hC1g2 : q*(k^2*y^3)*g ≤ C1*g := mul_le_mul_of_nonneg_right hC1lo hgpos.le
   have hfin : k*q^2*y*(k*q*y) ≤ q*(k^2*y^3)*g := by
     have h1 : q^2 ≤ y*g := by nlinarith
     have h2 : 0 ≤ q*k^2*y^2 := by positivity
     have := mul_le_mul_of_nonneg_left h1 h2
-    have e1 : q*k^2*y^2*q^2 = k*q^2*y*(k*q*y) := by ring
-    have e2 : q*k^2*y^2*(y*g) = q*(k^2*y^3)*g := by ring
-    linarith
+    grind
   linarith
 
 theorem crystal_pos_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 ≤ y)
@@ -462,15 +390,8 @@ theorem crystal_pos_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
   have hyD : 0 < y^2*D := by positivity
   have hC0pos : 0 < C0 := by
     have := crystal_C0_pos y q k t D hq ht1 htk hky hD3
-    rw [hC0]; linarith
-  have hC2lo : y^2*D ≤ C2 := by
-    rw [hC2]
-    have h1 : y^2*D*1 ≤ y^2*D*E := mul_le_mul_of_nonneg_left (by omega) hyD.le
-    have h2 : 0 ≤ k*q*(t*y+k) := by
-      have : 0 ≤ t*y+k := by positivity
-      have : 0 ≤ q := by linarith
-      positivity
-    linarith
+    omega
+  have hC2lo : y^2*D ≤ C2 := by nlinarith
   have hinner : k^2*q*y^3 - (q-1)*k*t*y^2 + t^2*y - (2*q-1)*k^2*y + k*t ≤
       (q+2)*k^2*y^3 := by
     have h1 : t^2 ≤ (k*y)^2 := by nlinarith
@@ -478,24 +399,20 @@ theorem crystal_pos_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
     have h3 : k*t ≤ k*(k*y) := mul_le_mul_of_nonneg_left htk.le hk0
     have h3' : k*(k*y) ≤ k^2*y^3 := by
       have : k^2*y*1 ≤ k^2*y*(y^2) := mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
-      have e1 : k*(k*y) = k^2*y*1 := by ring
-      have e2 : k^2*y*(y^2) = k^2*y^3 := by ring
-      linarith
+      grind
     have h4 : 0 ≤ (q-1)*k*t*y^2 := by
       have : 0 ≤ q-1 := by linarith
       positivity
     have h5 : 0 ≤ (2*q-1)*k^2*y := by
       have : 0 ≤ 2*q-1 := by linarith
       positivity
-    have e1 : (k*y)^2*y = k^2*y^3 := by ring
-    have e2 : (q+2)*k^2*y^3 = k^2*q*y^3 + 2*(k^2*y^3) := by ring
     linarith
   have hC1hi : C1 ≤ q*((q+2)*k^2*y^3) := by
     rw [hC1]; exact mul_le_mul_of_nonneg_left hinner (by linarith)
   have hC2g : C2*g < C1 := by
     have h1 : 0 < g*(C1 - C2*g) := by
-      have e : g*(C1 - C2*g) = C0 := by linear_combination -hT
-      linarith
+      have e : g*(C1 - C2*g) = C0 := by linarith
+      omega
     have h2 := pos_of_mul_pos_right h1 hgpos.le
     linarith
   have hyDg : y^2*D*g ≤ C2*g := mul_le_mul_of_nonneg_right hC2lo hgpos.le
@@ -504,17 +421,11 @@ theorem crystal_pos_case (g y q k t D E C0 C1 C2 : ℤ) (hk : 1 ≤ k) (hy : 33 
   have h7 : q*(q+2)*k < (q-2)*g := by
     have h8 := mul_le_mul_of_nonneg_right h6 hk0
     have h9 := mul_lt_mul_of_pos_left h5 (by linarith : (0:ℤ) < q-2)
-    have e1 : (q-2)*(q+7)*k = (q-2)*((q+7)*k) := by ring
-    linarith
-  have hA1 : 0 < y^2*g*(D - k*y*(q-2)) := by
-    have : 0 < D - k*y*(q-2) := by linarith
-    positivity
+    grind
+  have hA1 : 0 < y^2*g*(D - k*y*(q-2)) := by aesop
   have hA2 : 0 < k*y^3*((q-2)*g - q*(q+2)*k) := by
     have : 0 < (q-2)*g - q*(q+2)*k := by linarith
-    have : 0 < k := by linarith
     positivity
-  have e1 : y^2*g*(D - k*y*(q-2)) + k*y^3*((q-2)*g - q*(q+2)*k)
-      = y^2*D*g - q*((q+2)*k^2*y^3) := by ring
   linarith
 
 theorem crystal_core (g y z q k t m r : ℤ) (hk : 1 ≤ k) (hy : 33 ≤ y) (hq : 5 ≤ q)
@@ -584,7 +495,7 @@ theorem OMA.closed_composition_h1 : OMA.R_Arxiv_1601_03081_crystals_components_u
   have hBpos : 0 < g*y+z := by positivity
   have hA : g + y*z = D*r := by
     apply Nat.eq_of_mul_eq_mul_right hBpos
-    rw [← hgcd, hr]; ring
+    grind
   have hBq : g*y+z = q*(r+1) := by
     apply Nat.eq_of_mul_eq_mul_left hBpos
     have h1 : (g*y+1)*(z+1) = (g*y*z+1) + (g*y+z) := by ring
@@ -592,7 +503,6 @@ theorem OMA.closed_composition_h1 : OMA.R_Arxiv_1601_03081_crystals_components_u
       _ = q*((g*y+1)*(z+1)) := hquot
       _ = (g*y+z)*(q*(r+1)) := by rw [h1, hr]; ring
   obtain ⟨m, hm⟩ := hDd
-  have hy2 : 1089 ≤ y^2 := by nlinarith
   have hm2 : 2 ≤ m := by
     rcases Nat.lt_or_ge m 2 with h | h
     · interval_cases m
@@ -601,22 +511,16 @@ theorem OMA.closed_composition_h1 : OMA.R_Arxiv_1601_03081_crystals_components_u
     · exact h
   have hq1 : 1 ≤ q := by omega
   have hq3 : 3 ≤ q := by omega
-  have hyq : y*(q-1) + y = y*q := by
-    rw [← Nat.mul_succ]; congr 1; omega
+  have hyq : y*(q-1) + y = y*q := by grind [Nat.mul_succ]
   have hle : D ≤ y*(q-1) := by omega
   have hgapZ : ((q:ℤ)-3)*((y:ℤ)*((q:ℤ)-1) - D) < y := by
     have h := (Nat.cast_lt (α := ℤ)).mpr hgap
     push_cast [Nat.cast_sub hle, Nat.cast_sub hq1, Nat.cast_sub hq3] at h
-    exact h
-  have hmZ : (y:ℤ)^2 - 1 = (D:ℤ)*m := by
-    have h := congrArg (fun n : ℕ => (n:ℤ)) hm
-    push_cast [Nat.cast_sub (by omega : 1 ≤ y^2)] at h
-    exact h
+    omega
+  have hmZ : (y:ℤ)^2 - 1 = (D:ℤ)*m := by grind
   have hAZ : (g:ℤ) + y*z = (D:ℤ)*r := by exact_mod_cast hA
   have hBZ : (g:ℤ)*y + z = (q:ℤ)*(r+1) := by exact_mod_cast hBq
   have hgcdZ : (D:ℤ)*(g*y*z+1) = ((g:ℤ)+y*z)*(g*y+z) := by exact_mod_cast hgcd
-  have hloZ : (D:ℤ) + y < y*q := by exact_mod_cast hlo
-  have hhiZ : (y:ℤ)*q < D + 2*y := by exact_mod_cast hhi
   have hfirstZ : (g:ℤ) + y*z ∣ g*y*z+1 := by exact_mod_cast hfirst
   have hgy : (y:ℤ)^2 < g :=
     crystal_lower_g g y z (by exact_mod_cast hg) (by positivity) (by exact_mod_cast ho) hfirstZ
@@ -659,7 +563,6 @@ theorem OMA.closed_composition_h2 : OMA.R_Arxiv_1601_03081_crystals_components_u
       _ = q*((g*y+1)*(z+1)) := hquot
       _ = (g*y+z)*(q*(r+1)) := by rw [h1, hr]; ring
   obtain ⟨m, hm⟩ := hDd
-  have hy2 : 1089 ≤ y^2 := by nlinarith
   have hm2 : 2 ≤ m := by
     rcases Nat.lt_or_ge m 2 with h | h
     · interval_cases m
@@ -669,26 +572,18 @@ theorem OMA.closed_composition_h2 : OMA.R_Arxiv_1601_03081_crystals_components_u
   have hq1 : 1 ≤ q := by omega
   have hq3 : 3 ≤ q := by omega
   have h3k : 3*k < y := by
-    have h1 : 3*k*y < y*y := by
-      have : y^2 = y*y := by ring
-      omega
+    have h1 : 3*k*y < y*y := by grind
     exact Nat.lt_of_mul_lt_mul_right h1
-  have hyq : k*y*(q-1) + k*y = k*y*q := by
-    rw [← Nat.mul_succ]; congr 1; omega
+  have hyq : k*y*(q-1) + k*y = k*y*q := by grind [Nat.mul_succ]
   have hle : D ≤ k*y*(q-1) := by omega
   have hgapZ : ((q:ℤ)-3)*((k:ℤ)*y*((q:ℤ)-1) - D) < k*y := by
     have h := (Nat.cast_lt (α := ℤ)).mpr hgap
     push_cast [Nat.cast_sub hle, Nat.cast_sub hq1, Nat.cast_sub hq3] at h
-    exact h
-  have hmZ : (y:ℤ)^2 - 1 = (D:ℤ)*m := by
-    have h := congrArg (fun n : ℕ => (n:ℤ)) hm
-    push_cast [Nat.cast_sub (by omega : 1 ≤ y^2)] at h
-    exact h
+    omega
+  have hmZ : (y:ℤ)^2 - 1 = (D:ℤ)*m := by grind
   have hAZ : (k:ℤ)*(g + y*z) = (D:ℤ)*r := by exact_mod_cast hA
   have hBZ : (g:ℤ)*y + z = (q:ℤ)*(r+1) := by exact_mod_cast hBq
   have hgcdZ : (D:ℤ)*(g*y*z+1) = (k:ℤ)*(((g:ℤ)+y*z)*(g*y+z)) := by exact_mod_cast hgcd
-  have hloZ : (D:ℤ) + k*y < k*y*q := by exact_mod_cast hlo
-  have hhiZ : (k:ℤ)*y*q < D + 2*k*y := by exact_mod_cast hhi
   have hfirstZ : (g:ℤ) + y*z ∣ g*y*z+1 := by exact_mod_cast hfirst
   have hgy : (y:ℤ)^2 < g :=
     crystal_lower_g g y z (by exact_mod_cast hg) (by positivity) (by exact_mod_cast ho) hfirstZ
