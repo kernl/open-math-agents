@@ -1,5 +1,4 @@
 import OMAReductions.R_PoincareConjecture_poincare_conjecture_variants_dimension_two_R1_H4_R1
-import Mathlib
 
 -- Step PoincareConjecture.poincare_conjecture.variants.dimension_two.R1.H4.R1.H3: hypothesis H3 of reduction PoincareConjecture.poincare_conjecture.variants.dimension_two.R1.H4.R1
 -- Credit: @ivillar
@@ -22,12 +21,7 @@ theorem OMA.solution : OMA.R_PoincareConjecture_poincare_conjecture_variants_dim
     rw [Set.mem_singleton_iff] at hr
     subst hr
     rw [FreeGroup.lift_mk]
-    have hmap : w.map (fun x : Fin k × Bool => cond x.2 g g⁻¹) = List.replicate w.length g := by
-      apply List.eq_replicate_iff.mpr
-      refine ⟨by simp, ?_⟩
-      intro b hb
-      obtain ⟨x, -, rfl⟩ := List.mem_map.mp hb
-      cases x.2 <;> simp [hg]
+    have hmap : w.map (fun x : Fin k × Bool => cond x.2 g g⁻¹) = List.replicate w.length g := by aesop
     rw [hmap, List.prod_replicate, hw, pow_mul]
     have : g ^ 2 = 1 := by decide
     rw [this, one_pow]
