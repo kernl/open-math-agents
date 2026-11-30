@@ -1,6 +1,4 @@
 import OMAReductions.R_ManickamMiklosSinghiConjecture_manickam_miklos_singhi_conjecture_variants_pokrovskiy_R1_H2_R1
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-! # Cyclic restricted sumset bound (Pokrovskiy Claim 5.10)
 
@@ -24,12 +22,12 @@ namespace MMSPokrovskiyH1
 
 open Finset
 
-private lemma card_symmDiff_eq_sdiff_add {α : Type*} [DecidableEq α] (s t : Finset α) :
+lemma card_symmDiff_eq_sdiff_add {α : Type*} [DecidableEq α] (s t : Finset α) :
     (symmDiff s t).card = (s \ t).card + (t \ s).card := by
   rw [Finset.symmDiff_def, Finset.card_union_of_disjoint]
   exact Finset.disjoint_left.mpr fun x hx hy => (Finset.mem_sdiff.mp hx).2 (Finset.mem_sdiff.mp hy).1
 
-private lemma card_symmDiff_triangle {α : Type*} [DecidableEq α] (s t u : Finset α) :
+lemma card_symmDiff_triangle {α : Type*} [DecidableEq α] (s t u : Finset α) :
     (symmDiff s u).card ≤ (symmDiff s t).card + (symmDiff t u).card := by
   calc
     (symmDiff s u).card ≤ (symmDiff s t ∪ symmDiff t u).card := by
@@ -39,28 +37,13 @@ private lemma card_symmDiff_triangle {α : Type*} [DecidableEq α] (s t u : Fins
       tauto
     _ ≤ (symmDiff s t).card + (symmDiff t u).card := Finset.card_union_le _ _
 
-private lemma card_symmDiff_image {α β : Type*} [DecidableEq α] [DecidableEq β]
+lemma card_symmDiff_image {α β : Type*} [DecidableEq α] [DecidableEq β]
     (s t : Finset α) {f : α → β} (hf : Function.Injective f) :
     (symmDiff (s.image f) (t.image f)).card = (symmDiff s t).card := by
-  have h : symmDiff (s.image f) (t.image f) = (symmDiff s t).image f := by
-    ext y
-    simp only [Finset.mem_symmDiff, Finset.mem_image]
-    constructor
-    · rintro (⟨⟨x, hx, rfl⟩, hnt⟩ | ⟨⟨x, hx, rfl⟩, hns⟩)
-      · exact ⟨x, Or.inl ⟨hx, fun hxt => hnt ⟨x, hxt, rfl⟩⟩, rfl⟩
-      · exact ⟨x, Or.inr ⟨hx, fun hxs => hns ⟨x, hxs, rfl⟩⟩, rfl⟩
-    · rintro ⟨x, (⟨hxs, hxt⟩ | ⟨hxt, hxs⟩), rfl⟩
-      · left
-        refine ⟨⟨x, hxs, rfl⟩, ?_⟩
-        rintro ⟨x', hx', heq⟩
-        exact hxt (hf heq ▸ hx')
-      · right
-        refine ⟨⟨x, hxt, rfl⟩, ?_⟩
-        rintro ⟨x', hx', heq⟩
-        exact hxs (hf heq ▸ hx')
+  have h : symmDiff (s.image f) (t.image f) = (symmDiff s t).image f := by grind [Finset.mem_symmDiff, Finset.mem_image]
   rw [h, Finset.card_image_of_injective _ hf]
 
-private lemma card_symmDiff_eq_two_mul_sdiff {α : Type*} [DecidableEq α] {s t : Finset α}
+lemma card_symmDiff_eq_two_mul_sdiff {α : Type*} [DecidableEq α] {s t : Finset α}
     (hcard : s.card = t.card) :
     (symmDiff s t).card = 2 * (s \ t).card := by
   have h1 := Finset.card_sdiff_add_card_inter s t
@@ -69,7 +52,7 @@ private lemma card_symmDiff_eq_two_mul_sdiff {α : Type*} [DecidableEq α] {s t 
   rw [card_symmDiff_eq_sdiff_add]
   omega
 
-private lemma sum_translate_sdiff {k : ℕ} [NeZero k] (B F : Finset (Fin k)) :
+lemma sum_translate_sdiff {k : ℕ} [NeZero k] (B F : Finset (Fin k)) :
     ∑ z ∈ F, (B \ B.image (· + z)).card =
       ∑ u ∈ B, (F.image (fun z => u - z) \ B).card := by
   have hstep : ∀ z : Fin k,
@@ -80,44 +63,29 @@ private lemma sum_translate_sdiff {k : ℕ} [NeZero k] (B F : Finset (Fin k)) :
     ext u
     simp only [Finset.mem_sdiff, Finset.mem_image, Finset.mem_filter]
     constructor
-    · rintro ⟨hu, hnot⟩
-      refine ⟨hu, fun hsub => hnot ⟨u - z, hsub, sub_add_cancel u z⟩⟩
-    · rintro ⟨hu, hsub⟩
-      refine ⟨hu, ?_⟩
-      rintro ⟨b, hb, rfl⟩
-      exact hsub (by simpa using hb)
+    · grind
+    · grind
   simp_rw [hstep]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro u _
   rw [← Finset.card_filter]
   refine Finset.card_bij (fun z _ => u - z) ?_ ?_ ?_
-  · intro z hz
-    simp only [Finset.mem_filter] at hz
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_image.mpr ⟨z, hz.1, rfl⟩, hz.2⟩
-  · intro z₁ _ z₂ _ h
-    simpa using congrArg (fun w => u - w) h
-  · intro w hw
-    obtain ⟨hwimg, hwnot⟩ := Finset.mem_sdiff.mp hw
-    obtain ⟨z, hzF, rfl⟩ := Finset.mem_image.mp hwimg
-    exact ⟨z, Finset.mem_filter.mpr ⟨hzF, hwnot⟩, rfl⟩
+  · simp
+  · simp
+  · aesop
 
-private lemma antipodal_card_eq {k : ℕ} [NeZero k] (B : Finset (Fin k))
+lemma antipodal_card_eq {k : ℕ} [NeZero k] (B : Finset (Fin k))
     (hB : ∀ u, u ∈ B ∨ -u ∈ B) :
     2 * B.card = k + (B ∩ B.image (- ·)).card := by
-  have hunion : B ∪ B.image (- ·) = Finset.univ := by
-    ext u
-    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, iff_true]
-    rcases hB u with hu | hnu
-    · exact Or.inl hu
-    · exact Or.inr ⟨-u, hnu, neg_neg u⟩
+  have hunion : B ∪ B.image (- ·) = Finset.univ := by grind
   have hneg : (B.image (- ·)).card = B.card :=
     Finset.card_image_of_injective B neg_injective
   have hci := Finset.card_union_add_card_inter B (B.image (- ·))
   rw [hunion, Finset.card_univ, Fintype.card_fin, hneg] at hci
   omega
 
-private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
+lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
     (S : Finset (Fin k × Fin k))
     (hS : S ⊆ A ×ˢ B)
     (hA : ∀ u, u ∈ A ∨ -u ∈ A)
@@ -127,7 +95,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
   classical
   have hkpos : 0 < k := NeZero.pos k
   by_contra hlt
-  have hlt : 5 * (S.image (fun p => p.1 + p.2)).card < 3 * k := Nat.lt_of_not_ge hlt
   set U := S.image (fun p => p.1 + p.2)
   set E := A ×ˢ B \ S
   have hAcard : k ≤ 2 * A.card := by
@@ -151,16 +118,13 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
         · intro a ha
           obtain ⟨haA, haB⟩ := Finset.mem_inter.mp ha
           obtain ⟨b, hbB, hba⟩ := Finset.mem_image.mp haB
-          have hxb : x - a = b := by
-            rw [← hba]
-            abel
+          have hxb : x - a = b := by grind
           have hmemAB : (a, x - a) ∈ A ×ˢ B := Finset.mem_product.mpr ⟨haA, hxb ▸ hbB⟩
           have hsumx : a + (x - a) = x := add_sub_cancel a x
           have hnotS : (a, x - a) ∉ S := fun hmemS =>
             hxU (Finset.mem_image.mpr ⟨(a, x - a), hmemS, hsumx⟩)
           exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hmemAB, hnotS⟩, hsumx⟩
-        · intro a₁ _ a₂ _ h
-          exact (Prod.mk.inj h).1
+        · simp
       _ ≤ ∑ x ∈ (Finset.univ : Finset (Fin k)), (E.filter (fun p => p.1 + p.2 = x)).card :=
         Finset.sum_le_sum_of_subset (Finset.subset_univ _)
       _ = E.card := hEcard.symm
@@ -200,7 +164,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
     have hsub : X ⊆ Uᶜ := Finset.filter_subset _ _
     have := Finset.card_sdiff_add_card_eq_card hsub
     omega
-  have hX_large : 19 * k < 50 * X.card := by omega
   have hX_ne : X.Nonempty := Finset.card_pos.mp (by omega)
   -- Step 3: Upper bounds on A.card, B.card, and antipodal overlap of B
   obtain ⟨x₀, hx₀⟩ := hX_ne
@@ -214,8 +177,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
       simpa [Fintype.card_fin] using Finset.card_le_univ (A ∪ B₀)
     have hr_eq : (A ∩ B₀).card = r x₀ := rfl
     omega
-  have hB_upper : 200 * B.card ≤ 101 * k := by omega
-  have hB_overlap : 100 * (B ∩ B.image (- ·)).card ≤ k := by omega
   -- Step 4: Symmetric difference distance d t
   let d : Fin k → ℕ := fun t => (symmDiff B (B.image (· + t))).card
   have hd_add : ∀ s t : Fin k, d (s + t) ≤ d s + d t := by
@@ -285,7 +246,7 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
         exact ⟨y - b, ⟨b, hb, rfl⟩, by abel⟩
     have hd_eq : d (x - y) = (symmDiff Bx By).card := by
       have hinj : Function.Injective (fun u : Fin k => x - u) :=
-        fun a b h => by simpa using congrArg (x - ·) h
+        fun a b h => by grind
       have := card_symmDiff_image Bx By hinj
       rw [hfx, hfy] at this
       exact this
@@ -310,7 +271,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
       exact Finset.mem_image.mpr ⟨(x, x₀), Finset.mem_product.mpr ⟨hx, hx₀⟩, rfl⟩
     · intro x₁ _ x₂ _ h
       simpa using congrArg (· + x₀) h
-  have hT₀_large : 19 * k < 50 * T₀.card := by omega
   have hH_large : 19 * k < 50 * H.card := by
     have := Finset.card_le_card hT₀_sub_H
     omega
@@ -335,7 +295,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
       (Finset.card_image_of_injective B (add_left_injective z)).symm
   have hH_le_half : 2 * H.card ≤ k := by
     by_contra hbig
-    have hbig : k < 2 * H.card := Nat.lt_of_not_ge hbig
     have hd_all : ∀ z : Fin k, 25 * d z ≤ 2 * k := by
       intro z
       let Hz := H.image (fun h => z - h)
@@ -383,8 +342,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
         _ = 2 * k ^ 2 := by
           simp [Fintype.card_fin]
           ring
-    have hB_le_k : B.card ≤ k := by
-      simpa [Fintype.card_fin] using Finset.card_le_univ B
     have hsum_lower : 99 * k ^ 2 ≤ 200 * ∑ z : Fin k, d z := by
       rw [hsum_d_all]
       have h1 : k ≤ 2 * B.card := hBcard
@@ -397,7 +354,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
     have hk2 : 0 < k ^ 2 := Nat.pow_pos hkpos
     omega
   -- Step 7 & 8: Freiman 3/2 lemma => H is an additive subgroup of Fin k
-  have h32 : 2 * H.card < 3 * T₀.card := by omega
   have hH_sub : ∀ x ∈ H, ∀ y ∈ H, x - y ∈ H := by
     have hshift_big : ∀ x ∈ H, T₀.card < 2 * (T₀ ∩ T₀.image (· + x)).card := by
       intro x hx
@@ -550,11 +506,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
       simp only [B₁, B₂, Finset.mem_union, Finset.mem_inter, Finset.mem_compl]
       by_cases hu : u ∈ H <;> simp [hu]
     rw [← Finset.card_union_of_disjoint hdisj, hunion]
-  have ha_le : a ≤ m := Finset.card_le_card Finset.inter_subset_right
-  have hb_le : b ≤ m := by
-    calc
-      b ≤ Hᶜ.card := Finset.card_le_card Finset.inter_subset_right
-      _ = m := hHc_card
   have hsum_H : ∑ h ∈ H, d h = 2 * (a * (m - a) + b * (m - b)) := by
     have h1 : ∑ h ∈ H, d h = 2 * ∑ u ∈ B, (H.image (fun h => u - h) \ B).card := by
       calc
@@ -588,7 +539,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
           have hsd : (H \ B).card + (H ∩ B).card = H.card := Finset.card_sdiff_add_card_inter H B
           rw [Finset.inter_comm] at hsd
           have ha_eq : (B ∩ H).card = a := rfl
-          have hm_eq : H.card = m := rfl
           omega
         _ = a * (m - a) := by simp [a]
     have hsum2 : ∑ u ∈ B₂, (H.image (fun h => u - h) \ B).card = b * (m - b) := by
@@ -631,7 +581,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
     omega
   -- Overlap bounds on B₁ and B₂
   set c := (B ∩ B.image (- ·)).card
-  have hc_bound : 50 * c ≤ m := by omega
   have ha_upper : 2 * a ≤ m + c := by
     have hsub : B₁ ∩ B₁.image (- ·) ⊆ B ∩ B.image (- ·) := by
       apply Finset.inter_subset_inter Finset.inter_subset_left
@@ -674,9 +623,6 @@ private lemma main_bound (k : ℕ) [NeZero k] (A B : Finset (Fin k))
       2401 * m ^ 2 = (49 * m) * (49 * m) := by ring
       _ ≤ (100 * a) * (100 * (m - a)) := hmul
       _ = 10000 * (a * (m - a)) := by ring
-  have hprod_hi : 10000 * (a * (m - a)) ≤ 400 * m ^ 2 := by
-    have : 25 * (a * (m - a)) ≤ m ^ 2 := by omega
-    omega
   have hm2 : 0 < m ^ 2 := Nat.pow_pos hm_pos
   omega
 
