@@ -1,12 +1,9 @@
 import OMAStatements.S_oeis_a093387
-import Mathlib
 
 open OMA.S_oeis_a093387 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a093387.main := by
-  have e (m : ℕ) : ((2 * m).choose m : ℤ) = m.centralBinom := by rw [Nat.centralBinom_eq_two_mul_choose]
-  have o (m : ℕ) : 2 * ((2 * m + 1).choose m : ℤ) = (m + 1).centralBinom := by
-    rw [Nat.centralBinom_eq_two_mul_choose, mul_add, Nat.choose_succ_succ, Nat.choose_symm_half]
-    push_cast; ring
+  have e (m : ℕ) : ((2 * m).choose m : ℤ) = m.centralBinom := by tauto
+  have o (m : ℕ) : 2 * ((2 * m + 1).choose m : ℤ) = (m + 1).centralBinom := by grind [Nat.centralBinom_eq_two_mul_choose, mul_add, Nat.choose_succ_succ, Nat.choose_symm_half]
   have r (m : ℕ) : ((m : ℤ) + 1) * (m + 1).centralBinom = 2 * (2 * m + 1) * m.centralBinom :=
     mod_cast Nat.succ_mul_centralBinom_succ m
   intro n hn
