@@ -35,15 +35,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392666.main := by
       obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
       have h1 : T n 1 = 1 := by simp [hm, T]
       have h2 : T n n = 1 := by simp [hm, T]
-      have r1 := hrec n 2 (by norm_num) (by omega)
-      have r2 := hrec n n (by omega) (by omega)
       constructor
-      · rw [r1, show (2 : ℕ) - 1 = 1 from rfl, h1]
-        push_cast
-        linear_combination (-4 : ℤ) * ih.1
-      · rw [show n + 1 - 1 = n by omega, r2, h2]
-        push_cast
-        linear_combination (-4 : ℤ) * ih.2
+      · grind
+      · grind
   have hc : ∀ n k : ℕ, 1 < k → k < n + 1 →
       -5 * ((n : ℤ) + 1) + 5 * (k : ℤ) + 1 ≤ 0 ∧ -5 * (k : ℤ) + 5 + 1 ≤ 0 := by
     intros
@@ -81,12 +75,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392666.main := by
           nlinarith [mul_nonneg (neg_nonneg.mpr c1) (neg_nonneg.mpr a1),
             mul_nonneg (neg_nonneg.mpr c2) (neg_nonneg.mpr a2)]
       · intro ho k h1 h2
-        have hev : Even n := by
-          by_contra hn
-          exact ho (Nat.even_add_one.mpr hn)
+        have hev : Even n := by grind
         rw [hrec n k (by omega) (by omega)]
         obtain ⟨c1, c2⟩ := hc n k (by omega) (by omega)
         have a1 := ihE hev (k - 1) (by omega) (by omega)
         have a2 := ihE hev k (by omega) (by omega)
         nlinarith [mul_nonneg (neg_nonneg.mpr c1) a1, mul_nonneg (neg_nonneg.mpr c2) a2]
-  exact fun n k he => (key n).1 he k
+  grind
