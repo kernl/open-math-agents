@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a213510
-import Mathlib
 
 /-!
 # OEIS A213510: Irvine's conjecture (partial sums of A064099)
@@ -20,14 +19,14 @@ theorem depth_eq (i : ℕ) : inclusiveDepth i = Nat.clog 3 (3 + 2 * i) := by
   induction i using Nat.strong_induction_on with
   | _ i ih =>
     rcases i with _ | i
-    · rw [inclusiveDepth, show 3 + 2 * 0 = 3 ^ 1 by norm_num, Nat.clog_pow 3 1 (by norm_num)]
+    · norm_num [inclusiveDepth]
     · rw [inclusiveDepth, ih (i / 3) (by omega)]
       set c := Nat.clog 3 (3 + 2 * (i / 3)) with hc
       have hcpos : 0 < c := Nat.clog_pos (by norm_num) (by omega)
       have hup : 3 + 2 * (i / 3) ≤ 3 ^ c := Nat.le_pow_clog (by norm_num) _
       have hlow : 3 ^ (c - 1) < 3 + 2 * (i / 3) := by
         have := Nat.pow_pred_clog_lt_self (b := 3) (by norm_num) (x := 3 + 2 * (i / 3)) (by omega)
-        rwa [Nat.pred_eq_sub_one] at this
+        omega
       have hodd : 3 ^ (c - 1) % 2 = 1 := Nat.odd_iff.1 (Odd.pow (by decide))
       have hpow : 3 ^ c = 3 * 3 ^ (c - 1) := by
         rw [← pow_succ', Nat.sub_add_cancel hcpos]
