@@ -19,14 +19,12 @@ theorem OMA.solution : OMA.R_Erdos499_vanDerWaerden_R1.H2 := by
     congr 1
     ext i l
     by_cases hl : l=j
-    · subst l
-      simp [B, Matrix.submatrix_apply]
+    · aesop
     by_cases hlp : l=p
     · subst l
       have hjp := Ne.symm hl
       simp [B,A, Matrix.submatrix_apply,hl,hjp,hp,hj]
-    · simp [B,Matrix.submatrix_apply, hl,hlp,
-        Equiv.swap_apply_of_ne_of_ne hlp hl]
+    · aesop
   have hf (σ : Equiv.Perm (Fin n)) (j : Fin n) :
       HasDerivAt (fun t => A t (σ j) j) (if j.val < k then w (σ j) else 0) 0 := by
     by_cases hj : j.val < k
@@ -52,7 +50,7 @@ theorem OMA.solution : OMA.R_Erdos499_vanDerWaerden_R1.H2 := by
   have one (j : Fin n) : (∑ σ : Equiv.Perm (Fin n), if j.val < k then ∏ l, B j (σ l) l else 0) =
       if j.val < k then (B p).permanent else 0 := by
     by_cases hj : j.val < k
-    · simpa only [if_pos hj,Matrix.permanent] using exch j hj
+    · aesop
     · simp [hj]
   simp_rw [one] at hd
   let e : Fin k ↪ Fin n := ⟨fun i => ⟨i.val,by omega⟩,fun a b h => Fin.ext (congrArg (fun x : Fin n => x.val) h)⟩
@@ -68,8 +66,7 @@ theorem OMA.solution : OMA.R_Erdos499_vanDerWaerden_R1.H2 := by
       if j.val+1 < k then v i else if j.val+1=k then w i else C i j) := by
     ext i j
     by_cases h : j=p
-    · subst j
-      simp [B, p,show k-1+1=k by omega]
+    · aesop
     · have hh : j.val ≠ k-1 := fun hv => h (Fin.ext hv)
       simp [B,A,h,show j.val+1 ≠ k by omega,
         show (j.val+1<k) ↔ j.val<k by omega]
