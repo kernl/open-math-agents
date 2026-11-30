@@ -25,10 +25,7 @@ theorem OMA.solution : OMA.R_Erdos298_erdos_298_variants_natural_density_R1.H2 :
       have h2 : N' ≤ x := (hSA (Finset.mem_coe.mpr hxS)).2
       omega
     refine ⟨T ∪ S, ?_, ?_⟩
-    · intro x hx
-      rcases Finset.mem_union.mp (Finset.mem_coe.mp hx) with h | h
-      · exact hTA (Finset.mem_coe.mpr h)
-      · exact (hSA (Finset.mem_coe.mpr h)).1
+    · aesop
     · rw [Finset.sum_union hdisj, hTsum, hSsum]
       push_cast
       ring
