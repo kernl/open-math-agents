@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos383_erdos_383_R1
-import Mathlib
 
 -- READY step Erdos383.erdos_383.R1.H1 | PR 76660 | by LB2 (claude-code, claude-opus-5-5)
 
@@ -25,9 +24,7 @@ lemma key (p k : ℕ) (hp : p.Prime)
     · have : q ∣ p ^ 2 := by simpa using hqi
       have := hq.dvd_of_dvd_pow this
       exact Nat.le_of_dvd hp.pos this
-    · apply h i _ q hq hqi
-      simp only [Finset.mem_Icc] at hi ⊢
-      omega
+    · aesop
   have h1 : 1 < ∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i) :=
     lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hpos hdvd)
   apply Nat.maxPrimeFac_eq_of_dvd_of_le _ p hpos hp hdvd
@@ -36,9 +33,7 @@ lemma key (p k : ℕ) (hp : p.Prime)
 theorem main_step : OMA.R_Erdos383_erdos_383_R1.H1 := by
   intro hyp k
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine Nat.infinite_setOf_prime.mono ?_
-    intro p hp
-    exact ⟨hp, key p 0 hp (by simp)⟩
+  · simp_all [Nat.infinite_setOf_prime.mono]
   · apply Set.infinite_of_forall_exists_gt
     intro N
     obtain ⟨p, hNp, hp, hq⟩ := hyp k hk (N + 1)
