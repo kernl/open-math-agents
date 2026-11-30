@@ -16,9 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a144642.main := fun H => by
     ∃ p ∈ ps,
       (p % 8 = 5 ∨ p % 8 = 7) ∧ p ∣ N ∧ ¬ p ^ 2 ∣ N) m hm
   have := Fact.mk ((by norm_num [ps] : ∀ p ∈ ps, Nat.Prime p) p hp)
-  have e : 2 * (2 * x) ^ 2 + (2 * y + 1) ^ 2 = 8 * (3970902 - Nat.fib m) + 1 := by
-    have : 2 * (2*x)^2 + (2*y+1)^2 = 8*x^2 + 4*(y*(y+1)) + 1 := by ring
-    omega
+  have e : 2 * (2 * x) ^ 2 + (2 * y + 1) ^ 2 = 8 * (3970902 - Nat.fib m) + 1 := by grind
   rw [← e] at hd hn
   obtain ⟨c, hc⟩ := hd
   obtain ⟨a, b⟩ := legendreSym.prime_dvd_of_eq_neg_one (p := p) (a := -2)
