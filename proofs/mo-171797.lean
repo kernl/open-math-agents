@@ -1,19 +1,4 @@
 import OMAStatements.S_mo_171797
-import Mathlib.Algebra.AlgebraicCard
-import Mathlib.Algebra.Polynomial.Cardinal
-import Mathlib.Data.Finsupp.Encodable
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.KummerExtension
-import Mathlib.FieldTheory.RatFunc.Degree
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.Norm.Transitivity
-import Mathlib.Tactic
-import Mathlib.FieldTheory.Normal.Basic
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Algebra.CharP.IntermediateField
 
 open scoped Polynomial
 open Polynomial IntermediateField
@@ -67,7 +52,7 @@ lemma testIndecomposable {G : Type*} [CommGroup G] (h : NoTorsion G)
     have hxy : x ^ a = (y ^ b)⁻¹ := eq_inv_of_mul_eq_one_left hab
     have hxa : x ^ a = 1 :=
       htrivial (H.zpow_mem hx _) (hxy ▸ K.inv_mem (K.zpow_mem hy b))
-    have hyb : y ^ b = 1 := by simpa [hxa] using hab
+    have hyb : y ^ b = 1 := by grind
     exact ⟨not_not.mp (fun ha => hx1 (noTorsion_zpow h ha hxa)),
       not_not.mp (fun hb => hy1 (noTorsion_zpow h hb hyb))⟩
   obtain ⟨n, ⟨z, hz⟩, hnot⟩ := test x y hind
@@ -94,12 +79,9 @@ lemma rationalCountable : Countable RationalFunctionField := by
     exact hi.countable
   have hinj : Function.Injective (fun x : RationalFunctionField => (x.num, x.denom)) := by
     intro x y h
-    have hnum : x.num = y.num := congrArg Prod.fst h
-    have hdenom : x.denom = y.denom := congrArg Prod.snd h
     calc
       x = algebraMap _ _ x.num / algebraMap _ _ x.denom := (RatFunc.num_div_denom x).symm
-      _ = algebraMap _ _ y.num / algebraMap _ _ y.denom := by
-        rw [hnum, hdenom]
+      _ = algebraMap _ _ y.num / algebraMap _ _ y.denom := by grind
       _ = y := RatFunc.num_div_denom y
   exact hinj.countable
 
@@ -121,14 +103,13 @@ lemma rationalNoTorsion : NoTorsion RationalFunctionFieldˣ := by
     have hh : c = 0 ∨ c = 1 := by
       have bound := c.val_lt
       by_cases hv : c.val = 0
-      · left
-        simpa [hv] using (ZMod.natCast_zmod_val c).symm
+      · aesop
       · right
         have hv' : c.val = 1 := by omega
         simpa [hv'] using (ZMod.natCast_zmod_val c).symm
     rcases hh with rfl | rfl
     · simp at hc
-    · exact hne (by simpa using hc)
+    · aesop
   apply RatFunc.transcendental_of_ne_C _ hc
   refine ⟨X ^ n - 1, ?_, by simp [hp]⟩
   simpa using X_pow_sub_C_ne_zero hn (1 : BaseField)
@@ -158,7 +139,7 @@ lemma transcendenceDegreeRational : Algebra.trdeg BaseField RationalFunctionFiel
           have hn : algebraMap BaseField[X] RationalFunctionField z.denom ≠ 0 := by
             simpa only [map_zero] using
               (RatFunc.algebraMap_injective BaseField).ne z.denom_ne_zero
-          rw [mul_comm, div_mul_cancel₀ _ hn]
+          grind
   have h : IsTranscendenceBasis BaseField (fun _ : Unit => (RatFunc.X : RationalFunctionField)) := by
     have hPoly : IsTranscendenceBasis BaseField (fun _ : Unit => (X : BaseField[X])) :=
       IsTranscendenceBasis.polynomial Unit BaseField
@@ -266,10 +247,7 @@ lemma freshIndependentPrime {G : Type*} [CommGroup G]
   have hdet : det ≠ 0 := by
     change (w z).toAdd ≠ 0 at hw
     simp only [z, map_mul, map_zpow, tagMul, tagZPow] at hw
-    unfold det c d
-    intro h
-    apply hw
-    linear_combination -h
+    grind
   obtain ⟨p, hpBound, hp⟩ := Nat.exists_infinite_primes (max (max bound 2) det.natAbs + 1)
   refine ⟨p, hp, by omega, ?_⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -337,7 +315,7 @@ lemma baseOrGenerates {p : ℕ} (hp : p.Prime) (hdeg : Module.finrank E L = p) (
   have : IsSimpleOrder (IntermediateField E L) :=
     IntermediateField.isSimpleOrder_of_finrank_prime E L (hdeg ▸ hp)
   rcases IsSimpleOrder.eq_bot_or_eq_top E⟮z⟯ with h | h
-  · exact Or.inl (IntermediateField.mem_bot.mp (h ▸ mem_adjoin_simple_self E z))
+  · aesop
   · exact Or.inr h
 
 lemma primitiveRootDegreeLt {p : ℕ} (hp : p.Prime) {ζ : L}
@@ -429,11 +407,7 @@ lemma radicalNotNormal {p : ℕ} (hp : p.Prime) {a : E} (ha : a ≠ 0)
     intro hz0
     exact ha ((algebraMap E L).injective (by simpa [hz0, hp.ne_zero] using hz.symm))
   let ξ : F := r' / r
-  have hξ : F.val ξ = ζ := by
-    have hmap : F.val r' = ζ * z := hr'
-    rw [map_div₀, hmap]
-    change ζ * z / z = ζ
-    exact mul_div_cancel_right₀ ζ hz0
+  have hξ : F.val ξ = ζ := by aesop
   have hξprim : IsPrimitiveRoot ξ p := by
     refine ⟨F.val.injective ?_, ?_⟩
     · rw [map_pow, map_one]
@@ -471,7 +445,7 @@ lemma fixedElementInBaseOfPrimeDegree {p : ℕ} (hp : p.Prime)
   · obtain ⟨z, hz⟩ := hnontriv
     exfalso
     apply hz
-    have hzmem : z ∈ E⟮x⟯ := by rw [h]; exact IntermediateField.mem_top
+    have hzmem : z ∈ E⟮x⟯ := by simp_all
     obtain ⟨P, Q, hzform⟩ := (mem_adjoin_simple_iff E z).mp hzmem
     rw [hzform, map_div₀, ← aeval_algHom_apply, ← aeval_algHom_apply, hx]
 
@@ -493,9 +467,7 @@ lemma radicalKeepsNoRoot {p : ℕ} (hp : p.Prime) {a b : E} (ha : a ≠ 0) (hb :
   let W := U⟮z⟯
   have hWdeg : Module.finrank U W = p := adjoinPowRootDegree hp hUfree hzU
   let q : W := AdjoinSimple.gen U z
-  have hq : q ^ p = algebraMap U W aU := by
-    apply W.val.injective
-    simpa [q] using hzU
+  have hq : q ^ p = algebraMap U W aU := by aesop
   have hq0 : q ≠ 0 := by
     intro h
     have haU : aU ≠ 0 := by simpa [aU] using ha
@@ -510,10 +482,7 @@ lemma radicalKeepsNoRoot {p : ℕ} (hp : p.Prime) {a b : E} (ha : a ≠ 0) (hb :
     · intro k hk
       apply hζ.dvd_of_pow_eq_one k
       rw [← hηcoe, ← map_pow, hk, map_one]
-  have hsub : E⟮z⟯ ≤ W.restrictScalars E := by
-    apply adjoin_le_iff.mpr
-    rw [Set.singleton_subset_iff]
-    exact mem_adjoin_simple_self U z
+  have hsub : E⟮z⟯ ≤ W.restrictScalars E := by aesop
   let β : W := (IntermediateField.inclusion hsub) w
   have hβ : β ^ p = algebraMap U W bU := by
     apply W.val.injective
@@ -534,14 +503,13 @@ lemma radicalKeepsNoRoot {p : ℕ} (hp : p.Prime) {a b : E} (ha : a ≠ 0) (hb :
     have hσ' := pb.lift_gen (η * q) hs
     change σ pb.gen = _
       at hσ'
-    simpa only [hgen] using hσ'
+    grind
   have hσp : (σ β) ^ p = β ^ p := by
     rw [← map_pow, hβ, AlgHom.commutes]
   have hroot : (σ β / β) ^ p = 1 := by
     rw [div_pow, hσp, div_self (pow_ne_zero _ hβ0)]
   obtain ⟨k, _hk, hkβ⟩ := hη.eq_pow_of_pow_eq_one hroot
-  have hσβ : σ β = η ^ k * β := by
-    rw [hkβ, div_mul_cancel₀ _ hβ0]
+  have hσβ : σ β = η ^ k * β := by simp_all
   let c : W := β / q ^ k
   have hc : σ c = c := by
     change σ (β / q ^ k) = β / q ^ k
@@ -590,7 +558,7 @@ structure StepData (S : AssemblyStage) (x y : AmbientFieldˣ) where
 
 abbrev ChooseStep := ∀ (S : AssemblyStage) (x y : AmbientFieldˣ), StepData S x y
 
-private noncomputable def initialStage : AssemblyStage where
+noncomputable def initialStage : AssemblyStage where
   F := ⊥
   finite := (IntermediateField.botEquiv RationalFunctionField
     AmbientField).symm.toLinearEquiv.finiteDimensional
@@ -605,26 +573,26 @@ private noncomputable def initialStage : AssemblyStage where
     apply rationalNoTorsion (e u) n hn
     simpa only [map_pow, map_one] using congrArg e hu
 
-private abbrev AmbientPair := AmbientFieldˣ × AmbientFieldˣ
+abbrev AmbientPair := AmbientFieldˣ × AmbientFieldˣ
 
-private noncomputable def assembly (chooseStep : ChooseStep)
+noncomputable def assembly (chooseStep : ChooseStep)
     (schedule : ℕ → AmbientPair) : ℕ → AssemblyStage
   | 0 => initialStage
   | n + 1 => (chooseStep (assembly chooseStep schedule n) (schedule n).1 (schedule n).2).next
 
-private lemma assembly_mono (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair) :
+lemma assembly_mono (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair) :
     Monotone (fun n => (assembly chooseStep schedule n).F) := by
   apply monotone_nat_of_le_succ
   intro n
   exact (chooseStep (assembly chooseStep schedule n) (schedule n).1 (schedule n).2).le_next
 
-private lemma assembly_finrank_mono (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair) :
+lemma assembly_finrank_mono (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair) :
     Monotone (fun n => Module.finrank RationalFunctionField (assembly chooseStep schedule n).F) := by
   intro n m hnm
   let := (assembly chooseStep schedule m).finite
   exact IntermediateField.finrank_le_of_le_right (assembly_mono chooseStep schedule hnm)
 
-private lemma no_root_later (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair)
+lemma no_root_later (chooseStep : ChooseStep) (schedule : ℕ → AmbientPair)
     {n m p : ℕ} (hnm : n ≤ m) (u : AmbientFieldˣ) (hp : p.Prime)
     (hbound : p ≤ Module.finrank RationalFunctionField (assembly chooseStep schedule n).F)
     (hmem : (u : AmbientField) ∈ (assembly chooseStep schedule n).F)
@@ -662,7 +630,7 @@ noncomputable def assemblyLiftUnit (F : AssemblyField) (u : AmbientFieldˣ)
   apply Units.ext
   rfl
 
-private lemma stageRoot_mono {F E : AssemblyField} (h : F ≤ E)
+lemma stageRoot_mono {F E : AssemblyField} (h : F ≤ E)
     {u : AmbientFieldˣ} {p : ℕ} :
     StageRoot F u p → StageRoot E u p := by
   rintro ⟨z, hz, heq⟩
@@ -686,7 +654,7 @@ theorem assembleField (chooseStep : ChooseStep) :
     change u ∈ (U : Set AmbientField) at hu
     rw [show (U : Set AmbientField) = ⋃ n, (fieldAt n : Set AmbientField) from
       IntermediateField.coe_iSup_of_directed fieldMono.directed_le, Set.mem_iUnion] at hu
-    exact hu
+    omega
   have infinitelyMany : Infinite U := by
     let f (n : ℕ) : U := algebraMap RationalFunctionField U ((RatFunc.X : RationalFunctionField) ^ n)
     have hf : Function.Injective f := by
@@ -694,7 +662,7 @@ theorem assembleField (chooseStep : ChooseStep) :
       have h := (algebraMap RationalFunctionField U).injective hij
       have hd := congrArg (RatFunc.intDegree : RationalFunctionField → ℤ) h
       rw [intDegreeXPow, intDegreeXPow] at hd
-      exact_mod_cast hd
+      omega
     exact Infinite.of_injective f hf
   have charTwo : CharP U 2 :=
     charP_of_injective_algebraMap (algebraMap RationalFunctionField U).injective 2
@@ -727,8 +695,7 @@ theorem assembleField (chooseStep : ChooseStep) :
   obtain ⟨r, hpair⟩ := hEnum (a, b)
   let i := Nat.pair r (max ix iy)
   have hi : max ix iy ≤ i := Nat.right_le_pair _ _
-  have hs : schedule i = (a, b) := by
-    simpa [schedule, i, Nat.unpair_pair] using hpair
+  have hs : schedule i = (a, b) := by aesop
   have ha : (a : AmbientField) ∈ fieldAt i :=
     fieldMono ((le_max_left ix iy).trans hi) hx
   have hb : (b : AmbientField) ∈ fieldAt i :=
@@ -736,22 +703,17 @@ theorem assembleField (chooseStep : ChooseStep) :
   let D := chooseStep (assembly chooseStep schedule i) (schedule i).1 (schedule i).2
   have ha' : (↑(schedule i).1 : AmbientField) ∈ fieldAt i := by simpa [hs] using ha
   have hb' : (↑(schedule i).2 : AmbientField) ∈ fieldAt i := by simpa [hs] using hb
-  have hind'' : PairIndependent (schedule i).1 (schedule i).2 := by simpa [hs] using hind'
+  have hind'' : PairIndependent (schedule i).1 (schedule i).2 := by grind
   obtain ⟨p, hp, hpbound, hprod, hnot⟩ := D.separates ha' hb' hind''
-  have hroot : StageRoot (fieldAt (i + 1)) (a * b) p := by
-    change StageRoot D.next.F (a * b) p
-    simpa only [hs, Prod.fst, Prod.snd] using hprod
-  have hnot' : ¬ StageRoot (fieldAt (i + 1)) a p := by
-    change ¬ StageRoot D.next.F a p
-    simpa only [hs, Prod.fst] using hnot
+  have hroot : StageRoot (fieldAt (i + 1)) (a * b) p := by aesop
+  have hnot' : ¬ StageRoot (fieldAt (i + 1)) a p := by aesop
   obtain ⟨z, hz, hpow⟩ := stageRoot_mono (incl (i + 1)) hroot
   refine ⟨p, ⟨assemblyLiftUnit U z hz, ?_⟩, ?_⟩
   · apply assemblyUnitMap_injective U
     simpa only [map_pow, map_mul, assemblyUnitMap_lift, a, b] using hpow
   · rintro ⟨w, hw⟩
     obtain ⟨j, hj⟩ := inStage (assemblyUnitMap_mem U w)
-    have hwr : assemblyUnitMap U w ^ p = a := by
-      simpa only [map_pow, a] using congrArg (assemblyUnitMap U) hw
+    have hwr : assemblyUnitMap U w ^ p = a := by aesop
     have hf : (a : AmbientField) ∈ fieldAt (i + 1) := fieldMono (Nat.le_succ _) ha
     have hh := no_root_later chooseStep schedule (le_max_left (i + 1) j)
       a hp hpbound hf hnot'
@@ -780,7 +742,7 @@ lemma unitIndependentNonpowers {E : Type*} [Field E] {p : ℕ} (hp : p.Prime)
   have hp1 : ¬ (p : ℤ) ∣ 1 := by
     intro h1
     have := (ZMod.intCast_zmod_eq_zero_iff_dvd 1 p).mpr h1
-    exact one_ne_zero (by simpa only [Int.cast_one] using this)
+    grind
   constructor
   · apply nonpowerOfUnit hp.ne_zero
     intro a ha
@@ -792,8 +754,7 @@ lemma unitIndependentNonpowers {E : Type*} [Field E] {p : ℕ} (hp : p.Prime)
       have d := h (1 - k) (-(k : ℤ)) a ha.symm
       apply hp1
       have hd := dvd_sub d.1 d.2
-      have ht : (1 - (k : ℤ)) - (-(k : ℤ)) = 1 := by ring
-      rwa [ht] at hd
+      grind
     simpa only [Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using
       nonpowerOfUnit hp.ne_zero hno
 
@@ -806,7 +767,7 @@ lemma toAmbientUnitRoot (S : AssemblyStage) {p : ℕ} (hp : p ≠ 0) {u : Ambien
     have hh := congrArg Subtype.val ha
     change (a : AmbientField) ^ p = (u : AmbientField) at hh
     rw [h, zero_pow hp] at hh
-    exact hh.symm
+    grind
   refine ⟨Units.mk0 (a : AmbientField) h0, a.2, Units.ext ?_⟩
   exact congrArg Subtype.val ha
 
@@ -847,16 +808,11 @@ noncomputable def constructStep (S : AssemblyStage) (x y : AmbientFieldˣ) :
     have hrootExists := IsAlgClosed.exists_pow_nat_eq (algebraMap E L a) hp.pos
     let root := Classical.choose hrootExists
     have hroot : root ^ p = algebraMap E L a := Classical.choose_spec hrootExists
-    have hr0 : root ≠ 0 := by
-      intro hz
-      apply ha
-      apply (algebraMap E L).injective
-      rw [← hroot, hz, zero_pow hp.ne_zero, map_zero]
-    have charL : CharP L 2 := charP_of_injective_algebraMap (algebraMap BaseField L).injective 2
+    have hr0 : root ≠ 0 := by aesop
     have : NeZero (p : L) := ⟨by
       intro h
       rcases (Nat.dvd_prime hp).mp ((CharP.cast_eq_zero_iff L 2 p).mp h) with h1 | he
-      · exact (by decide : (2 : ℕ) ≠ 1) h1
+      · omega
       · exact (Nat.ne_of_gt hpTwo) he.symm⟩
     have hzExists := HasEnoughRootsOfUnity.exists_primitiveRoot L p
     let ζ := Classical.choose hzExists
