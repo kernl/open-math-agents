@@ -4,9 +4,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R12_H2_R2.H1 := by
   intro P D
   apply (Set.finite_Iic (((P + 1) ^ D) ^ (P + 1))).subset
   rintro a ⟨ha, hD, hP⟩
-  have supportBound : a.primeFactors ⊆ Finset.range (P + 1) := by
-    intro p hp
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (hP p hp))
+  have supportBound : a.primeFactors ⊆ Finset.range (P + 1) := by grind
   have cardBound := Finset.card_le_card supportBound
   simp only [Finset.card_range] at cardBound
   change a ≤ _
