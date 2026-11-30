@@ -24,13 +24,10 @@ theorem sum_gcd_multiplicity (n : ℕ) (hn : 0 < n) (F : ℕ → ℚ) :
   apply Finset.sum_congr rfl
   intro e he
   calc
-    _ = ∑ j ∈ Finset.range n with n.gcd j = e, F e := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [(Finset.mem_filter.mp hj).2]
+    _ = ∑ j ∈ Finset.range n with n.gcd j = e, F e := by grind [Finset.sum_congr]
     _ = (Nat.totient (n / e) : ℚ) * F e := by
       rw [Nat.totient_div_of_dvd (Nat.mem_divisors.mp he).1]
-      simp only [Finset.sum_const, nsmul_eq_mul]
+      simp
 
 /-- Somos's recurrence for OEIS A192763, with positive indices.
 Cells with a zero index are extended by zero. All divisions are rational. -/
@@ -68,11 +65,7 @@ theorem coprime_mertens_cancel (n : ℕ) (hn : 1 < n) :
     change (∑ d ∈ j.divisors,
       if d ∣ n then (ArithmeticFunction.moebius d : ℚ) else 0) = _
     rw [← Finset.sum_filter]
-    have hg0 : j.gcd n ≠ 0 := (Nat.gcd_pos_of_pos_left n hj).ne'
-    have hcommon : j.divisors.filter (fun d => d ∣ n) = (j.gcd n).divisors := by
-      ext d
-      simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
-      simp [hj.ne', hg0, and_assoc]
+    have hcommon : j.divisors.filter (fun d => d ∣ n) = (j.gcd n).divisors := by grind [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
     rw [hcommon]
     have hmu := congrArg (fun f : ArithmeticFunction ℚ => f (j.gcd n))
       (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℚ))
@@ -86,10 +79,7 @@ theorem coprime_mertens_cancel (n : ℕ) (hn : 1 < n) :
   have hinterval (m : ℕ) : Icc 1 m = Ioc 0 m :=
     Finset.Icc_succ_left_eq_Ioc 0 m
   simp_rw [hinterval]
-  have hproper : (Ioc 0 (n - 1)).filter (fun d => d ∣ n) = n.properDivisors := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_Ioc, Nat.properDivisors, Finset.mem_Ico]
-    omega
+  have hproper : (Ioc 0 (n - 1)).filter (fun d => d ∣ n) = n.properDivisors := by tauto
   calc
     _ = ∑ j ∈ Ioc 0 (n - 1),
         c j * ∑ d ∈ Ioc 0 ((n - 1) / j), (ArithmeticFunction.moebius d : ℚ) := by
@@ -116,7 +106,7 @@ theorem coprime_mertens_cancel (n : ℕ) (hn : 1 < n) :
       simp only [ArithmeticFunction.intCoe_apply] at hmu
       rw [← Nat.insert_self_properDivisors hn0,
         Finset.sum_insert Nat.self_notMem_properDivisors] at hmu
-      linarith
+      grind
 
 theorem totient_weighted_moebius (n : ℕ) :
     (∑ d ∈ n.divisors,
@@ -154,8 +144,7 @@ theorem totient_weighted_moebius (n : ℕ) :
       change (∑ d ∈ m.divisors, (Nat.totient d : ℚ)) = (m : ℚ)
       exact_mod_cast Nat.sum_totient m
     rw [← hsum, ← mul_assoc, ArithmeticFunction.coe_moebius_mul_coe_zeta, one_mul]
-  have hmain : phi * weighted = (ArithmeticFunction.moebius : ArithmeticFunction ℚ) := by
-    rw [hphi, mul_assoc, hinv, mul_one]
+  have hmain : phi * weighted = (ArithmeticFunction.moebius : ArithmeticFunction ℚ) := by grind
   have he := congrArg (fun f : ArithmeticFunction ℚ => f n) hmain
   rw [ArithmeticFunction.mul_apply,
     Nat.sum_divisorsAntidiagonal' (fun a b => phi a * weighted b)] at he
@@ -167,13 +156,9 @@ theorem totient_weighted_moebius (n : ℕ) :
 
 theorem T_symm (n k : ℕ) : T n k = T k n := by
   by_cases hn : n = 0
-  · subst n
-    rw [T.eq_def, T.eq_def]
-    simp
+  · grind [T.eq_def]
   by_cases hk : k = 0
-  · subst k
-    rw [T.eq_def, T.eq_def]
-    simp
+  · grind [T.eq_def]
   rcases lt_trichotomy n k with h | rfl | h
   · rw [T.eq_def]
     simp only [hn, hk, or_self, ↓reduceDIte, h]
@@ -225,14 +210,11 @@ lemma positive_quotient_transport {n k a b : ℕ}
     by_contra hz
     have hnzero : n = 0 := by omega
     rcases hd with hd | ⟨hd, hb'⟩
-    · have hmul : k * a = 1 := by simpa [hnzero] using hd
-      have := Nat.eq_one_of_mul_eq_one_left hmul
-      omega
+    · aesop
     · simp [hnzero] at hd
   have lo : q * b < k := by
     have := Nat.div_mul_le_self (k - 1) b
-    dsimp [q]
-    omega
+    grind
   have hi : k ≤ (q + 1) * b := by
     have hh : k - 1 < (q + 1) * b := by
       simpa only [q, Nat.mul_comm] using Nat.lt_mul_div_succ (k - 1) hb
@@ -242,13 +224,13 @@ lemma positive_quotient_transport {n k a b : ℕ}
     have bad : n ≤ q * a := by omega
     have badmul := Nat.mul_le_mul_right b bad
     have lomul := Nat.mul_le_mul_right a (show q * b + 1 ≤ k by omega)
-    rcases hd with hd | ⟨hd, hb'⟩ <;> nlinarith
+    grind
   have upper : n ≤ (q + 1) * a := by
     by_contra bad
     have bad : (q + 1) * a + 1 ≤ n := by omega
     have badmul := Nat.mul_le_mul_right b bad
     have himul := Nat.mul_le_mul_right a hi
-    rcases hd with hd | ⟨hd, hb'⟩ <;> nlinarith
+    grind
   change (n - 1) / a = q
   exact Nat.div_eq_of_lt_le (by omega) (by omega)
 
@@ -270,7 +252,7 @@ lemma signed_bezout_step {n k a b : ℕ}
     have bad : k + 1 ≤ 2 * b := by omega
     have bmul := Nat.mul_le_mul_left n bad
     have amul := Nat.mul_le_mul_left k hhalf
-    rcases hd with hd | hd <;> nlinarith
+    grind
   have hs : 0 < n % k := by
     by_contra hs
     have hs : n % k = 0 := by omega
@@ -288,19 +270,10 @@ lemma signed_bezout_step {n k a b : ℕ}
     by_contra bad
     have bad : a + 1 ≤ q * b := by omega
     have badmul := Nat.mul_le_mul_left k bad
-    have hsb : 1 ≤ (n % k) * b := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-    rcases hd with hd | hd <;> nlinarith
+    grind
   let c := a - q * b
-  have hc : c + q * b = a := by
-    dsimp [c]
-    exact Nat.sub_add_cancel hqb
-  have hcmul := congrArg (fun v : ℕ => k * v) hc
-  have hcDet : (n % k) * b = k * c + 1 ∨ (n % k) * b + 1 = k * c := by
-    rcases hd with hd | hd
-    · right
-      nlinarith
-    · left
-      nlinarith
+  have hc : c + q * b = a := by omega
+  have hcDet : (n % k) * b = k * c + 1 ∨ (n % k) * b + 1 = k * c := by grind
   refine ⟨hs, hb, hbhalf, ?_⟩
   split_ifs with hsone
   · rcases hcDet with hcDet | hcDet
@@ -309,7 +282,7 @@ lemma signed_bezout_step {n k a b : ℕ}
         have hcle := Nat.le_mul_of_pos_right k (show 0 < c by omega)
         simp only [hsone, Nat.one_mul] at hcDet
         nlinarith
-      have hbone : b = 1 := by simpa [hczero, hsone] using hcDet
+      have hbone : b = 1 := by grind
       have hdiag : n - 1 = k * a := by
         rcases hd with hd | hd <;> simp only [hbone, Nat.mul_one] at hd
         · have : a = q := by simpa [hczero, hbone] using hc.symm
@@ -319,24 +292,18 @@ lemma signed_bezout_step {n k a b : ℕ}
     · have hcbounds : b + 1 ≤ k := by omega
       have hcpos : 0 < c := by
         by_contra hczero
-        have hczero : c = 0 := by omega
-        have hbad : b + 1 = 0 := by
-          simpa only [hsone, Nat.one_mul, hczero, Nat.mul_zero] using hcDet
-        omega
+        grind
       have hcle := Nat.le_mul_of_pos_right k hcpos
       have hceq : c = 1 := by
         by_contra hcne
-        have hctwo : 2 ≤ c := by omega
-        have hcmul := Nat.mul_le_mul_left k hctwo
-        simp only [hsone, Nat.one_mul] at hcDet
-        nlinarith
+        grind
       have hbone : b = 1 := by
         simp only [hceq, hsone, Nat.one_mul, Nat.mul_one] at hcDet
         omega
       have hktwo : k = 2 := by
         simpa [hceq, hsone, hbone] using hcDet.symm
       simp only [hceq, hbone, Nat.mul_one] at hc
-      simp only [hktwo, hsone] at hdiv
+      simp only [hktwo] at hdiv
       omega
   · refine ⟨c, hcDet, ?_⟩
     have hatwo : 1 < a := by
@@ -347,10 +314,9 @@ lemma signed_bezout_step {n k a b : ℕ}
       · have hbone : b = 1 := by
           by_contra hbn
           have hbtwo : 2 ≤ b := by omega
-          have hprod := Nat.mul_le_mul_left n hbtwo
           nlinarith
-        have hn : n = k + 1 := by simpa [hbone] using hd.symm
-        have : n % k = 1 := by simp [hn, Nat.add_mod, Nat.mod_eq_of_lt hk]
+        have hn : n = k + 1 := by grind
+        have : n % k = 1 := by simp [hn, Nat.mod_eq_of_lt hk]
         contradiction
     apply positive_quotient_transport hatwo hb
     rcases hd with hd | hd
@@ -358,9 +324,8 @@ lemma signed_bezout_step {n k a b : ℕ}
     · right
       refine ⟨hd, ?_⟩
       by_contra hbn
-      have hbone : b = 1 := by omega
       have hn : n = a * k + 1 := by nlinarith
-      have : n % k = 1 := by simp [hn, Nat.add_mod, Nat.mod_eq_of_lt hk]
+      have : n % k = 1 := by simp [hn, Nat.mod_eq_of_lt hk]
       contradiction
 
 lemma lastQuotient_of_signed_bezout {n k a b : ℕ}
@@ -394,19 +359,13 @@ lemma min_inverse_signed_bezout {n k : ℕ} (hn : 1 < n)
       simpa only [Nat.cast_mul, Nat.cast_one] using ZMod.mul_val_inv hcop
     have hmod := (ZMod.natCast_eq_natCast_iff' (k * u) 1 n).mp hcast
     simpa [Nat.mod_eq_of_lt hn] using hmod
-  have hup : 0 < u := by
-    by_contra hup
-    have : u = 0 := by omega
-    simp_all
+  have hup : 0 < u := by aesop
   let b := k * u / n
   have hdet : k * u = n * b + 1 := by
     dsimp [b]
     have := Nat.mod_add_div (k * u) n
     omega
-  have hblt : b < k := by
-    dsimp [b]
-    apply (Nat.div_lt_iff_lt_mul (by omega)).mpr
-    nlinarith [Nat.mul_lt_mul_of_pos_left hult (show 0 < k by omega)]
+  have hblt : b < k := by nlinarith
   change 0 < min u (n - u) ∧ 2 * min u (n - u) ≤ n ∧ _
   by_cases hlow : u ≤ n - u
   · rw [min_eq_left hlow]
@@ -415,8 +374,6 @@ lemma min_inverse_signed_bezout {n k : ℕ} (hn : 1 < n)
     refine ⟨by omega, by omega, k - b, Or.inr ?_⟩
     have huadd := Nat.sub_add_cancel hult.le
     have hbadd := Nat.sub_add_cancel hblt.le
-    have huaddmul := congrArg (fun v : ℕ => k * v) huadd
-    have hbaddmul := congrArg (fun v : ℕ => n * v) hbadd
     nlinarith
 
 theorem lastQuotient_eq_inverse {n k : ℕ} (hk : 1 < k)
@@ -442,21 +399,13 @@ theorem granvik_interior_of_somos
     · rw [hred m k hk hmk, hsym k]
     · rw [Nat.mod_eq_of_lt (by omega : m - 1 < k), Nat.sub_add_cancel hm]
   let f : ℕ → ℚ := fun i => A (i + 1) k
-  have hper : Function.Periodic f k := by
-    intro t
-    change A (t + k + 1) k = A (t + 1) k
-    rw [hnorm (t + k + 1) (by omega), hnorm (t + 1) (by omega)]
-    simp
   have hshift (t : ℕ) :
       (∑ i ∈ range k, f (i + t)) = ∑ i ∈ range k, f i := by
     calc
       (∑ i ∈ range k, f (i + t)) = ∑ i ∈ Ico t (t + k), f i := by
         simpa only [zero_add, Nat.Ico_zero_eq_range, Nat.add_comm k t] using
           (Finset.sum_Ico_add' f 0 k t)
-      _ = ∑ i ∈ Ico t (t + k), f (i % k) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        exact (hper.map_mod_nat i).symm
+      _ = ∑ i ∈ Ico t (t + k), f (i % k) := by aesop
       _ = ∑ i ∈ (Ico t (t + k)).image (· % k), f i := by
         exact (Finset.sum_image (fun i hi j hj hij =>
           Nat.mod_injOn_Ico t k hi hj hij)).symm
@@ -464,16 +413,12 @@ theorem granvik_interior_of_somos
   have hfund : (∑ i ∈ range k, f i) = 0 := by
     have hzero : (∑ i ∈ Ico 1 (k + 1), A i k) = 0 := by
       rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ k)]
-      have heq : Ico 1 k = Icc 1 (k - 1) := by
-        ext i
-        simp only [mem_Ico, mem_Icc]
-        omega
+      have heq : Ico 1 k = Icc 1 (k - 1) := by tauto
       rw [heq, hdiag k hk]
       have hs : (∑ i ∈ Icc 1 (k - 1), A i k) =
           ∑ i ∈ Icc 1 (k - 1), A k i := by
         exact Finset.sum_congr rfl (fun i _ => hsym i k)
-      rw [hs]
-      simp
+      grind
     have heq := Finset.sum_Ico_add' (fun i => A i k) 0 k 1
     simpa only [zero_add, Nat.Ico_zero_eq_range, f] using heq.trans hzero
   have hwindow : (∑ i ∈ Ico (n + 1 - k) (n + 1), A i k) = 0 := by
@@ -490,10 +435,7 @@ theorem granvik_interior_of_somos
     rw [heq, hshift, hfund]
   have hreflect : (∑ i ∈ Icc 1 (k - 1), A (n - i) k) =
       ∑ j ∈ Ico (n + 1 - k) n, A j k := by
-    have heq : Icc 1 (k - 1) = Ico 1 k := by
-      ext i
-      simp only [mem_Ico, mem_Icc]
-      omega
+    have heq : Icc 1 (k - 1) = Ico 1 k := by tauto
     rw [heq]
     simpa only [Nat.add_sub_cancel] using
       (Finset.sum_Ico_reflect (fun j => A j k) 1
@@ -514,10 +456,7 @@ theorem reduced_border_sum (n : ℕ) (hn : 1 < n) :
   change (∑ u ∈ U, B ((n - 1) / min u (n - u))) = _
   have hB1 : B 1 = 3 := by
     norm_num [B, ArithmeticFunction.moebius_apply_one]
-  have hubound (u : ℕ) (hu : u ∈ U) : 1 ≤ u ∧ u < n := by
-    have h := (Finset.mem_filter.mp hu).1
-    simp only [Finset.mem_Icc] at h
-    omega
+  have hubound (u : ℕ) (hu : u ∈ U) : 1 ≤ u ∧ u < n := by grind
   have hpoint (u : ℕ) (hu : u ∈ U) :
       B ((n - 1) / min u (n - u)) + 3 =
         B ((n - 1) / u) + B ((n - 1) / (n - u)) := by
@@ -540,31 +479,17 @@ theorem reduced_border_sum (n : ℕ) (hn : 1 < n) :
       (∑ u ∈ U, B ((n - 1) / (n - u))) =
         ∑ u ∈ U, B ((n - 1) / u) := by
     refine Finset.sum_bij (fun u _ => n - u) hreflect ?_ ?_ ?_
-    · intro a ha b hb hab
-      have ha' := hubound a ha
-      have hb' := hubound b hb
-      omega
-    · intro b hb
-      refine ⟨n - b, hreflect b hb, ?_⟩
-      have hb' := hubound b hb
-      omega
-    · intro u hu
-      rfl
+    · grind
+    · grind
+    · simp
   have hcard : U.card = Nat.totient n := by
     change U.card = ((Finset.range n).filter (fun u => n.Coprime u)).card
     congr 1
     ext u
     simp only [U, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range]
     constructor
-    · rintro ⟨⟨hu1, huN⟩, hcop⟩
-      exact ⟨by omega, hcop.symm⟩
-    · rintro ⟨hun, hcop⟩
-      have hu0 : u ≠ 0 := by
-        intro hu0
-        subst u
-        have hn1 : n = 1 := (Nat.coprime_zero_right n).mp hcop
-        omega
-      exact ⟨⟨by omega, by omega⟩, hcop.symm⟩
+    · grind
+    · grind
   have hplain : (∑ u ∈ U, B ((n - 1) / u)) =
       2 * (U.card : ℚ) - (ArithmeticFunction.moebius n : ℚ) := by
     change (∑ u ∈ U,
@@ -595,11 +520,9 @@ def model (n k : ℕ) : ℚ :=
   else if 1 < n.gcd k then (n.gcd k : ℚ) * (ArithmeticFunction.moebius (n.gcd k) : ℚ)
   else border (lastQuotient (max n k) (min n k))
 
-theorem model_symm (n k : ℕ) : model n k = model k n := by
-  simp only [model, or_comm, and_comm, Nat.gcd_comm, max_comm, min_comm]
+theorem model_symm (n k : ℕ) : model n k = model k n := by simp [model, or_comm, and_comm, Nat.gcd_comm, max_comm, min_comm]
 
-theorem model_border (n : ℕ) (hn : 2 ≤ n) : model n 1 = border n := by
-  simp [model, show n ≠ 0 by omega, show n ≠ 1 by omega, max_eq_left (by omega : 1 ≤ n)]
+theorem model_border (n : ℕ) (hn : 2 ≤ n) : model n 1 = border n := by grind [model]
 
 theorem model_diagonal (n : ℕ) (hn : 2 ≤ n) :
     model n n = (n : ℚ) * (ArithmeticFunction.moebius n : ℚ) := by
@@ -611,7 +534,6 @@ theorem model_interior (n k : ℕ) (hk : 2 ≤ k) (hkn : k < n) :
   have hr0 : 0 < r := by dsimp [r]; omega
   have hrk : r ≤ k := by
     have := Nat.mod_lt (n - 1) (by omega : 0 < k)
-    dsimp [r]
     omega
   have hn0 : n ≠ 0 := by omega
   have hn1 : n ≠ 1 := by omega
@@ -619,7 +541,6 @@ theorem model_interior (n k : ℕ) (hk : 2 ≤ k) (hkn : k < n) :
   have hk1 : k ≠ 1 := by omega
   have hn : n = r + k * ((n - 1) / k) := by
     have := Nat.mod_add_div (n - 1) k
-    dsimp [r]
     omega
   have hg : k.gcd r = n.gcd k := by
     conv_rhs => rw [hn, Nat.gcd_add_mul_left_left, Nat.gcd_comm]
@@ -662,16 +583,11 @@ theorem sum_inverse (n : ℕ) (hn : 1 < n) (f : ℕ → ℚ) :
   have hp (k : ℕ) (hk : k ∈ U) : p k ∈ U := by
     have hc := (mem_filter.mp hk).2
     have hu := ZMod.val_coe_unit_coprime (ZMod.unitOfCoprime k hc)⁻¹
-    have he : p k = (((ZMod.unitOfCoprime k hc)⁻¹ : (ZMod n)ˣ) : ZMod n).val := by
-      simp only [p, ← ZMod.coe_unitOfCoprime k hc, ZMod.inv_coe_unit]
+    have he : p k = (((ZMod.unitOfCoprime k hc)⁻¹ : (ZMod n)ˣ) : ZMod n).val := by tauto
     rw [he]
     refine mem_filter.mpr ⟨mem_Icc.mpr ⟨?_, ?_⟩, hu⟩
-    · by_contra h
-      have hz : (((ZMod.unitOfCoprime k hc)⁻¹ : (ZMod n)ˣ) : ZMod n).val = 0 := by omega
-      rw [hz, Nat.coprime_zero_left] at hu
-      omega
-    · have := ZMod.val_lt (((ZMod.unitOfCoprime k hc)⁻¹ : (ZMod n)ˣ) : ZMod n)
-      omega
+    · grind
+    · grind
   have hpp (k : ℕ) (hk : k ∈ U) : p (p k) = k := by
     have hc := (mem_filter.mp hk).2
     have hkn := (mem_Icc.mp (mem_filter.mp hk).1).2
@@ -680,11 +596,8 @@ theorem sum_inverse (n : ℕ) (hn : 1 < n) (f : ℕ → ℚ) :
       ZMod.inv_coe_unit, ZMod.inv_coe_unit, inv_inv,
       ZMod.coe_unitOfCoprime, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   refine sum_bij (fun k _ => p k) hp ?_ ?_ (fun _ _ => rfl)
-  · intro k hk l hl hkl
-    have := congrArg p hkl
-    simpa only [hpp k hk, hpp l hl] using this
-  · intro k hk
-    exact ⟨p k, hp k hk, hpp k hk⟩
+  · grind
+  · grind
 
 def granvik (n k : ℕ) : ℚ :=
   if hz : n = 0 ∨ k = 0 then 0
@@ -721,8 +634,7 @@ def granvikRule (A : ℕ → ℕ → ℚ) (n k : ℕ) : ℚ :=
 theorem T_granvikRule (n k : ℕ) : T n k = granvikRule T n k := by
   unfold granvikRule
   by_cases hz : n = 0 ∨ k = 0
-  · rw [T.eq_def]
-    simp only [hz, ↓reduceDIte]
+  · simp [T.eq_def, hz]
   simp only [hz, ↓reduceDIte]
   by_cases hn : n = 1
   · simp only [hn, ↓reduceDIte]
@@ -731,12 +643,8 @@ theorem T_granvikRule (n k : ℕ) : T n k = granvikRule T n k := by
     · simp only [hk, ↓reduceDIte]
       interval_cases k
       · omega
-      · rw [T.eq_def]
-        norm_num
-      · rw [T.eq_def]
-        norm_num
-        rw [T.eq_def]
-        norm_num
+      · simp [T.eq_def]
+      · simp [T.eq_def]
     · simp only [hk, ↓reduceDIte]
       rw [Finset.sum_attach (Icc 2 (k - 1)) (fun i => T i k)]
       rw [T_symm 1 k, T_border k (by omega), T_symm (k - 1) 1]
@@ -749,12 +657,7 @@ theorem T_granvikRule (n k : ℕ) : T n k = granvikRule T n k := by
     · simp only [hk, ↓reduceDIte]
       subst k
       by_cases hn2 : n ≤ 2
-      · simp only [hn2, ↓reduceDIte]
-        interval_cases n
-        · omega
-        · omega
-        · rw [T.eq_def]
-          norm_num
+      · simp_all [T.eq_def]
       · simp only [hn2, ↓reduceDIte]
         rw [Finset.sum_attach (Icc 2 (n - 1)) (fun i => T n i)]
         exact T_border n (by omega)
@@ -815,7 +718,7 @@ theorem model_coprime_sum (n : ℕ) (hn : 1 < n) :
       change model n 1 = border ((n - 1) /
         min (((1 : ℕ) : ZMod n)⁻¹).val (n - (((1 : ℕ) : ZMod n)⁻¹).val)) + _
       rw [model_border n (by omega), hinv]
-      simp only [min_eq_left (by omega : 1 ≤ n - 1), Nat.div_one, if_pos rfl]
+      simp only [min_eq_left (by omega : 1 ≤ n - 1), Nat.div_one]
       exact hstep
     · have hg : n.gcd k = 1 := hcop.symm
       have hn0 : n ≠ 0 := by omega
@@ -857,15 +760,7 @@ theorem model_row_sum (n : ℕ) (hn : 2 ≤ n) :
   have hU : (range n).filter (fun k => k.Coprime n) = U := by
     ext k
     simp only [mem_filter, mem_range, U, mem_Icc]
-    constructor
-    · rintro ⟨hkn, hc⟩
-      have hk0 : k ≠ 0 := by
-        intro hk
-        subst k
-        simpa [Nat.coprime_zero_left, hn1] using hc
-      exact ⟨⟨by omega, by omega⟩, hc⟩
-    · rintro ⟨⟨hk0, hkn⟩, hc⟩
-      exact ⟨by omega, hc⟩
+    grind
   have hcard : U.card = Nat.totient n := by
     rw [← hU]
     simpa only [Nat.coprime_comm] using (Nat.totient_eq_card_coprime n).symm
@@ -876,8 +771,7 @@ theorem model_row_sum (n : ℕ) (hn : 2 ≤ n) :
       model n k = w (n.gcd k) - (if k = 0 then w n else 0) +
         if k.Coprime n then model n k - 1 else 0 := by
     by_cases hk0 : k = 0
-    · subst k
-      simp [model, w, Nat.coprime_zero_left, hn1]
+    · simp_all [model, w, Nat.coprime_zero_left]
     by_cases hc : k.Coprime n
     · have hg : n.gcd k = 1 := hc.symm
       rw [if_pos hc, if_neg hk0]
@@ -887,10 +781,7 @@ theorem model_row_sum (n : ℕ) (hn : 2 ≤ n) :
     · have hk1 : k ≠ 1 := by intro hk; simp [hk] at hc
       have hg : 1 < n.gcd k := by
         have hgpos := Nat.gcd_pos_of_pos_left k hn0
-        have hg1 : n.gcd k ≠ 1 := by
-          intro hg1
-          exact hc (by simpa only [Nat.Coprime, Nat.gcd_comm] using hg1)
-        omega
+        grind
       simp [model, w, hk0, hc, hn0.ne', hn1, hk1, hg]
   have hcorrection :
       (∑ k ∈ range n, if k.Coprime n then model n k - 1 else 0) =
@@ -901,15 +792,11 @@ theorem model_row_sum (n : ℕ) (hn : 2 ≤ n) :
     rw [hc]
     simp only [sum_const, nsmul_eq_mul, mul_one, hcard]
     ring
-  have hzero : (∑ k ∈ range n, if k = 0 then w n else 0) = w n := by
-    simp [hn0]
+  have hzero : (∑ k ∈ range n, if k = 0 then w n else 0) = w n := by aesop
   have hsum := sum_congr rfl hpoint
   simp only [sum_add_distrib, sum_sub_distrib] at hsum
   rw [hgcd, hzero, hcorrection] at hsum
-  have hinterval : range n = insert 0 (Icc 1 (n - 1)) := by
-    ext k
-    simp only [mem_range, mem_insert, mem_Icc]
-    omega
+  have hinterval : range n = insert 0 (Icc 1 (n - 1)) := by grind
   rw [hinterval, sum_insert (by simp), show model n 0 = 0 by simp [model], zero_add] at hsum
   dsimp only [w] at hsum
   linarith
@@ -939,7 +826,7 @@ theorem model_granvikRule (n k : ℕ) :
     ring
   unfold granvikRule
   by_cases hz : n = 0 ∨ k = 0
-  · simp only [model, hz, ↓reduceIte, ↓reduceDIte]
+  · simp [model, hz]
   simp only [hz, ↓reduceDIte]
   by_cases hn : n = 1
   · simp only [hn, ↓reduceDIte]
@@ -991,8 +878,7 @@ theorem result :
   · intro n hn
     rw [heq n n]
     by_cases hn1 : n = 1
-    · subst n
-      norm_num [model]
+    · aesop
     · exact model_diagonal n (by omega)
   · intro k hk
     rw [heq 1 k, model_symm 1 k, model_border k hk]
@@ -1015,9 +901,7 @@ lemma oma_rule (n k : ℕ) :
   unfold granvikRule
   by_cases hz : n = 0 ∨ k = 0
   · simp [hz]
-  have hn0 : n ≠ 0 := by omega
-  have hk0 : k ≠ 0 := by omega
-  simp only [hz, ↓reduceIte, ↓reduceDIte, and_false]
+  simp only [hz, ↓reduceIte, ↓reduceDIte]
   by_cases hn : n = 1
   · subst n
     by_cases hk1 : k = 1
@@ -1025,19 +909,17 @@ lemma oma_rule (n k : ℕ) :
     by_cases hk2 : k = 2
     · subst k; norm_num
     have hk3 : ¬ k ≤ 2 := by omega
-    simp only [true_and, true_or, hk1, hk2, hk3, false_or, false_and, ↓reduceIte, ↓reduceDIte, and_false]
+    simp only [hk1, hk2, hk3, false_or, ↓reduceIte, ↓reduceDIte, and_false]
     rw [ico_eq_icc 2 k (by omega)]
-  · simp only [hn, false_and, false_or, ↓reduceIte, ↓reduceDIte, and_false]
+  · simp only [hn, false_and, false_or, ↓reduceIte, ↓reduceDIte]
     by_cases hk : k = 1
     · subst k
       by_cases hn2 : n = 2
       · subst n; norm_num
       have hn3 : ¬ n ≤ 2 := by omega
-      simp only [true_and, and_true, hn2, hn3, ↓reduceIte, ↓reduceDIte, and_false]
+      simp only [and_true, hn2, hn3, ↓reduceIte, ↓reduceDIte]
       rw [ico_eq_icc 2 n (by omega)]
-    · simp only [hk, and_false, ↓reduceIte, ↓reduceDIte, and_false]
-      rw [ico_eq_icc 1 k (by omega), ico_eq_icc 1 n (by omega)]
-      split_ifs <;> rfl
+    · aesop
 
 end GB01A2321
 
@@ -1049,6 +931,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a002321.main := by
     have h := GB01A2321.result.2 n (by omega)
     simpa [heq, OMA.S_oeis_a002321.mertens, Int.cast_sum, add_comm] using h
   constructor
-  · rw [← heq n 1, GB01A2321.T_symm, heq 1 n]
-    exact hr
+  · grind [GB01A2321.T_symm]
   · exact hr
