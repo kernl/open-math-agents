@@ -16,8 +16,7 @@ theorem OMA.solution : OMA.R_Erdos46_erdos_46_variants_positive_rat_R1.H1 := by
   have base (n : ℕ) : ∃ j ∈ C, n ≤ ((seg n).filter fun a => c a=j).card := by
     apply exists_le_card_fiber_of_mul_le_card_of_maps_to (fun a _ => hc.mem_toFinset.mpr ⟨a,rfl⟩) hC
     simp only [seg,Nat.card_Ico]
-    change k*n ≤ 2*(k*n)-k*n
-    omega
+    grind
   obtain ⟨j,_,hj⟩ := (C.frequently_exists).mp ((Eventually.of_forall base).frequently (f:=atTop))
   refine ⟨j,?_⟩
   intro B
@@ -29,15 +28,9 @@ theorem OMA.solution : OMA.R_Erdos46_erdos_46_variants_positive_rat_R1.H1 := by
     intro N
     obtain ⟨n,hn,hfreq⟩ := hj (max N B+1)
     have hkn : n ≤ k*n := Nat.le_mul_of_pos_left _ hk
-    have hN := le_max_left N B
-    have hB := le_max_right N B
     refine ⟨2*(k*n),by omega,?_⟩
     let F := (seg n).filter fun a => c a=j
-    have hsub : (↑F : Set ℕ) ⊆ T ∩ Set.Iio (2*(k*n)) := by
-      intro a ha
-      obtain ⟨hm,hc'⟩ := Finset.mem_filter.mp ha
-      obtain ⟨ha1,ha2⟩ := Finset.mem_Ico.mp hm
-      exact ⟨⟨by omega,hc'⟩,ha2⟩
+    have hsub : (↑F : Set ℕ) ⊆ T ∩ Set.Iio (2*(k*n)) := by grind
     have hcnt : n ≤ (T ∩ Set.Iio (2*(k*n))).ncard := hfreq.trans
       (by simpa only [Set.ncard_coe_finset] using Set.ncard_le_ncard hsub
             ((Set.finite_Iio _).subset Set.inter_subset_right))
