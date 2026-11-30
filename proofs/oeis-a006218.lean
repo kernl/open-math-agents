@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a006218
 -- Credit: @oh-meh
 open OMA.S_oeis_a006218 Finset
 
-private theorem lengthCount {n x d : ℕ} (hx : x ∈ Icc 1 n) (hd : 0 < d) :
+theorem lengthCount {n x d : ℕ} (hx : x ∈ Icc 1 n) (hd : 0 < d) :
     ((Icc 2 n).filter fun l => x + (l-1)*d ≤ n).card = (n-x)/d := by
   obtain ⟨hx1,hxn⟩ := mem_Icc.mp hx
   have lengths : (Icc 2 n).filter (fun l => x + (l-1)*d ≤ n) =
@@ -35,22 +35,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006218.main := by
       unfold a
       symm
       apply sum_subset_zero_on_sdiff
-      · intro k hk
-        simp only [mem_Icc] at *
-        omega
-      · intro k hk
-        apply Nat.div_eq_of_lt
-        simp only [mem_sdiff, mem_Icc] at hk
-        omega
+      · grind
+      · aesop
       · simp
     _ = ∑ m ∈ range n, a m := by
       apply sum_bij (fun x _ => n-x)
-      · intro x hx
-        simp only [mem_Icc, mem_range] at *
-        omega
-      · intro x hx y hy h
-        simp only [mem_Icc] at *
-        omega
+      · grind
+      · grind
       · intro m hm
         refine ⟨n-m, ?_, ?_⟩ <;> simp only [mem_range, mem_Icc] at * <;> omega
       · simp
